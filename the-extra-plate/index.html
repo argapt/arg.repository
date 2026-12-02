@@ -628,10 +628,10 @@ const BIDIKAN=[
  {t:A[3]-.1,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,5.4,14.5],[0,5.3,13.0],[0,4.2,-4.5],[0,4.2,-4.5],50),
   f:t=>{piring(1,2,3);keluarga(t,[[BAKER_I,1],[BAKER_A,3]]);}},
  /* 3b · piring ekstra */
- {t:A[3]+1.35,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,4.6,10.2],[0,4.4,9.4],[0,3.0,-2.7],[0,3.0,-2.7],28),
+ {by:false,t:A[3]+1.35,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,4.6,10.2],[0,4.4,9.4],[0,3.0,-2.7],[0,3.0,-2.7],28),
   f:t=>{piring(1,2,3);keluarga(t,[[BAKER_I,1],[BAKER_A,3]]);}},
  /* 3c · kursi kosong */
- {t:A[3]+2.65,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,4.4,10.5],[0,4.2,9.6],[0,2.1,-4.4],[0,2.3,-4.4],32),
+ {by:false,t:A[3]+2.65,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,4.4,10.5],[0,4.2,9.6],[0,2.1,-4.4],[0,2.3,-4.4],32),
   f:t=>{piring(1,2,3);keluarga(t,[[BAKER_I,1],[BAKER_A,3]]);}},
  /* 4a · Rowan bertanya */
  {t:A[4]-.15,mode:'dalam',ruang:true,v:0,c:CR,k:KR([4.0,5.2,-.2],[3.6,5.15,-.6],[2.4,5.05,-4.4],[2.4,5.05,-4.4],34),
@@ -640,7 +640,7 @@ const BIDIKAN=[
  {t:A[4]+1.85,mode:'dalam',ruang:true,v:0,c:CR,k:KR([-1.0,5.2,-.4],[-1.5,5.15,-.9],[-2.4,5.05,-4.4],[-2.4,5.05,-4.4],32),
   f:t=>{piring(1,2,3);duduki(IBU,1,'tegang');mulut(IBU,t,'lain','tegang');}},
  /* 5 · Rowan menyelinap ke jendela Bu Baker */
- {t:A[5]-.1,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([1.5,4.9,19.5],[.5,4.6,17.5],[-6,3.8,9.5],[-5.5,3.9,9.5],50),
+ {by:false,t:A[5]-.1,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([1.5,4.9,19.5],[.5,4.6,17.5],[-6,3.8,9.5],[-5.5,3.9,9.5],50),
   f:(t,u)=>{piring(1,2,3);keluarga(t,[[BAKER_I,1],[BAKER_A,3]]);const x=lerp(-12,-4.4,ease(u));const r=taruh(ROWAN,OR.x+x,LY,OR.z+9.6,Math.PI/2,'tegang');langkah(r,t*5.5,.35);r.B.rotation.x=.22;}},
  /* 6a · keluarga Bu Baker makan */
  {t:A[6]-.1,mode:'malam',ruang:true,luar:true,v:1,c:CL,k:KR([0,5.4,14.5],[0,5.3,13.4],[0,4.2,-4.5],[0,4.2,-4.5],50),
@@ -681,9 +681,9 @@ const BIDIKAN=[
   f:t=>{piring(2,3);duduki(AYAH,2,'senyum');taruh(IBU,OR.x-1.7,LY,OR.z+1.0,.2,'senyum');napas(IBU,t);mulut(IBU,t,'lain','senyum');
     const r=taruh(ROWAN,OR.x+1.7,LY,OR.z+1.0,-.2,'tegang');napas(r,t,2);}},
  /* 10 · piring tambahan */
- {t:A[10]-.1,mode:'dalam',ruang:true,v:0,c:CR,k:KR([0,6.4,5.2],[1.2,6.1,4.4],[0,3.0,-2.7],[1.2,3.0,-2.7],46),
+ {by:false,t:A[10]-.1,mode:'dalam',ruang:true,v:0,c:CR,k:KR([0,6.4,5.2],[1.2,6.1,4.4],[0,3.0,-2.7],[1.2,3.0,-2.7],46),
   f:t=>{piring(2);tg=t;muncul(3,A[10]+3.45,.1);if(t>=A[10]+3.45){const a=ease(cl((t-A[10]-3.45)/.5));PL[3].position.x=OR.x+KURSI[3]+3.2*(1-a);}}},
- {t:TH,mode:'dalam',hitam:true,c:CR,k:KR([0,5,6],[0,5,6],[0,4,-3],[0,4,-3],50),f:()=>{}},
+ {by:false,t:TH,mode:'dalam',hitam:true,c:CR,k:KR([0,5,6],[0,5,6],[0,4,-3],[0,4,-3],50),f:()=>{}},
 ];
 BIDIKAN.forEach(S=>{S.k9=S.k;});
 const WARGA0=[tokoh({baju:BJ.batikCokelat,celana:'#2b2b30',kulit:'#e2b07e',rambut:['klimis','#1a1512',21]}),tokoh({baju:BJ.koko,celana:'#3b3226',kulit:'#b47a4c',rambut:['peci','#1c1410',22],peci:true}),tokoh({baju:BJ.garisMerah,celana:'#121b37',kulit:'#c99063',rambut:['acak','#3b2418',23]}),tokoh({baju:BTK('#c94f7c'),celana:'#2d4a2d',kulit:'#efc595',rambut:['hijab','#f2f0ea',24]})];

@@ -25,6 +25,7 @@ mustahil dijalankan.
      atau castShadow/receiveShadow) pada shot yang bayangannya tidak terlihat jelas:
      udara jauh, close-up wajah, layar gelap, adegan malam yang gelap.
    - Nyalakan lagi hanya pada shot yang bayangannya membantu suasana.
+   - Cara di proyek kota balok: beri bidikan `by:false` di tabel `BIDIKAN` (render() mengatur `sun.castShadow`); `?by=1`/`?by=0` memaksa hidup/mati untuk uji banding. Hanya matahari yang casting bayangan.
    - Perubahan harus berasal dari tl.time() (deterministik), bukan dari status acak.
    - Bandingkan sebelum dan sesudah pada 3 frame contoh. Kalau terlihat berbeda jelas,
      kembalikan bayangan di shot itu.
