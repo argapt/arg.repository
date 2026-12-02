@@ -1,0 +1,15 @@
+{
+  "name": "sulap-motion-ae-tools",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Sulap Motion",
+  "license": "MIT",
+  "description": "Alat bantu Sulap Motion untuk bridge After Effects (SVG ke PNG via puppeteer)",
+  "dependencies": {
+    "puppeteer": "^25.10.0"
+  }
+}
