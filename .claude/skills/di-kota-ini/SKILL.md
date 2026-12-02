@@ -46,12 +46,19 @@ Rowan yang menemukan keanehan dan menyadari plot twist; penonton hanya tahu apa 
 - Cahaya per adegan lewat `suasana('siang'|'sore'|'senja'|'malam')`. Lampu jendela menyala atau padam lewat `lampu()`, layar hitam lewat overlay `#hitam`.
 - Default 9:16 (`?r=169` untuk 16:9). Semua gerak dihitung dari `tl.time()` (deterministik).
 
-## 6. Render
-Terapkan `aturan-render-cepat.md` (di samping file ini): 720p lalu diperbesar, 24 fps (kecuali TikTok/Reels diminta 30), bayangan per adegan, matikan lampu dan objek tak terlihat, frame diam dipakai ulang, render paralel.
-- Container tanpa GPU ±2,7 dtk per frame (video 63 dtk ±1,5 jam). Mac M1 jauh lebih cepat: sambungkan lewat Remote Control bila user mau.
-- Perubahan audio saja: `render_mp4.py . --out x.mp4 --padu-ulang` (detik, tanpa render frame).
-- Jalankan render lama di latar belakang, jangan menunggu aktif. Segmen 10 detik tersimpan di `.render-*/`, jadi bisa dilanjutkan.
-- Peringatan sting menutup VO (selisih < 6 dB): turunkan volume efek, remix dengan `--padu-ulang`.
+## 6. Render — DAFTAR PERIKSA WAJIB
+Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-cepat.md`). **Jika ada butir yang tidak bisa dijalankan, BERHENTI dan minta persetujuan user dulu. Jangan memutuskan sendiri untuk melewatinya, dan sebutkan di laporan butir mana yang terpenuhi.**
+- [ ] Aturan 1, 720p: `render_mp4.py . --escala 0.667` (kanvas WebGL diperkecil, keluaran tetap 1080×1920). Halaman harus membaca `?rs=` (sudah ada di `the-night-watchman/index.html`; proyek baru yang disalin darinya otomatis punya).
+- [ ] Aturan 2, 24 fps (`--fps 24`, kecuali TikTok/Reels diminta 30).
+- [ ] Aturan 4, bayangan hanya di adegan yang butuh.
+- [ ] Aturan 5, matikan lampu titik dan objek yang tidak terlihat per adegan.
+- [ ] Aturan 7, frame diam dipakai ulang.
+- [ ] Aturan 8, render paralel (4 proses, lihat bawah).
+- Render paralel: `render_mp4.py . --fps 24 --escala 0.667 --dari A --sampai B --tanpa-audio --out parte-N.mp4` untuk 4 rentang yang sama panjang (jalankan di latar belakang), sambung dengan `ffmpeg -f concat -safe 0 -i daftar.txt -c copy`, lalu padukan audio: `render_mp4.py . --fps 24 --out nama.mp4 --padu-ulang`.
+- Container tanpa GPU ±2,7 dtk per frame di 1080p. Mac M1 jauh lebih cepat: sambungkan lewat Remote Control bila user mau.
+- Perubahan audio saja: `--padu-ulang` (detik, tanpa render frame).
+- Jalankan render lama di latar belakang (sleep di foreground diblokir). Segmen 10 detik tersimpan di `.render-*/`, jadi bisa dilanjutkan.
+- Peringatan sting/efek menutup VO (selisih < 6 dB): turunkan `vol` efek di AUDIO_PLAN, remix dengan `--padu-ulang`.
 - Setelah selesai: cek jumlah frame, durasi, track audio, tanpa peringatan; kirim lewat SendUserFile.
 
 ## 7. Jebakan kamera (pelajaran dari proyek contoh)
@@ -62,4 +69,16 @@ Terapkan `aturan-render-cepat.md` (di samping file ini): 720p lalu diperbesar, 2
 - Nama konstanta di kode contoh bisa bertabrakan (`WB` adalah array warna batu); pakai nama baru yang unik.
 
 ## 8. Penutup tiap pekerjaan
-Commit dan push di branch kerja. Jangan memuat berkas besar tanpa alasan (MP4 ±55 MB memicu peringatan GitHub). Hasil uji sementara diberi awalan `uji-` (sudah di-.gitignore).
+- **JANGAN push video hasil render (`*.mp4`) ke GitHub.** `.gitignore` repo sudah mengabaikan `*.mp4`; kirim video ke user lewat SendUserFile saja. Jangan `git add -f` MP4.
+- Commit dan push sumber (index.html, sumber/, vo-script.md, aset audio) di branch kerja. Hasil uji sementara berawalan `uji-`.
+- **Jangan memutuskan sendiri**: kalau aturan di skill ini atau aturan user tidak bisa dijalankan, tanya user dulu sebelum menyimpang.
+- Setelah mengubah skill, salin ke `~/.claude/skills/di-kota-ini` supaya sesi lain memakai versi terbaru.
+
+## 9. Pelajaran dari The Extra Plate (`the-extra-plate/`)
+- Struktur proyek: `sumber/` (konstanta.js, ucap.js, tengah.js, ekor.js, audio.js) + `sumber/rakit.py` yang merakit `index.html` dari kepala `the-night-watchman/index.html`. Edit di `sumber/`, lalu `python3 the-extra-plate/sumber/rakit.py`. `rakit.py` memotong AUDIO_PLAN bawaan contoh.
+- Waktu per kata datang dari hasil poll `creative_get_flow_run_status` (tidak perlu Scribe, hemat kredit). Simpan sebagai `voN.json` `{'words':[...]}`.
+- Ruang makan: lantai LY=.35, dudukan kursi SEAT=1.85, permukaan meja TOP=2.95 (nilai lebih tinggi membuat tokoh tenggelam). Tokoh tinggi 5,3; `duduk(tk,alas)` meletakkan kaki di alas-1,5·skala.
+- Satu ruang dipakai ulang untuk rumah Rowan dan tiga rumah tetangga lewat slot jendela di dinding depan (x -2.6..2.6, y 2.4..6.4 pada z=+7); warna dinding diganti per rumah. Beri nama grup unik (`RMAKAN`, bukan `RUANG`).
+- 9:16: maksimal 2–3 tokoh duduk dalam satu bingkai. `tBata` adalah fungsi, sedangkan `tBeton`, `tKayu`, `tPapan`, `tRumput`, `tTrotoar`, `tDaun` adalah tekstur.
+- `UCAP` harus `const` dan dideklarasikan SEBELUM `rowan.js`.
+- Cek semua bidikan dengan lembar kontak sebelum render penuh.

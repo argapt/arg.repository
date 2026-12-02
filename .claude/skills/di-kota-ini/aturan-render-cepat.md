@@ -5,7 +5,7 @@ Sebelum merender video ini, terapkan aturan "Render Cepat" berikut. Lakukan semu
 secara otomatis, lalu laporkan hasilnya. Jangan bertanya lagi kecuali ada aturan yang
 mustahil dijalankan.
 
-1. RESOLUSI 720p LALU DIPERBESAR
+1. RESOLUSI 720p LALU DIPERBESAR (pakai `render_mp4.py --escala 0.667`)
    - Render frame pada resolusi 720x1280 (untuk 9:16), 1280x720 (16:9), atau 720x720 (1:1).
    - Perbesar ke resolusi akhir (1080x1920 / 1920x1080 / 1080x1080) dengan ffmpeg saat
      encoding, memakai filter scale=...:flags=lanczos.

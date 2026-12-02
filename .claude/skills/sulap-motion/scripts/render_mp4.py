@@ -251,8 +251,8 @@ def render_segment(ch, a, b, fps, W, H, path, ffmpeg, lapor, crf=17, mulai=0.0):
             raise OSError('ffmpeg gagal menulis segmen')
 
 
-def render_frames(html, fps, until, silent_path, work, ffmpeg, port, tegak, crf=17, mulai=0.0):
-    url = pathlib.Path(html).resolve().as_uri() + '?clean=1' + ('&r=916' if tegak else '')
+def render_frames(html, fps, until, silent_path, work, ffmpeg, port, tegak, crf=17, mulai=0.0, escala=1.0):
+    url = pathlib.Path(html).resolve().as_uri() + '?clean=1' + ('&r=916' if tegak else '') + (f'&rs={escala:g}' if escala < 1 else '')
     ch, info = open_page(port, url, tegak)
     try:
         W, H = int(info['w']), int(info['h'])
@@ -449,6 +449,7 @@ def main():
     ap.add_argument('--port', type=int, default=0, help='port DevTools Chrome (bawaan: port bebas otomatis)')
     ap.add_argument('--dari', type=float, default=0, help='mulai dari detik ini (dengan --sampai: rentang)')
     ap.add_argument('--crf', type=int, default=17, help='kualitas x264 (bawaan 17; 20–23 untuk berkas lebih kecil)')
+    ap.add_argument('--escala', type=float, default=1.0, help='render cepat: kanvas WebGL diperkecil (0.667 = 720p pada 1080p), keluaran tetap penuh; halaman harus membaca ?rs=')
     ap.add_argument('--padu-ulang', action='store_true', help='padukan ulang audio ke MP4 yang sudah ada, tanpa render frame')
     a = ap.parse_args()
 
@@ -475,7 +476,7 @@ def main():
             print('[1/3] frame tidak dirender ulang (--padu-ulang)')
         else:
             dur, plan = render_frames(html, a.fps, a.sampai, silent, os.path.join(proj, f'.render-{stem}'), ffmpeg, a.port,
-                                      a.tegak, a.crf, a.dari)
+                                      a.tegak, a.crf, a.dari, a.escala)
     except KeyboardInterrupt:
         sys.exit('\nDihentikan. Jalankan perintah yang sama lagi untuk melanjutkan dari segmen terakhir yang jadi.')
 

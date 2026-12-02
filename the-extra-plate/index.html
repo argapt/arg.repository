@@ -55,9 +55,10 @@ function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.wi
   $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
 
 /* ================= RENDERER: render bersih langsung ke kanvas (MSAA bawaan), tanpa grain/vinyet, seperti acuan ================= */
-const cv=$('#c');cv.width=W;cv.height=H;
+const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));   // ?rs=0.667 → kanvas WebGL lebih kecil (render cepat), teks DOM tetap tajam
+const cv=$('#c');cv.width=Math.round(W*RS);cv.height=Math.round(H*RS);
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(1);renderer.setSize(W,H,false);
+renderer.setPixelRatio(1);renderer.setSize(Math.round(W*RS),Math.round(H*RS),false);
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,W/H,.5,3000);
