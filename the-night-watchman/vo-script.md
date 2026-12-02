@@ -1,6 +1,6 @@
 # Naskah VO: The Night Watchman
 
-Suara: Liam - Energetic, Social Media Creator (TX3LPaxmHKxFdv7VOQHJ), model eleven_v4, bahasa Inggris.
+Suara: Town Story Narrator (suara rancangan A, PIQKGLU4IzkvudZ9Jh44), model eleven_v4, bahasa Inggris.
 Satu paragraf = satu klip = satu adegan (`assets/audio/vo1.mp3` … `vo10.mp3`).
 Efek suara: `assets/audio/sfx-*.mp3`. Musik: tidak ada.
 Gaya: 11 "Di kota ini" (kota balok 3D), 9:16, ±60 dtk. Takarir satu kata mengikuti VO.
