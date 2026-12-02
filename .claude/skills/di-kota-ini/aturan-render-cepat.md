@@ -41,15 +41,20 @@ mustahil dijalankan.
      statis). Render satu frame lalu ulangi, jangan render tiap frame.
    - Pastikan durasi total video dan sinkronisasi audio tidak berubah.
 
-8. RENDER PARALEL
-   - Bagi video menjadi N potongan sesuai jumlah inti CPU (cek dengan nproc; bagi
-     dengan 1 inti cadangan). Jalankan render_mp4.py dengan --dari dan --sampai untuk
-     tiap potongan secara bersamaan, tiap potongan dengan --tanpa-audio dan port
-     DevTools berbeda.
-   - Sambung potongan secara berurutan dengan ffmpeg (concat), lalu padukan audio
-     sekali di akhir (--padu-ulang).
-   - Batas potongan harus tepat di batas frame, supaya tidak ada frame hilang atau
-     ganda di sambungan.
+8. RENDER PARALEL (HANYA BILA MESIN MENDUKUNG)
+   - Terukur di container 4 inti tanpa GPU: 4 proses paralel TIDAK lebih cepat dari 1 proses
+     (2,63 dtk/frame gabungan vs 2,67 dtk/frame). Satu Chrome dengan render perangkat lunak
+     sudah memakai semua inti, jadi paralel di mesin seperti itu tidak berguna. Jangan dipakai.
+   - Pakai paralel hanya bila mesin punya GPU, atau inti CPU jauh lebih banyak daripada yang
+     dipakai satu proses. Uji dulu: render ±48 frame dengan 1 proses dan dengan N proses,
+     bandingkan frame per detik gabungan. Paralel hanya dipakai kalau jelas lebih cepat.
+   - Bila dipakai: bagi video menjadi N potongan (nproc dikurangi 1 inti cadangan), jalankan
+     render_mp4.py dengan --dari dan --sampai tiap potongan bersamaan, masing-masing dengan
+     --tanpa-audio dan port DevTools berbeda.
+   - Sambung potongan berurutan dengan ffmpeg (concat), lalu padukan audio sekali di akhir
+     (--padu-ulang).
+   - Batas potongan harus tepat di batas frame, supaya tidak ada frame hilang atau ganda.
+   - Kalau tidak dipakai, laporkan alasannya (hasil uji), jangan melewatinya diam-diam.
 
 SETELAH RENDER, PERIKSA DAN LAPORKAN:
    - Durasi akhir sama dengan DURATION di index.html (selisih maksimal 1 frame).
@@ -67,4 +72,4 @@ aturan itu untuk shot yang bermasalah dan beri tahu saya.
 - Nomor 3 dan 6 dari daftar sebelumnya sengaja tidak dimasukkan, sesuai permintaan.
 - Aturan 1, 2, dan 7 menurunkan kualitas sedikit atau mengubah tampilan gerak. Hapus bagian itu dari prompt kalau mau kualitas penuh.
 - Aturan 4 dan 5 mengubah isi adegan, jadi sebaiknya selalu dicek lewat contact sheet.
-- Di Mac dengan GPU, aturan 8 biasanya tidak diperlukan karena render sudah cepat.
+- Aturan 8 (paralel) tidak berguna di container CPU-only (terukur). Di Mac dengan GPU render sudah cepat; uji dulu sebelum memakai paralel.

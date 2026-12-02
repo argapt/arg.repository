@@ -53,8 +53,8 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
 - [ ] Aturan 4, bayangan hanya di adegan yang butuh.
 - [ ] Aturan 5, matikan lampu titik dan objek yang tidak terlihat per adegan.
 - [ ] Aturan 7, frame diam dipakai ulang.
-- [ ] Aturan 8, render paralel (4 proses, lihat bawah).
-- Render paralel: `render_mp4.py . --fps 24 --escala 0.667 --dari A --sampai B --tanpa-audio --out parte-N.mp4` untuk 4 rentang yang sama panjang (jalankan di latar belakang), sambung dengan `ffmpeg -f concat -safe 0 -i daftar.txt -c copy`, lalu padukan audio: `render_mp4.py . --fps 24 --out nama.mp4 --padu-ulang`.
+- [ ] Aturan 8, render paralel: HANYA bila mesin mendukung (di container 4 inti tanpa GPU terukur tidak lebih cepat, jadi jangan dipakai; uji 48 frame dulu bila ragu, dan laporkan alasannya).
+- Render paralel (hanya bila lolos uji): `render_mp4.py . --fps 24 --escala 0.667 --dari A --sampai B --tanpa-audio --out parte-N.mp4` untuk N rentang yang sama panjang (jalankan di latar belakang), sambung dengan `ffmpeg -f concat -safe 0 -i daftar.txt -c copy`, lalu padukan audio: `render_mp4.py . --fps 24 --out nama.mp4 --padu-ulang`.
 - Container tanpa GPU ±2,7 dtk per frame di 1080p. Mac M1 jauh lebih cepat: sambungkan lewat Remote Control bila user mau.
 - Perubahan audio saja: `--padu-ulang` (detik, tanpa render frame).
 - Jalankan render lama di latar belakang (sleep di foreground diblokir). Segmen 10 detik tersimpan di `.render-*/`, jadi bisa dilanjutkan.
