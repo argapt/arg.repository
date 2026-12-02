@@ -9,9 +9,9 @@ Pemakaian:
   folder-audio: berisi vo1.json, vo2.json, ... (hasil Scribe), nomor sama dengan baris naskah
   --awal      : detik mulai tiap klip di video (daftar A di index.html), urut sesuai baris naskah
 
-Pembicara ditebak dari kata sebelum kutipan pembuka: ada "I"/"my"/"me" (I said, I whispered) -> utama,
-selain itu -> lain. Paksa dengan tag tepat sebelum kutipan: {utama} atau {lain}.
-Keluaran:  const UCAP=[{k:'utama',a:7.12,b:8.4}, ...];   (detik absolut di video)
+Pembicara ditebak dari kata sebelum kutipan pembuka: ada "I"/"my"/"me" (I said, I whispered) -> rowan,
+selain itu -> lain. Paksa dengan tag tepat sebelum kutipan: {rowan} atau {lain}.
+Keluaran:  const UCAP=[{k:'rowan',a:7.12,b:8.4}, ...];   (detik absolut di video)
 """
 import argparse, difflib, json, os, re, sys
 
@@ -33,7 +33,7 @@ def tokens(teks):
         if bagian == '"':
             if not di:
                 qid += 1
-                spk = paksa or ('utama' if kalimat_ini(out) else 'lain')
+                spk = paksa or ('rowan' if kalimat_ini(out) else 'lain')
                 paksa = None
             di = not di
         elif re.fullmatch(r'\{[a-z]+\}', bagian):
@@ -67,6 +67,6 @@ def main():
         for qid in sorted(per):
             k, s, e = per[qid]
             hasil.append({'k': k, 'a': round(awal[i] + s - a.lead, 3), 'b': round(awal[i] + e + a.lag, 3)})
-    print('const UCAP=' + json.dumps(hasil, separators=(',', ':')).replace('"k"', 'k').replace('"a"', 'a').replace('"b"', 'b').replace('"utama"', "'utama'").replace('"lain"', "'lain'") + ';')
+    print('const UCAP=' + json.dumps(hasil, separators=(',', ':')).replace('"k"', 'k').replace('"a"', 'a').replace('"b"', 'b').replace('"rowan"', "'rowan'").replace('"lain"', "'lain'") + ';')
 
 if __name__ == '__main__': main()
