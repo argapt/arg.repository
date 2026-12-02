@@ -1,0 +1,69 @@
+# Aturan Render Cepat (tempel ke chat sebelum merender)
+
+```
+Sebelum merender video ini, terapkan aturan "Render Cepat" berikut. Lakukan semuanya
+secara otomatis, lalu laporkan hasilnya. Jangan bertanya lagi kecuali ada aturan yang
+mustahil dijalankan.
+
+1. RESOLUSI 720p LALU DIPERBESAR
+   - Render frame pada resolusi 720x1280 (untuk 9:16), 1280x720 (16:9), atau 720x720 (1:1).
+   - Perbesar ke resolusi akhir (1080x1920 / 1920x1080 / 1080x1080) dengan ffmpeg saat
+     encoding, memakai filter scale=...:flags=lanczos.
+   - Jika render_mp4.py belum punya opsi untuk ini, tambahkan opsi tersebut (misalnya
+     --skala 0.667) tanpa mengubah perilaku bawaan.
+   - Teks dan tepi objek tidak boleh pecah atau terpotong setelah diperbesar. Cek satu
+     frame yang berisi teks.
+
+2. 24 FPS
+   - Render dan encode di 24 fps (--fps 24).
+   - Semua waktu (VO, efek suara, takarir, kentongan, dst.) tetap berbasis detik, bukan
+     nomor frame. Jangan menggeser sinkronisasi audio.
+   - Kalau tujuan akhirnya TikTok/Reels dan saya menulis "fps 30", abaikan aturan ini.
+
+4. BAYANGAN HANYA AKTIF DI ADEGAN YANG BUTUH
+   - Periksa tiap shot di tabel kamera. Matikan bayangan (renderer.shadowMap.enabled
+     atau castShadow/receiveShadow) pada shot yang bayangannya tidak terlihat jelas:
+     udara jauh, close-up wajah, layar gelap, adegan malam yang gelap.
+   - Nyalakan lagi hanya pada shot yang bayangannya membantu suasana.
+   - Perubahan harus berasal dari tl.time() (deterministik), bukan dari status acak.
+   - Bandingkan sebelum dan sesudah pada 3 frame contoh. Kalau terlihat berbeda jelas,
+     kembalikan bayangan di shot itu.
+
+5. MATIKAN LAMPU TITIK DAN OBJEK YANG TIDAK TERLIHAT
+   - Di tiap shot, set visible=false pada semua PointLight, mesh, dan grup yang tidak
+     berada di dalam bidang pandang atau tidak berpengaruh pada gambar.
+   - Pada adegan udara, kurangi atau sembunyikan objek kecil yang jauh (pohon, props).
+   - Jumlah lampu titik yang aktif dalam satu frame harus sesedikit mungkin.
+
+7. FRAME DIAM DIPAKAI ULANG
+   - Cari rentang waktu di mana gambarnya tidak berubah (layar hitam penutup, adegan
+     statis). Render satu frame lalu ulangi, jangan render tiap frame.
+   - Pastikan durasi total video dan sinkronisasi audio tidak berubah.
+
+8. RENDER PARALEL
+   - Bagi video menjadi N potongan sesuai jumlah inti CPU (cek dengan nproc; bagi
+     dengan 1 inti cadangan). Jalankan render_mp4.py dengan --dari dan --sampai untuk
+     tiap potongan secara bersamaan, tiap potongan dengan --tanpa-audio dan port
+     DevTools berbeda.
+   - Sambung potongan secara berurutan dengan ffmpeg (concat), lalu padukan audio
+     sekali di akhir (--padu-ulang).
+   - Batas potongan harus tepat di batas frame, supaya tidak ada frame hilang atau
+     ganda di sambungan.
+
+SETELAH RENDER, PERIKSA DAN LAPORKAN:
+   - Durasi akhir sama dengan DURATION di index.html (selisih maksimal 1 frame).
+   - Jumlah frame, resolusi akhir, fps, dan adanya track audio.
+   - Tidak ada peringatan audio dari render_mp4.py.
+   - Contact sheet dari video akhir. Tunjukkan dan sebutkan kalau ada shot yang rusak.
+   - Waktu render total, dan perkiraan penghematan dibanding render biasa.
+   - Hal yang tidak bisa dijalankan, beserta alasannya.
+
+Kalau hasil terlihat jelas lebih buruk karena salah satu aturan di atas, kembalikan
+aturan itu untuk shot yang bermasalah dan beri tahu saya.
+```
+
+## Catatan
+- Nomor 3 dan 6 dari daftar sebelumnya sengaja tidak dimasukkan, sesuai permintaan.
+- Aturan 1, 2, dan 7 menurunkan kualitas sedikit atau mengubah tampilan gerak. Hapus bagian itu dari prompt kalau mau kualitas penuh.
+- Aturan 4 dan 5 mengubah isi adegan, jadi sebaiknya selalu dicek lewat contact sheet.
+- Di Mac dengan GPU, aturan 8 biasanya tidak diperlukan karena render sudah cepat.
