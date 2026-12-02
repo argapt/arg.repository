@@ -8,7 +8,7 @@
    - Mulut bergerak HANYA saat kalimat dialog dalam tanda kutip diucapkan
        aku berkata, "..."     -> tokoh utama   (k:'utama')
        dia berkata, "..."     -> tokoh lain    (k:'lain')
-   - Jendela waktunya dibuat otomatis oleh karakter/alat/ucapan.py dari naskah + Scribe, hasilnya const UCAP.
+   - Jendela waktunya dibuat otomatis oleh .claude/skills/di-kota-ini/karakter/alat/ucapan.py dari naskah + Scribe, hasilnya const UCAP.
    Pakai: mulut(tokoh, t, 'utama', 'netral')  -- bukan bicara() langsung.
    ===================================================================================================== */
 const TOKOH_UTAMA_DEF={baju:{j:'polos',w1:'#f6f5f0'},celana:'#7a4a24',rambut:['acak','#ee7413',3]};

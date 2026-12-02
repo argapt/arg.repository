@@ -13,7 +13,7 @@
 - VO narasi: mulut tidak bergerak (wajah dasar saja).
 - Mulut bergerak hanya saat dialog dalam tanda kutip diucapkan, untuk SEMUA tokoh:
   `I said, "..."` / `aku berkata, "..."` -> tokoh utama; `he said, "..."` -> tokoh lain.
-- Jendela waktu dialog dibuat otomatis: `python3 karakter/alat/ucapan.py naskah.tsv assets/audio --awal <A[1],A[2],...>`
+- Jendela waktu dialog dibuat otomatis: `python3 .claude/skills/di-kota-ini/karakter/alat/ucapan.py naskah.tsv assets/audio --awal <A[1],A[2],...>`
 
 ## Menulis naskah VO supaya terbaca
 - Dialog selalu dalam tanda kutip lurus `"..."`, dan pembicara disebut di kalimat yang sama sebelum kutipan.
