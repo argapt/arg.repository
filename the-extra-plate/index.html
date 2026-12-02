@@ -691,8 +691,9 @@ POOL.forEach(tk=>EKS.forEach(n=>wajah(n,tk.o.kumis)));
 function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
 const DETIK_CEK=BIDIKAN.flatMap((S,i)=>{const t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S.t+.05,(S.t+t1)/2];}).map(x=>+x.toFixed(2)).sort((a,b)=>a-b);
 let tTerakhir=-1;
+const BY_PAKSA=q.get('by')===null?null:q.get('by')==='1';   // ?by=1 / ?by=0 memaksa bayangan hidup/mati (uji banding)
 function render(t){tTerakhir=t;tg=t;POOL.forEach(tk=>{tk.T.visible=false;tk.L.rotation.set(0,0,0);});SAPU.visible=false;GOY.k=0;
-  const [S,u]=bidikanDi(t);suasana(S.mode);cahaya(...S.c);
+  const [S,u]=bidikanDi(t);suasana(S.mode);cahaya(...S.c);sun.castShadow=BY_PAKSA===null?S.by!==false:BY_PAKSA;
   RMAKAN.visible=!!S.ruang;LUAR.visible=!!S.luar;LDALAM.visible=!!S.ruang;LBULAN.visible=!!S.luar;warnaRumah(S.v||0);
   PL.forEach(p=>p.visible=false);lampu(S.lampu||null,t);
   S.f(t,u);kamera(S.k,u,t);cam.updateMatrixWorld();
