@@ -123,7 +123,7 @@ const SK={tokoh:5.3,pintu:[4,8],lantai:9.5,jendela:[4,3.6],ambang:3,jalan:22,tro
 scene.background=kanvasTeks(8,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,PAL.langit[0]);gr.addColorStop(1,PAL.langit[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);});
 scene.fog=new THREE.Fog(PAL.kabut,140,700);
 const hemi=new THREE.HemisphereLight(C('#eaf3ff'),C('#6f6a5e'),.75);scene.add(hemi);
-const sun=new THREE.DirectionalLight(C('#fff6ea'),1.35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(C('#fff6ea'),1.35);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;scene.add(sun);scene.add(sun.target);
 const ARAH=new THREE.Vector3(-8,16,14).normalize();
 /* cahaya per bidikan: kamera bayangan berpusat di p dengan setengah lebar s, kabut [dekat, jauh] mengikuti jarak pandang bidikan */
@@ -701,7 +701,7 @@ const DETIK_CEK=BIDIKAN.flatMap((S,i)=>{const t1=i<BIDIKAN.length-1?BIDIKAN[i+1]
 let tTerakhir=-1;
 function render(t){tTerakhir=t;CIN.length=0;POOL.forEach(tk=>tk.T.visible=false);SAPU.visible=false;GOY.k=0;
   const [S,u]=bidikanDi(t),malam=S.mode==='malam';suasana(S.mode);cahaya(...S.c);
-  KAMAR.visible=!!S.kamar;LENTERA.visible=malam;LCAHAYA.intensity=malam?1.9:0;BOHLAM.visible=malam;LBOHLAM.intensity=malam?1.2:0;ROTI_T.visible=false;PEMUKUL.visible=true;
+  KAMAR.visible=!!S.kamar;LENTERA.visible=malam;LCAHAYA.intensity=malam?1.9:0;LCAHAYA.visible=malam;BOHLAM.visible=malam;LBOHLAM.intensity=malam?1.2:0;LBOHLAM.visible=malam;ROTI_T.visible=false;PEMUKUL.visible=true;
   PINTU.rotation.y=0;KENT.rotation.set(0,0,0);lampu(S.lampu||(malam?lampuMalam:null),t);
   S.f(t,u);kamera(S.k,u,t);cam.updateMatrixWorld();gambarCincin(t);
   renderFrame(t);hud(t,S.hud);takarir(t);HITAM.style.opacity=S.hitam?1:0;}
