@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Nama | **Rowan** |
-| Rambut | oranye `#ee7413`, gaya `rowan` (berduri ala anime: poni lancip sampai alis, duri samping, belakang dan atas) |
+| Rambut | oranye `#ee7413`, gaya `rowan` (poni lancip sampai alis, tanpa duri di samping, atas, atau belakang) |
 | Baju | jaket jumper HIJAU `#2f8a4a` berhoodie (tudung jatuh di belakang leher), resleting atas dibuka, kaos putih `#f6f5f0` di dalam, tali hoodie, saku kanguru |
 | Celana | cokelat `#7a4a24` |
 | Sepatu, kulit | bawaan palet kota (`PAL.sepatu`, `PAL.kulit`) |

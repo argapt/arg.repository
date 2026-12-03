@@ -13,17 +13,13 @@
    ===================================================================================================== */
 const HIJAU='#2f8a4a',HIJAU2='#216a38';
 /* ---- rambut Rowan: gaya anime berduri (acuan user): poni lancip jatuh ke dahi sampai alis, satu helai di antara mata,
-   duri samping mengarah keluar-bawah, mahkota & belakang mencuat ke atas/belakang. Warna tetap oranye #ee7413. ---- */
+   tanpa duri di samping, atas, atau belakang (lebih natural). Warna tetap oranye #ee7413. ---- */
 GAYA.rowan={K:18,m0:.1,hR:.06,uP:.08,kib:.08,sap:.2,u:a=>lerp(1.0,.42,Math.pow((1-Math.cos(a))/2,.8))};
 const GDURI_R=new THREE.ConeGeometry(.3,1,6);
 const DURI_ROWAN=(()=>{const D=[],R=(i,k)=>hash(i*9.17+k*3.31+.5);
   /* [azimut (0 = depan, +x kiri tokoh), tinggi pangkal, jari pangkal, arah (luar, atas), panjang, lebar] */
   for(let i=0;i<8;i++){const az=lerp(-1.0,1.0,i/7)+(R(i,1)-.5)*.1,mid=i===3||i===4;
     D.push([az,1.14,.66,[.32+.3*Math.abs(az),-1],mid?.52:.36+.1*R(i,2),mid?.8:1]);}                 // poni: lembaran jatuh ke dahi
-  [-1,1].forEach(sg=>{for(let i=0;i<4;i++)D.push([sg*lerp(1.25,2.3,i/3),1.02-.05*i,.62,[1,-.45+.12*i],.45+.12*R(i,sg+4),1.25]);});  // samping
-  for(let i=0;i<7;i++){const az=Math.PI+lerp(-1.5,1.5,i/6);D.push([az,1.12,.6,[1,.3+.25*R(i,7)],.45+.18*R(i,8),1.3]);}             // belakang-atas
-  for(let i=0;i<5;i++){const az=Math.PI+lerp(-1,1,i/4);D.push([az,.72,.66,[.8,-.75],.4+.1*R(i,9),1]);}                           // belakang bawah
-  for(let i=0;i<5;i++){const az=Math.PI+lerp(-1.4,1.4,i/4);D.push([az,1.26,.4,[.8,.75],.42+.15*R(i,11),1.35]);}                       // pucuk atas
   return D;})();
 const rambutAsliRowan=rambut;
 rambut=function(o){const g=rambutAsliRowan(o);if(o.g!=='rowan')return g;
