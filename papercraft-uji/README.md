@@ -4,7 +4,8 @@ Adegan uji: kota kecil di malam hari dalam gaya diorama kertas pop-up, Rowan seb
 kamera turun dari pandangan atas ke close-up wajah, lalu Rowan mengucapkan satu kalimat dialog dengan mulut kertas
 yang hanya bergerak di dalam jendela waktu kata (UCAP).
 
-- `scene.js`: adegan (jalan, rumah, lampu, Rowan, kamera, mulut). Ini satu-satunya file yang ditulis untuk uji ini.
+- `karakter/rowan-kertas.js`: Rowan versi kertas (boneka 3D + mulut bicara), modul mandiri.
+- `scene.js`: adegan (jalan, rumah, lampu, kamera) yang memakai modul Rowan.
 - `harness.js`, `lib/`, `examples/`, `lights.json`: dari [xikhar/papercraft](https://github.com/xikhar/papercraft) (MIT, lihat `LICENSE-papercraft`).
 - `audio/dialog.mp3`: "Wait... why is every light on this street out? Except mine." (ElevenLabs, suara Town Story Narrator).
 - `alat/snap.py`: gambar diam pada detik tertentu. `alat/render.py`: render MP4 + audio (Chromium software render, tanpa GPU).
