@@ -4,7 +4,7 @@
 |---|---|
 | Nama | **Rowan** |
 | Rambut | oranye `#ee7413`, gaya `acak` (jambul runcing) |
-| Baju | putih polos `#f6f5f0` |
+| Baju | jaket jumper HIJAU `#2f8a4a` berhoodie (tudung jatuh di belakang leher), resleting atas dibuka, kaos putih `#f6f5f0` di dalam, tali hoodie, saku kanguru |
 | Celana | cokelat `#7a4a24` |
 | Sepatu, kulit | bawaan palet kota (`PAL.sepatu`, `PAL.kulit`) |
 | Kode | `const ROWAN=tokoh(ROWAN_DEF)` di `rowan.js` |
