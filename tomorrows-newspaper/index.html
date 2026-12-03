@@ -551,7 +551,7 @@ const tKor=kind=>kanvasTeks(512,704,(g,w,h)=>{
     g.fillStyle='#141414';g.fillRect(218,606,16,26);g.fillRect(278,606,16,26);g.fillRect(232,648,48,8);g.fillStyle='#f6f5f0';g.fillRect(176,672,160,12);}
   else if(kind==='kau'){hl(['THE ONE WHO','WATCHED:'],196,66,col);
     g.fillStyle='#a01616';g.font='900 220px Arimo, Arial, sans-serif';g.fillText('YOU',w/2,470);
-    g.fillStyle='#161412';g.font='900 40px Arimo, Arial, sans-serif';g.fillText('ENDS THE TOWN TOMORROW',w/2,540);
+    g.fillStyle='#161412';g.font='900 31px Arimo, Arial, sans-serif';g.fillText('ENDS THE TOWN TOMORROW',w/2,540);
     g.fillStyle='#bdb59f';for(let i=0;i<5;i++)g.fillRect(40,572+i*22,w-80,9);}
   else if(kind==='aman'){hl(['ROWAN GONE.','TOWN SAFE.'],206,78,i=>i===1?'#1d6b34':'#161412');g.fillStyle='#161412';g.font='700 34px Georgia, serif';g.fillText('Thank you for trusting us.',w/2,420);
     g.fillStyle='#bdb59f';for(let i=0;i<9;i++)g.fillRect(40,470+i*22,w-80,9);}
@@ -723,7 +723,7 @@ const BIDIKAN=[
  {t:A[4]+5.35,mode:'malam',lampu:lampuMalam2,c:CW,k:[[-52,3.4,23],[-55,3.4,22],[-35,4,17],[-40,4,17],56],
   f:t=>{const m=[HALE,...WG];m.forEach((tk,i)=>{lariDi(tk,-26+(i%3)*3+i*3.4-((t-A[4]-5.35)*13),15+((i*5)%9),t,i);pegangObor(tk,t,i*1.7,1);});dayaObor(m,t,1);}},
  /* 5a · perbatasan: Rowan diseret */
- {t:A[5]-.1,mode:'malam',lampu:lampuMati,c:CB,k:[[-148,5,38],[-163,5,38],[-153,4.6,19],[-170,4.6,19],52],
+ {t:A[5]-.1,mode:'malam',lampu:lampuMati,c:CB,k:[[-147,5,38],[-165,5,38],[-145.5,3.6,19],[-164,3.6,19],52],
   f:(t,u)=>{const x=ep(-150,-171,(t-A[5]+.1)/2.7);
     taruh(ROWAN,x,JY,19,Math.PI/2,'tegang');langkah(ROWAN,t*3,.3);ROWAN.lengan.forEach((l,i)=>{l.rotation.set(0,0,i?1.2:-1.2);});tanpaBawaan(ROWAN);
     jalanDi(WG[0],x+1.0,22,-1,t,0,.55,'tegang');jalanDi(WG[1],x+1.0,16,-1,t,2,.55,'tegang');
@@ -772,8 +772,8 @@ const BIDIKAN=[
  {t:A[10]-.05,mode:'malam',lampu:lampuMati,c:CA,k:[[-3,5.0,13.5],[-3.6,4.5,11.5],[-4,3.3,7.7],[-4,3.1,7.7],40],
   f:t=>{mesinAksi(t,{cetak:A[10]+.3,d:2.2,glow:.7,tetap:true});KORM.material.map=TKOR.kau;}},
  /* 10b · judulnya: YOU */
- {t:A[10]+4.6,mode:'malam',lampu:lampuMati,c:CA,k:[[-4,3.3,11.8],[-4,3.3,11.3],[-4,3.3,8],[-4,3.3,8],40],
-  f:t=>{koranBesar('kau',-4,3.3,7.2,t,.02);GOY.k=.3;}},
+ {t:A[10]+4.6,mode:'malam',lampu:lampuMati,c:CA,k:[[-4,3.3,12.8],[-4,3.3,12.3],[-4,3.3,9],[-4,3.3,9],40],fill:.9,
+  f:t=>{koranBesar('kau',-4,3.3,8.6,t,.02);GOY.k=.3;}},
  {t:TH,mode:'malam',hitam:true,lampu:lampuMati,c:CA,k:[[-4,5,16],[-4,5,16],[-4,4,10],[-4,4,10],50],by:false,f:()=>{}},
 ];
 BIDIKAN.forEach(S=>{S.k9=S.k;});

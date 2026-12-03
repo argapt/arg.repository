@@ -22,7 +22,7 @@ const tKor=kind=>kanvasTeks(512,704,(g,w,h)=>{
     g.fillStyle='#141414';g.fillRect(218,606,16,26);g.fillRect(278,606,16,26);g.fillRect(232,648,48,8);g.fillStyle='#f6f5f0';g.fillRect(176,672,160,12);}
   else if(kind==='kau'){hl(['THE ONE WHO','WATCHED:'],196,66,col);
     g.fillStyle='#a01616';g.font='900 220px Arimo, Arial, sans-serif';g.fillText('YOU',w/2,470);
-    g.fillStyle='#161412';g.font='900 40px Arimo, Arial, sans-serif';g.fillText('ENDS THE TOWN TOMORROW',w/2,540);
+    g.fillStyle='#161412';g.font='900 31px Arimo, Arial, sans-serif';g.fillText('ENDS THE TOWN TOMORROW',w/2,540);
     g.fillStyle='#bdb59f';for(let i=0;i<5;i++)g.fillRect(40,572+i*22,w-80,9);}
   else if(kind==='aman'){hl(['ROWAN GONE.','TOWN SAFE.'],206,78,i=>i===1?'#1d6b34':'#161412');g.fillStyle='#161412';g.font='700 34px Georgia, serif';g.fillText('Thank you for trusting us.',w/2,420);
     g.fillStyle='#bdb59f';for(let i=0;i<9;i++)g.fillRect(40,470+i*22,w-80,9);}
