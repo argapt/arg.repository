@@ -21,7 +21,7 @@ const ucapAktif=(t,k)=>UCAP.some(u=>(!k||u.k===k)&&t>=u.a&&t<=u.b);
 function mulut(tk,t,k='lain',dasar='netral'){if(ucapAktif(t,k))bicara(tk,t,dasar);else eks(tk,dasar);}
 
 /* ---- jaket jumper hijau + hoodie (resleting atas dibuka, kaos putih di dalam) ---- */
-(function(){
+function pasangJumper(TK){
   const cx=128,kul=PAL.kulit;
   const tex=kanvasTeks(256,256,(g,w,h)=>{
     g.fillStyle=HIJAU;g.fillRect(0,0,w,h);
@@ -42,13 +42,14 @@ function mulut(tk,t,k='lain',dasar='netral'){if(ucapAktif(t,k))bicara(tk,t,dasar
     g.strokeStyle=HIJAU2;g.lineWidth=4;g.beginPath();g.moveTo(34,h*.72);g.lineTo(60,h*.9);g.moveTo(w-34,h*.72);g.lineTo(w-60,h*.9);g.stroke();
     g.fillStyle=HIJAU2;g.fillRect(0,h-14,w,14);
   });
-  const dp=ROWAN.B.children.find(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>1.9);
+  const dp=TK.B.children.find(o=>o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width>1.9);
   if(dp){dp.material.map=tex;dp.material.needsUpdate=true;}
   /* hoodie: tudung jatuh di belakang leher + kerah di kedua sisi leher */
   const mH=mat(HIJAU,{roughness:.85}),mH2=mat(HIJAU2,{roughness:.85});
-  mesh(kotak(1.7,.95,.62,.12),mH,0,4.28,-.78,ROWAN.B);
-  mesh(kotak(1.3,.55,.36,.1),mH2,0,4.05,-.96,ROWAN.B);
-  [-1,1].forEach(sg=>mesh(kotak(.55,.34,.9,.08),mH2,sg*.72,4.1,.02,ROWAN.B));
+  mesh(kotak(1.7,.95,.62,.12),mH,0,4.28,-.78,TK.B);
+  mesh(kotak(1.3,.55,.36,.1),mH2,0,4.05,-.96,TK.B);
+  [-1,1].forEach(sg=>mesh(kotak(.55,.34,.9,.08),mH2,sg*.72,4.1,.02,TK.B));
   /* tali hoodie */
-  [-1,1].forEach(sg=>mesh(new THREE.BoxGeometry(.07,.6,.05),mat('#e8e6dc',{roughness:.8}),sg*.38,3.58,.55,ROWAN.B,false));
-})();
+  [-1,1].forEach(sg=>mesh(new THREE.BoxGeometry(.07,.6,.05),mat('#e8e6dc',{roughness:.8}),sg*.38,3.58,.55,TK.B,false));
+}
+pasangJumper(ROWAN);
