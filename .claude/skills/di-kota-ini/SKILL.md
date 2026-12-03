@@ -53,6 +53,8 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
 - [ ] Aturan 4, bayangan hanya di adegan yang butuh.
 - [ ] Aturan 5, matikan lampu titik dan objek yang tidak terlihat per adegan.
 - [ ] Aturan 7, frame diam dipakai ulang.
+- [ ] Musik latar (bagian 10) terpasang di `AUDIO_PLAN.music`.
+- [ ] Waktu render dicatat dan dibandingkan (bagian 10, `waktu-render.md`).
 - [ ] Aturan 8, render paralel: HANYA bila mesin mendukung (di container 4 inti tanpa GPU terukur tidak lebih cepat, jadi jangan dipakai; uji 48 frame dulu bila ragu, dan laporkan alasannya).
 - Render paralel (hanya bila lolos uji): `render_mp4.py . --fps 24 --escala 0.667 --dari A --sampai B --tanpa-audio --out parte-N.mp4` untuk N rentang yang sama panjang (jalankan di latar belakang), sambung dengan `ffmpeg -f concat -safe 0 -i daftar.txt -c copy`, lalu padukan audio: `render_mp4.py . --fps 24 --out nama.mp4 --padu-ulang`.
 - Container tanpa GPU ±2,7 dtk per frame di 1080p. Mac M1 jauh lebih cepat: sambungkan lewat Remote Control bila user mau.
@@ -82,3 +84,11 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
 - 9:16: maksimal 2–3 tokoh duduk dalam satu bingkai. `tBata` adalah fungsi, sedangkan `tBeton`, `tKayu`, `tPapan`, `tRumput`, `tTrotoar`, `tDaun` adalah tekstur.
 - `UCAP` harus `const` dan dideklarasikan SEBELUM `rowan.js`.
 - Cek semua bidikan dengan lembar kontak sebelum render penuh.
+
+## 10. Musik latar dan catatan waktu render (aturan user, berlaku untuk SEMUA video di kota ini)
+- **Setiap video memakai musik latar yang sama**: `musik/musik-latar.mp3` (lagu "In this town - Dreamcore Roblox Nostalgia", file dari user, 182 dtk, disimpan di git atas permintaan user). Salin ke `assets/audio/musik-latar.mp3` proyek baru.
+- Pasang di AUDIO_PLAN: `music:{src:'assets/audio/musik-latar.mp3',vol:.13,loop:false,pudar:2}`. Volume .13 sudah diuji bersama VO; kalau lebih panjang dari 182 dtk pakai `loop:true`.
+- Jangan mengunduh musik dari YouTube (403 dan melanggar ToS); user yang menyediakan file.
+- Setelah render, volume efek yang menutup VO (peringatan `menutup`) diturunkan, lalu remix `--padu-ulang`. Contoh yang lolos: cetak .15, sting .1–.15, massa .2, pintu .3, gemuruh .25.
+- **Catat waktu render** (jam mulai, selesai, jumlah frame, dtk/frame) sebagai baris baru di `waktu-render.md`, dan di laporan akhir bandingkan dengan render sebelumnya.
+- Render ditulis dengan `--out nama.mp4` relatif ke folder proyek: jangan mengulang nama folder (sebelumnya terbuat folder bersarang).

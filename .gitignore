@@ -3,5 +3,4 @@
 *.mp4
 
 # Musik pihak ketiga dari YouTube: jangan di-push
-tomorrows-newspaper/assets/audio/musik-*
 */.render-*/
