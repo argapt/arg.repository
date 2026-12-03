@@ -20,7 +20,7 @@ Proyek contoh yang sudah jadi dan teruji: `the-night-watchman/` (index.html, vo-
 ## 2. Rowan, tokoh utama
 Satu tokoh tetap di semua cerita. **Setiap cerita dari sudut pandang Rowan**: Rowan narator (VO orang pertama "I/my") sekaligus tokoh yang terlihat di layar.
 Rowan yang menemukan keanehan dan menyadari plot twist; penonton hanya tahu apa yang Rowan tahu. Kamera sering memakai sudut Rowan (POV, dari balik bahu, reaksi wajah).
-- Rambut oranye `#ee7413` (gaya `acak`), jaket jumper hijau berhoodie (resleting atas dibuka, kaos putih di dalam), celana cokelat. Jangan diubah antarcerita.
+- Rambut oranye `#ee7413` (gaya `rowan`: berduri ala anime, poni sampai alis; dibuat di `karakter/rowan.js`), jaket jumper hijau berhoodie (resleting atas dibuka, kaos putih di dalam), celana cokelat. Jangan diubah antarcerita.
 - Kode: `karakter/rowan.js` (membuat `ROWAN` dan helper `mulut()`). Sisipkan tepat sesudah fungsi `bicara()` di `index.html`.
 - Kartu karakter: `karakter/rowan.md`.
 
