@@ -10,7 +10,7 @@ i_vow = next(i for i, l in enumerate(nw) if l.startswith('const VOW='))
 head = nw[:i_vow]
 i_c = next(i for i, l in enumerate(head) if l.startswith('const DV='))
 head[i_c:i_c + 4] = rd(os.path.join(D, 'konstanta.js')).rstrip('\n').split('\n')
-head = join(head).replace('<title>The Night Watchman</title>', '<title>The Fifth Window</title>')
+import re as _re; head = _re.sub(r'<title>[^<]*</title>', '<title>The Fifth Window — Rowan</title>', join(head), count=1)
 src = join(nw)
 a = src.index('/* ================= LAMPU JENDELA'); b = src.index('/* ================= PINTU RUMAH NARATOR')
 lampu = src[a:b]
