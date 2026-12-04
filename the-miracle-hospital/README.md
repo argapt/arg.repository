@@ -4,8 +4,8 @@ Naskah: `naskah.tsv` (10 klip VO, suara Town Story Narrator, eleven_v4, tanpa pe
 
 Adegan: halaman rumah sakit + pemrotes → ruang rawat (ibu sembuh) → pemrotes ambruk + laporan medis → lorong & pintu B1 → ruang bawah tanah (tubuh di ranjang, akta kematian 2014) → kamar pagi, Rowan menangis.
 
-## Efek suara yang BELUM ada
-`sfx-protes`, `sfx-monitor`, `sfx-jatuh`, `sfx-dengung`, `sfx-rintih`, `sfx-burung` (node sudah dibuat di flow ElevenLabs "The Miracle Hospital VO", generasi gratis sedang sibuk). Harus diunduh ke `assets/audio/` sebelum render.
+## Efek suara
+Semua ada di `assets/audio/` (protes, monitor, jatuh, dengung, rintih, burung dari ElevenLabs; sting, langkah, pintu, tangis dari The Fifth Window).
 
 ## Render di MacBook
 ```
