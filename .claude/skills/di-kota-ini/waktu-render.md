@@ -10,10 +10,15 @@
 | 6 | Uji bayangan hidup / mati | 720p | 48 | 82 / 70 dtk | 1,7 / 1,45 dtk |
 | 7 | **Tomorrow's Newspaper, penuh** | 720p→1080×1920, 24 fps, 1 proses, bayangan per bidikan, + musik latar | 1.736 | **21 mnt 54 dtk** (05:49:15 → 06:11:09, termasuk padu audio ±30 dtk) | **0,76 dtk** |
 | 8 | Tomorrow's Newspaper, remix audio | `--padu-ulang` | - | ±30 dtk | - |
+| 9 | **The Miracle Hospital, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 1.647 | **17 mnt 34 dtk** (10:02:52 → 10:20:26, termasuk padu audio) | **0,64 dtk** |
+| 10 | The Miracle Hospital, remix audio (4 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
 + banyak bidikan malam dengan sedikit objek. Musik latar tidak menambah waktu render frame (hanya pada padu audio).
+
+The Miracle Hospital (baris 9) ±16% lebih cepat per frame daripada Tomorrow's Newspaper (0,64 vs 0,76 dtk), dengan setelan yang sama
+kecuali bayangan dimatikan di semua bidikan.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
