@@ -1,0 +1,17 @@
+{
+  "teks": "Wait... why is every light on this street out? Except mine.",
+  "audio": "../audio/dialog.mp3",
+  "words": [
+    { "text": "Wait...", "start": 0, "end": 0.72 },
+    { "text": "why", "start": 0.8, "end": 0.96 },
+    { "text": "is", "start": 1.04, "end": 1.12 },
+    { "text": "every", "start": 1.2, "end": 1.44 },
+    { "text": "light", "start": 1.52, "end": 1.68 },
+    { "text": "on", "start": 1.76, "end": 1.8 },
+    { "text": "this", "start": 1.84, "end": 1.92 },
+    { "text": "street", "start": 2, "end": 2.24 },
+    { "text": "out?", "start": 2.32, "end": 2.64 },
+    { "text": "Except", "start": 3.12, "end": 3.44 },
+    { "text": "mine.", "start": 3.52, "end": 4.16 }
+  ]
+}

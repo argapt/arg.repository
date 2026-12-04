@@ -4,7 +4,10 @@ Adegan uji: kota kecil di malam hari dalam gaya diorama kertas pop-up, Rowan seb
 kamera turun dari pandangan atas ke close-up wajah, lalu Rowan mengucapkan satu kalimat dialog dengan mulut kertas
 yang hanya bergerak di dalam jendela waktu kata (UCAP).
 
-- `karakter/rowan-kertas.js`: Rowan versi kertas (boneka 3D + mulut bicara), modul mandiri.
+- `karakter/rowan.json`: desain Rowan sebagai data (palet, rangka, bagian, bentuk). Ubah lewat editor.
+- `karakter/boneka.js`: mesin yang merakit boneka kertas 3D dari JSON, plus gerak mulut dan langkah.
+- `karakter/rowan-kertas.js`: pembungkus untuk adegan (`rowanDoll(H)`, `hidupkanRowan`).
+- `editor/`: editor karakter (pratinjau 3D langsung, editor gambar 2D per bagian, palet, rangka, uji bicara/jalan, lembar PNG).
 - `scene.js`: adegan (jalan, rumah, lampu, kamera) yang memakai modul Rowan.
 - `harness.js`, `lib/`, `examples/`, `lights.json`: dari [xikhar/papercraft](https://github.com/xikhar/papercraft) (MIT, lihat `LICENSE-papercraft`).
 - `audio/dialog.mp3`: "Wait... why is every light on this street out? Except mine." (ElevenLabs, suara Town Story Narrator).
@@ -17,3 +20,28 @@ python3 alat/render.py . 720x1280 11.5 24 uji.mp4 audio/dialog.mp3 6.0
 ```
 
 Catatan: `capture.py` bawaan papercraft macet di container tanpa GPU, jadi dipakai `alat/render.py`.
+
+## Editor karakter
+
+```bash
+python3 alat/server-editor.py        # buka http://127.0.0.1:8000/editor/
+```
+
+- Kiri: daftar bagian (klik untuk memilih, ● untuk sembunyikan), palet warna, rangka (kepala, bahu, pinggul, engsel mulut, skala).
+- Tengah: pratinjau 3D. Seret = putar, roda = zoom, Shift+seret = naik/turun. Tombol kamera Depan/3/4/Samping/Belakang/Wajah/Atas,
+  cahaya siang–malam, uji mulut (manual atau dialog dengan audio + waktu kata ElevenLabs), uji jalan, Lembar PNG.
+- Kanan: sifat bagian (induk, posisi, kartu profil, ukuran, gaya, sisi belakang) dan editor gambar 2D: tambah kotak/elips/poligon,
+  seret untuk memindah, titik biru untuk ukuran, klik ganda sisi poligon untuk menambah titik, Alt+klik titik untuk menghapus.
+  Bentuk bisa "detail cetak" (datar, tidak mengubah potongan) dan "cerminkan kiri-kanan".
+- Ctrl+Z / Ctrl+Shift+Z untuk batal/ulang. Perubahan tersimpan otomatis di browser; "Simpan ke proyek" menulis
+  `karakter/<nama>.json` (perlu server di atas), "Unduh JSON" untuk menyimpan manual.
+
+Karakter lain: ganti nama di kiri atas, ubah, lalu simpan. Di adegan:
+
+```js
+import { bangunBoneka, hidupkanBoneka } from './karakter/boneka.js';
+const spek = await (await fetch('./karakter/nama.json')).json();
+const doll = bangunBoneka(H, spek);
+H.popup(null, null, { node: doll, height: 3.1, x, z, scale: spek.rangka.skala });
+H.onStep((t) => hidupkanBoneka(doll, t, UCAP, { siapa: 'rowan' }));
+```
