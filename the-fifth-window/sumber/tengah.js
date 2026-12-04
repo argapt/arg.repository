@@ -3,8 +3,14 @@ MODE.pagi={l:['#4a78b0','#e8d7b8'],kb:'#c9c3b8',hs:'#fff1da',hg:'#6a5e50',hi:.8,
 const EB=[400,.4,0],HB=[400,.6,400],RB=[400,.6,800];
 const grp=b=>{const g=new THREE.Group();g.position.set(b[0],b[1],b[2]);scene.add(g);g.visible=false;return g;};
 const EXT=grp(EB),HAL=grp(HB),RUM=grp(RB);
-const KB=(b,m)=>(p0,p1,l0,l1,fov)=>[0,1,2,3].map(i=>[p0,p1,l0,l1][i].map((v,j)=>v+b[j])).concat([fov<=36?fov*m:fov]);
-const KE=KB(EB,1.6),KH=KB(HB,2.1),KR=KB(RB,1.6);
+/* kamera: close-up dilonggarkan. Kamera dimundurkan dari titik bidik (jarak ×J, minimal M), lalu dijepit di dalam ruangan
+   (lim: [xmin,xmax,zmin,zmax] lokal; null = luar rumah). fov sempit dilebarkan ×m. */
+const KB=(b,m,lim)=>(p0,p1,l0,l1,fov)=>{const dekat=fov<=36,J=dekat?2.2:1.3,M=dekat?5:0;
+  const mundur=(p,l)=>{const d=[p[0]-l[0],p[1]-l[1],p[2]-l[2]],n=Math.hypot(...d)||1,k=Math.max(n*J,M)/n;
+    let q=[l[0]+d[0]*k,l[1]+d[1]*k*.6,l[2]+d[2]*k];if(lim){q[0]=cl(q[0],lim[0],lim[1]);q[2]=cl(q[2],lim[2],lim[3]);}return q;};
+  const P=[mundur(p0,l0),mundur(p1,l1),l0,l1];
+  return P.map(p=>p.map((v,j)=>v+b[j])).concat([dekat?fov*m:fov]);};
+const KE=KB(EB,1.5,null),KH=KB(HB,1.6,[-15.5,15.5,-2.6,8]),KR=KB(RB,1.4,[-9,9,-9,9]);
 function plan(w,h,m,s,x,y,z,ry,par){const g=new THREE.PlaneGeometry(w,h),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/s,uv.getY(i)*h/s);const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;par.add(o);return o;}
 function lubang(par,m,z,tb,x0,x1,yb,yt,holes){let cx=x0;const bx=(a,b,c,d)=>{if(b-a>.01&&d-c>.01)mesh(new THREE.BoxGeometry(b-a,d-c,tb),m,(a+b)/2,(c+d)/2,z,par,false);};
   holes.slice().sort((p,q)=>p.a-q.a).forEach(h=>{if(h.a>cx)bx(cx,h.a,yb,yt);bx(h.a,h.b,yb,h.c);bx(h.a,h.b,h.d,yt);cx=h.b;});if(cx<x1)bx(cx,x1,yb,yt);}
@@ -135,3 +141,10 @@ function tanpaMeteran(){METER.visible=KOTAKM.visible=false;}
 function pintuH(i,hilang){const p=PMH[i];p.dr.visible=!hilang;p.dn.visible=!hilang;if(i===2)PTM.visible=!!hilang;}
 function lemariBuka(a){LEM.forEach(g=>g.rotation.y=-g.userData.s*a);}
 const HITAMV=1;
+
+/* dinding tembus: bila kamera berada di luar dinding lorong/kamar, dinding (dan bendanya) di antara kamera dan ruangan disembunyikan,
+   supaya kamera bisa mundur jauh tanpa close-up yang terlalu dekat. Batas: lorong z ±2.8; kamar x ±5.8, z ±4.8. */
+function dindingTembus(){const cek=(G,b,f)=>{if(!G.visible)return;const p=[cam.position.x-b[0],cam.position.z-b[2]];G.children.forEach(o=>{if(o.userData.tembusAsli===undefined)o.userData.tembusAsli=null;
+    const sembunyi=f(o.position,p);if(sembunyi){if(o.visible){o.userData.tembus=true;o.visible=false;}}else if(o.userData.tembus){o.userData.tembus=false;o.visible=true;}});};
+  cek(HAL,HB,(q,p)=>(p[1]>2.8&&q.z>2.6)||(p[1]<-2.8&&q.z<-2.6));
+  cek(RUM,RB,(q,p)=>(p[1]>4.8&&q.z>4.6)||(p[1]<-4.8&&q.z<-4.6)||(p[0]>5.8&&q.x>5.6)||(p[0]<-5.8&&q.x<-5.6));}
