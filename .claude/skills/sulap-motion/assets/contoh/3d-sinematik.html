@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="id">
+<!-- Sulap Motion v1.3.1 · contoh katalog gaya 3D sinematik (16:9, dan 9:16 lewat ?r=916; 8 dtk) · dibangun dari starter-explainer-3d + resep 3D sinematik -->
+<head>
+<meta charset="utf-8">
+<title>Sulap Motion — 3D sinematik · Pasir bernyanyi</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#pil{position:absolute;left:72px;top:64px;padding:14px 26px 15px;border-radius:999px;background:rgba(6,8,12,.55);border:2px solid rgba(235,240,250,.2);
+  font:700 34px/1 "JetBrains Mono",monospace;letter-spacing:.1em;color:#EEF2F8}
+#sub{position:absolute;left:120px;right:120px;top:770px;text-align:center}
+.tegak #pil{left:70px;top:150px}.tegak #sub{left:70px;right:70px;top:1292px}            /* 9:16: zona aman x 70–930, y 150–1500 */
+.pg{position:absolute;left:0;right:0;top:0;display:none}
+.ln{display:block;font:800 68px/1.13 Rubik,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 5px 0 rgba(0,0,0,.45),0 14px 40px rgba(0,0,0,.8)}
+.w{display:inline-block;margin:0 .09em;opacity:0}.k{color:#FFD640}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="hud"><div id="pil">GURUN · PASIR BERNYANYI</div><div id="sub"></div></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.onerror=(m,s,l)=>{window.__err=m+' @'+l;};
+const $=(s,r=document)=>r.querySelector(s);
+const q=new URLSearchParams(location.search);
+const TEGAK=q.get('r')==='916';                                           // proyek tegak: tulis const TEGAK=true
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080,DUR=8,D2R=Math.PI/180,TAV=3.9;   // TAV = longsoran mulai di puncak
+if(TEGAK)document.documentElement.classList.add('tegak');
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
+const sst=(a,b,x)=>{const u=cl((x-a)/(b-a));return u*u*(3-2*u);},sq=x=>x*x;
+const C=h=>new THREE.Color(h).convertSRGBToLinear();
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.width=W+'px';$('#stage').style.height=H+'px';
+  $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
+
+/* ================= derau deterministik ================= */
+function ih2(x,y){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;}
+const NT2=new Float32Array(65536);for(let i=0;i<65536;i++)NT2[i]=ih2(i&255,i>>8);
+function vn2(x,y,p){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),m=p?p-1:255;
+  const x0=xi&m,x1=(xi+1)&m,y0=(yi&m)<<8,y1=((yi+1)&m)<<8,a=NT2[y0|x0],b=NT2[y0|x1],c=NT2[y1|x0],d=NT2[y1|x1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm2(x,y,o,p){let s=0,a=.5,n=0,f=1;for(let i=0;i<o;i++){s+=a*vn2(x*f+i*7,y*f+i*13,p?p*f:0);n+=a;a*=.5;f*=2;}return s/n;}
+function axisF(lo,hi,sp){const r=[lo];let x=lo;for(;;){x+=sp(x);if(x>=hi-1e-9){r.push(hi);return r;}r.push(x);}}
+function hermiteKF(K,t){const n=K.length;let k=0;while(k<n-2&&t>K[k+1][0])k++;const a=K[k],b=K[k+1],am=K[Math.max(0,k-1)],bp=K[Math.min(n-1,k+2)],dt=b[0]-a[0],s=cl((t-a[0])/dt);
+  const h=(p0,p1,m0,m1)=>{const s2=s*s,s3=s2*s;return (2*s3-3*s2+1)*p0+(s3-2*s2+s)*m0+(-2*s3+3*s2)*p1+(s3-s2)*m1;};
+  const tg=(A,B,i)=>(B[i]-A[i])/(B[0]-A[0])*dt;
+  return a.map((_,i)=>i===0?t:h(a[i],b[i],k>0?tg(am,b,i):0,k<n-2?tg(a,bp,i):0));}
+
+/* ================= RENDERER + PASCA-PROSES (sama dengan resep: butiran overlay 24 fps + vinyet elips) ================= */
+const POST={grain:.075,vig:.5,bawah:.32};
+const cv=$('#c');cv.width=W;cv.height=H;
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.autoClear=false;renderer.setClearColor(0x000000,1);
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const ANI=renderer.capabilities.getMaxAnisotropy();
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,W/H,.03,3000);
+const GL2=renderer.capabilities.isWebGL2;
+const RT=(w,h,f,halus)=>{const o={minFilter:f,magFilter:f},r=halus&&GL2?new THREE.WebGLMultisampleRenderTarget(w,h,o):new THREE.WebGLRenderTarget(w,h,o);
+  r.texture.encoding=THREE.sRGBEncoding;return r;};
+const rtFull=RT(W,H,THREE.LinearFilter,true);
+const postU={tD:{value:null},uRes:{value:new THREE.Vector2(W,H)},uT:{value:0},uGrain:{value:POST.grain},uVig:{value:POST.vig},uBawah:{value:POST.bawah}};
+const postScene=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:postU,depthTest:false,depthWrite:false,
+  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D tD;uniform vec2 uRes;uniform float uT,uGrain,uVig,uBawah;varying vec2 vUv;
+  float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  void main(){vec3 c=texture2D(tD,vUv).rgb;
+    float g=floor(uT*24.);vec2 px=floor(vUv*uRes)+vec2(mod(g*37.,64.),mod(g*61.,64.));
+    float n=h21(floor(mod(px,256.)));vec3 ov=mix(2.*c*n,1.-2.*(1.-c)*(1.-n),step(.5,c));c=mix(c,ov,uGrain);
+    vec2 d=(vUv-vec2(.5,.55))/vec2(1.3,.8);c*=1.-uVig*clamp((length(d)-.58)/.42,0.,1.);
+    c*=1.-uBawah*clamp((.38-vUv.y)/.38,0.,1.);
+    gl_FragColor=vec4(c,1.);}`})));
+function renderFrame(t){postU.uT.value=t;renderer.setRenderTarget(rtFull);renderer.clear();renderer.render(scene,cam);
+  postU.tD.value=rtFull.texture;renderer.setRenderTarget(null);renderer.render(postScene,postCam);}
+
+/* ================= LANGIT SENJA (shader, mengikuti kamera) + kabut debu ================= */
+const SAZ=200*D2R,SEL=9*D2R;                                                // matahari 9°, dari kiri-belakang (melawan cahaya sebagian)
+const SUN0=new THREE.Vector3(Math.cos(SEL)*Math.cos(SAZ),Math.sin(SEL),Math.cos(SEL)*Math.sin(SAZ));
+const GL_SKY=`uniform vec3 uSun;
+vec3 skyB(vec3 d){float h=d.y,sd=max(dot(d,uSun),0.);
+  vec3 zen=vec3(.15,.16,.35),mid=vec3(.55,.38,.56),hor=vec3(.96,.57,.36);
+  vec3 c=mix(hor,mid,smoothstep(0.,.17,h));c=mix(c,zen,smoothstep(.13,.6,h));
+  vec2 dh=normalize(vec2(d.x,d.z)+1e-5),shz=normalize(vec2(uSun.x,uSun.z));float az=pow(max(dot(dh,shz),0.),3.);
+  c=mix(c,vec3(.98,.66,.42),az*(1.-smoothstep(0.,.3,h))*.45);
+  c+=vec3(1.,.5,.25)*pow(sd,12.)*.16+vec3(1.,.78,.5)*pow(sd,120.)*.55;
+  return c;}`;
+const sky=new THREE.Mesh(new THREE.SphereGeometry(2500,64,32),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,toneMapped:false,fog:false,uniforms:{uSun:{value:SUN0}},
+  vertexShader:'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
+  fragmentShader:GL_SKY+'float bh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}varying vec3 vD;void main(){gl_FragColor=vec4(skyB(normalize(vD))+(bh(gl_FragCoord.xy)-.5)/170.,1.);}'}));
+sky.frustumCulled=false;sky.renderOrder=-1;scene.add(sky);
+scene.fog=new THREE.Fog('#a8707c',35,640);
+
+/* ================= CAHAYA: matahari rendah keras + langit ungu sebagai isi ================= */
+const sunL=new THREE.DirectionalLight(C('#ffc28e'),3.6);sunL.position.copy(SUN0).multiplyScalar(80);scene.add(sunL,sunL.target);
+sunL.castShadow=true;sunL.shadow.mapSize.set(4096,4096);sunL.shadow.bias=-.0003;sunL.shadow.normalBias=.02;
+scene.add(new THREE.HemisphereLight(C('#8a78b4'),C('#9c7050'),.4));
+function fitShadow(L,mn,mx){const o=new THREE.Vector3(),m=new THREE.Matrix4().lookAt(L.position,o,L.shadow.camera.up);m.setPosition(L.position);
+  const inv=m.clone().invert();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;
+  for(let i=0;i<8;i++){const v=new THREE.Vector3(i&1?mx[0]:mn[0],i&2?mx[1]:mn[1],i&4?mx[2]:mn[2]).applyMatrix4(inv);
+    x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);}
+  const c=L.shadow.camera;c.left=x0;c.right=x1;c.bottom=y0;c.top=y1;c.near=Math.max(.05,-z1-8);c.far=-z0+2;c.updateProjectionMatrix();}
+fitShadow(sunL,[-30,-1,-34],[44,7,8]);
+
+/* ================= TEKSTUR: riak pasir (tinggi → normal map + albedo, berulang) ================= */
+function dataTex(arr,n){const t=new THREE.DataTexture(arr,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=ANI;t.needsUpdate=true;return t;}
+function teksturMedan(N,S,isi){const Hh=new Float32Array(N*N),A=new Float32Array(N*N);isi(Hh,A,N);
+  const nd=new Uint8Array(N*N*4),ad=new Uint8Array(N*N*4);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,hx=Hh[j*N+(i+1)%N]-Hh[j*N+(i+N-1)%N],hy=Hh[((j+1)%N)*N+i]-Hh[((j+N-1)%N)*N+i];
+    let nx=-hx*.5*S,ny=-hy*.5*S;const l=Math.hypot(nx,ny,1);
+    nd[k*4]=(nx/l*.5+.5)*255;nd[k*4+1]=(ny/l*.5+.5)*255;nd[k*4+2]=(1/l*.5+.5)*255;nd[k*4+3]=255;
+    const a=cl(A[k],.45,1.25)*200;ad[k*4]=ad[k*4+1]=ad[k*4+2]=Math.min(255,a);ad[k*4+3]=255;}
+  return {n:dataTex(nd,N),a:dataTex(ad,N)};}
+const PASIR=teksturMedan(512,.55,(Hh,A,N)=>{
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/N,y=j/N,k=j*N+i;
+    const ph=(x*5+y*3)+.9*(fbm2(x*4,y*4,3,4)-.5)+.25*(fbm2(x*8+2,y*8,2,8)-.5),u=ph-Math.floor(ph),saw=u<.78?u/.78:(1-u)/.22;   // riak berkelok: sisi landai + sisi curam
+    Hh[k]=saw*9+(fbm2(x*32+5,y*32+9,3,32)-.5)*3+(ih2(i,j)-.5)*1.6;
+    A[k]=.92+.06*saw+(fbm2(x*16+3,y*16+1,3,16)-.5)*.16+(ih2(i+7,j+3)-.5)*.12;}});
+const GUMUK=teksturMedan(512,.3,(Hh,A,N)=>{for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/N,y=j/N,k=j*N+i;   // skala kedua: gelombang lembut tanpa arah
+  Hh[k]=(fbm2(x*8,y*8,4,8)-.5)*14+(fbm2(x*32+3,y*32,2,32)-.5)*2;A[k]=.95+(fbm2(x*6+5,y*6+1,3,6)-.5)*.2;}});
+
+/* ================= MEDAN: dataran beriak + bukit pasir bersisi curam menghadap kamera ================= */
+const TS32=Math.tan(32*D2R),TS11=Math.tan(11*D2R);
+const zc=x=>-16+2.4*Math.sin(x*.11+.6)+.9*Math.sin(x*.27+1.1),Hc=x=>4.2+.9*Math.sin(x*.08+2);     // garis puncak bukit utama
+const smax=(a,b,k)=>{const h=cl(.5+.5*(a-b)/k);return lerp(b,a,h)+k*h*(1-h);};
+function dune(x,z,c,h,k=.3){const d=z-c;return h-smax(d*TS32,-d*TS11,k);}                              // depan: sisi longsor 32°, belakang: sisi angin 11°, puncak sedikit membulat
+function duneH(x,z){let h=.12*(fbm2(x*.05+3,z*.05+7,3)-.5)+.25*(fbm2(x*.012,z*.012,3)-.5);
+  h=smax(h,dune(x,z,zc(x),Hc(x)),.6);
+  h=smax(h,dune(x,z,-62+5*Math.sin(x*.05+2.2),20+3*Math.sin(x*.04),1.2),1.2);                     // bukit latar makin jauh makin tinggi → siluet bertingkat di kabut
+  h=smax(h,dune(x,z,-150+9*Math.sin(x*.03+.7),55+8*Math.sin(x*.025+1),2.5),2);
+  h=smax(h,dune(x,z,-320+14*Math.sin(x*.02+1.9),118+10*Math.sin(x*.015),4),3);return h;}
+const wz=z=>2.2+.86*Math.max(0,8-z);
+const US=axisF(-1,1,u=>.0026+.004*Math.abs(u));
+const ZS=axisF(-700,8,z=>.014+.0105*Math.max(0,6.5-z));
+const NX=US.length,NZ=ZS.length,NV=NX*NZ;
+const TG=new THREE.BufferGeometry(),TP=new Float32Array(NV*3),TC=new Float32Array(NV*3),TU=new Float32Array(NV*2),TD=new Float32Array(NV).fill(-1);
+for(let j=0;j<NZ;j++){const z=ZS[j],w=wz(z);for(let i=0;i<NX;i++){const k=j*NX+i,x=US[i]*w;TP[k*3]=x;TP[k*3+1]=duneH(x,z);TP[k*3+2]=z;TU[k*2]=x/.8;TU[k*2+1]=z/.8;
+  const a=.95+.1*(fbm2(x*.08+3,z*.08+1,3)-.5);TC[k*3]=a;TC[k*3+1]=a*.985;TC[k*3+2]=a*.97;
+  const d=z-zc(x);if(d>0&&d<Hc(x)/TS32)TD[k]=d/Math.cos(32*D2R);}}                                 // jarak menuruni sisi longsor dari puncak
+TG.setAttribute('position',new THREE.BufferAttribute(TP,3));TG.setAttribute('color',new THREE.BufferAttribute(TC,3));
+TG.setAttribute('uv',new THREE.BufferAttribute(TU,2));TG.setAttribute('aDn',new THREE.BufferAttribute(TD,1));
+{const idx=new Uint32Array((NX-1)*(NZ-1)*6);let p=0;for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i,b=a+1,c=a+NX,d=c+1;idx[p++]=a;idx[p++]=c;idx[p++]=b;idx[p++]=b;idx[p++]=c;idx[p++]=d;}
+  TG.setIndex(new THREE.BufferAttribute(idx,1));}
+TG.computeVertexNormals();
+/* pasir: normal map + albedo dua skala, riak hanya di bidang landai, lidah longsoran menggelapkan pasir */
+const AV={uAv:{value:new THREE.Vector3(-1.2,1.5,0)},tA2:{value:GUMUK.a},tN2:{value:GUMUK.n}};                                  // x tengah lidah, setengah lebar, ujung (m menuruni lereng)
+const sandMat=new THREE.MeshStandardMaterial({color:C('#c9a07c'),vertexColors:true,roughness:.92,metalness:0,map:PASIR.a,normalMap:PASIR.n,normalScale:new THREE.Vector2(1,1)});
+sandMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,AV);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aDn;varying float vDn;varying vec3 vWP,vWN;')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\nvDn=aDn;vWP=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uAv;uniform sampler2D tA2,tN2;varying float vDn;varying vec3 vWP,vWN;float rip,lid;')
+    .replace('#include <map_fragment>','rip=smoothstep(.88,.97,normalize(vWN).y);lid=step(0.,vDn)*smoothstep(uAv.y,uAv.y*.55,abs(vWP.x-uAv.x+.25*sin(vDn*1.3)))*smoothstep(uAv.z,uAv.z-.6,vDn);'+
+      'vec4 texelColor=texture2D(map,vUv);vec4 tc2=texture2D(tA2,vUv*.131+vec2(.37,.71));diffuseColor.rgb*=mix(vec3(1.),texelColor.rgb,.35+.65*rip)*(.7+.3*tc2.rgb)*1.12*(1.-.38*lid);')
+    .replace('#include <normal_fragment_maps>','vec3 mapN=texture2D(normalMap,vUv).xyz*2.-1.;vec3 mapN2=texture2D(tN2,vUv*.131+vec2(.37,.71)).xyz*2.-1.;'+
+      'mapN=normalize(vec3((mapN.xy*(.06+.94*rip)+mapN2.xy*(.38+.5*lid))*normalScale,mapN.z));normal=perturbNormal2Arb(-vViewPosition,normal,mapN,faceDirection);');};
+const ground=new THREE.Mesh(TG,sandMat);ground.castShadow=ground.receiveShadow=true;scene.add(ground);
+
+/* ================= PARTIKEL BERFISIKA (g = 9,8): loncatan butir di riak, semburan angin di puncak, longsoran ================= */
+const G=9.8,NP=7400,pPos=new Float32Array(NP*3),pCol=new Float32Array(NP*3),pSz=new Float32Array(NP),pA=new Float32Array(NP);
+const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('aCol',new THREE.BufferAttribute(pCol,3));
+pGeo.setAttribute('aSize',new THREE.BufferAttribute(pSz,1));pGeo.setAttribute('aAlpha',new THREE.BufferAttribute(pA,1));
+const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uS:{value:1}},
+  vertexShader:'attribute float aSize;attribute float aAlpha;attribute vec3 aCol;uniform float uS;varying float vA;varying vec3 vC;'+
+    'void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float s=aSize*uS/(-mv.z);gl_PointSize=max(s,1.7);vA=aAlpha*min(1.,s/1.7);vC=aCol;}',
+  fragmentShader:'varying float vA;varying vec3 vC;void main(){float r=length(gl_PointCoord-.5);float a=smoothstep(.5,.15,r)*vA;if(a<.01)discard;gl_FragColor=vec4(vC,a);}'});
+const pts=new THREE.Points(pGeo,pMat);pts.frustumCulled=false;scene.add(pts);
+const PK=[];                                                                 // jenis: 0 loncat (saltasi), 1 semburan puncak, 2 longsoran
+for(let i=0;i<2600;i++)PK.push({k:0,x:(hash(i*1.3)-.5)*9,z:3.6-hash(i*2.1)*9,P:.3+.35*hash(i*3.7),L:.25+.5*hash(i*4.1),h:.015+.07*Math.pow(hash(i*5.3),1.6),o:hash(i*6.7),sz:.0016+.0016*hash(i*7.9)});
+const PLUME=[-8.5,-3.6,.6,4.8,9.2];                                          // semburan angin hanya di beberapa titik puncak
+for(let i=0;i<1800;i++){const x=PLUME[i%5]+(hash(i*8.3+.1)-.5)*1.4;PK.push({k:1,x,P:.9+1.2*hash(i*9.1),o:hash(i*9.7),vy:.6+1.6*hash(i*3.3),vz:1.4+2.4*hash(i*4.4),vx:.5+.8*hash(i*5.5),sz:.012+.022*hash(i*6.6)});}
+for(let i=0;i<3000;i++){const s=hash(i*2.9+.4);PK.push({k:2,dx:(hash(i*3.9+.2)-.5)*2*AV.uAv.value.y*(.25+.75*Math.sqrt(s)),te:TAV+3.6*Math.pow(hash(i*4.7+.3),1.3),v0:.4+.5*hash(i*5.1),a:.55+.5*hash(i*6.3),
+  hp:.02+.06*hash(i*7.1),hw:7+9*hash(i*8.7),sz:.009+.012*hash(i*9.9)});}
+PK.forEach((p,i)=>pSz[i]=p.sz);
+const SLIP=32*D2R,SD=[0,-Math.sin(SLIP),Math.cos(SLIP)],SN=[0,Math.cos(SLIP),Math.sin(SLIP)];
+function partikel(t){const ax=AV.uAv.value.x;
+  for(let i=0;i<PK.length;i++){const p=PK[i];let x,y,z,a=1,b=1;
+    if(p.k===0){const ph=(t+p.o*p.P)/p.P,n=Math.floor(ph),u=ph-n,span=9;let xx=p.x+((n+u)*p.L*.55)%span;if(xx>4.5)xx-=span;
+      z=p.z+((n+u)*p.L)%9;if(z>3.6)z-=9;x=xx;y=duneH(x,z)+4*p.h*u*(1-u)+.002;a=sst(0,.08,u)*(1-sst(.9,1,u))*.9;b=1.25;}
+    else if(p.k===1){const ph=(t/p.P+p.o),u=ph-Math.floor(ph),tau=u*p.P;const c=zc(p.x);
+      x=p.x+p.vx*tau;z=c+p.vz*tau;y=Hc(p.x)+.05+p.vy*tau-.5*G*.35*tau*tau;                         // hambatan udara ≈ gravitasi efektif .35 g
+      const gy=duneH(x,z);if(y<gy){a=0;y=gy;}else a=(1-sst(.35,1,u))*sst(0,.05,u)*.32;b=1.15;}
+    else{const tau=t-p.te;if(tau<=0){a=0;x=y=z=0;}else{const xx=ax+p.dx,c=zc(xx),L=Hc(xx)/Math.sin(SLIP),s=Math.min(L,p.v0*tau+.5*p.a*tau*tau);
+      const bump=p.hp*Math.abs(Math.sin(tau*p.hw+i));x=xx;y=Hc(xx)+SD[1]*s+SN[1]*(bump+.01);z=c+SD[2]*s+SN[2]*(bump+.01);
+      a=sst(0,.1,tau)*(s>=L?Math.max(0,1-(tau-Math.sqrt(2*L/p.a))*2):1);b=1.15;}}
+    pPos[i*3]=x;pPos[i*3+1]=y;pPos[i*3+2]=z;pA[i]=a;pCol[i*3]=.96*b;pCol[i*3+1]=.78*b;pCol[i*3+2]=.6*b;}
+  pGeo.attributes.position.needsUpdate=pGeo.attributes.aAlpha.needsUpdate=pGeo.attributes.aCol.needsUpdate=true;
+  const tau=t-TAV;AV.uAv.value.z=tau>0?Math.min(Hc(ax)/Math.sin(SLIP),.65*tau+.42*tau*tau):-.1;}
+
+/* ================= KAMERA: kunci Hermite, rendah di atas riak lalu naik mendekati bukit ================= */
+const KAM=TEGAK?[                                                           // 9:16: fov vertikal lebih besar, kamera menghadap lidah longsoran (x −1,2)
+ [0,   -1.8,.5,5.4,   -1.1,3.0,-16, 50],
+ [4,   -1.55,.9,3.4,  -1.15,3.15,-16,47],
+ [8,   -1.3,1.45,1.2, -1.2,3.3,-16, 44]]:[
+ [0,   -2.6,.45,6.2,  .2,2.9,-16,   38],
+ [4,   -2.0,.8,3.6,   -.4,3.1,-16,  35],
+ [8,   -1.4,1.35,.6,  -.9,3.3,-16,  32]];
+function kamera(t){const c=hermiteKF(KAM,t);cam.position.set(c[1],c[2],c[3]);cam.fov=c[7];cam.updateProjectionMatrix();cam.lookAt(c[4],c[5],c[6]);
+  sky.position.copy(cam.position);pMat.uniforms.uS.value=H/2/Math.tan(c[7]*D2R/2);}
+
+/* ================= takarir ================= */
+const PAGES=[
+ {e:3.3,L:[[[.35,'Bukit'],[.65,'pasir'],[.95,'ini']],[[1.4,'bisa'],[1.7,'bernyanyi',1]]]},
+ {e:7.6,L:[[[4.1,'suaranya'],[4.6,'dari']],[[5.0,'longsoran',1],[5.6,'butirnya']]]}];
+const subEl=$('#sub');
+PAGES.forEach(P=>{P.el=document.createElement('div');P.el.className='pg';
+  P.el.innerHTML=P.L.map(l=>'<span class="ln">'+l.map(w=>`<span class="w${w[2]?' k':''}">${w[1]}</span>`).join('')+'</span>').join('');subEl.appendChild(P.el);
+  P.ws=[...P.el.querySelectorAll('.w')];P.ts=P.L.flat().map(w=>w[0]);P.a=P.ts[0]-.05;});
+PAGES.forEach((P,i)=>{const nx=PAGES[i+1];P.b=nx?Math.min(nx.a,P.e+.9):P.e+.35;});
+function subs(t){PAGES.forEach(P=>{const on=t>=P.a&&t<P.b;P.el.style.display=on?'block':'none';if(!on)return;P.el.style.opacity=(1-sst(P.b-.12,P.b,t)).toFixed(3);
+  P.ws.forEach((w,k)=>{const u=cl((t-(P.ts[k]-.04))/.16);w.style.opacity=u.toFixed(3);w.style.transform=`translateY(${(22*(1-u)).toFixed(1)}px) scale(${(.88+.12*u).toFixed(3)})`;});});}
+
+let tAkhir=-1;
+function render(t){tAkhir=t;kamera(t);partikel(t);renderFrame(t);subs(t);}
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>{const t=tl.time();if(t!==tAkhir)render(t);});
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start};
+function start(){tl.play(0);}
+tl.eventCallback('onComplete',()=>start());
+addEventListener('keydown',e=>{if(/^[rR]$/.test(e.key))start();if(e.code==='Space'){e.preventDefault();tl.paused()?tl.play():tl.pause();}});
+if(q.has('debug')){const dbg=$('#dbg');dbg.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');let drag=false;
+  gsap.ticker.add(()=>{if(!drag)sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';$('#dPlay').textContent=tl.paused()?'Play':'Pause';});
+  sc.addEventListener('pointerdown',()=>{drag=true;tl.pause();});addEventListener('pointerup',()=>drag=false);
+  sc.addEventListener('input',()=>{tl.pause();tl.time(sc.value/1000*DUR);});$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();}
+Promise.all([document.fonts.load('800 68px Rubik'),document.fonts.load('700 34px "JetBrains Mono"')]).catch(()=>{}).then(()=>document.fonts.ready).then(()=>{
+  render(0);window.OPENER.ready=true;if(!q.has('clean'))start();});
+</script>
+</body>
+</html>

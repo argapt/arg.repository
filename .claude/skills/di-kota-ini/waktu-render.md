@@ -1,0 +1,19 @@
+# Catatan waktu render (container 4 inti, tanpa GPU)
+
+| # | Video / proses | Setelan | Frame | Waktu | Per frame |
+|---|---|---|---|---|---|
+| 1 | Night Watchman, uji 8 detik | 1080p, 30 fps, 1 proses | 240 | 11 mnt 06 dtk | 2,8 dtk |
+| 2 | Night Watchman, penuh | 1080p, 30 fps, 1 proses | 1.906 | 84,8 mnt | 2,67 dtk |
+| 3 | The Extra Plate, penuh | 1080p, 24 fps, 4 proses paralel | 1.636 | 71,8 mnt | 2,63 dtk (gabungan) |
+| 4 | Uji 720p (`--escala 0.667`) | 24 fps | 48 | 86 dtk | 1,8 dtk |
+| 5 | Pembanding 1080p | 24 fps | 48 | 132 dtk | 2,75 dtk |
+| 6 | Uji bayangan hidup / mati | 720p | 48 | 82 / 70 dtk | 1,7 / 1,45 dtk |
+| 7 | **Tomorrow's Newspaper, penuh** | 720p→1080×1920, 24 fps, 1 proses, bayangan per bidikan, + musik latar | 1.736 | **21 mnt 54 dtk** (05:49:15 → 06:11:09, termasuk padu audio ±30 dtk) | **0,76 dtk** |
+| 8 | Tomorrow's Newspaper, remix audio | `--padu-ulang` | - | ±30 dtk | - |
+
+Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
+daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
++ banyak bidikan malam dengan sedikit objek. Musik latar tidak menambah waktu render frame (hanya pada padu audio).
+
+**Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
+di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
