@@ -20,6 +20,9 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
 4. **Buat suara** dengan ElevenLabs (bagian 5). Waktu per kata dari hasil poll `creative_get_flow_run_status`, simpan `assets/audio/voN.json`.
 5. **Rakit `index.html`** dari proyek contoh: konstanta waktu dari durasi VO, tabel `BIDIKAN` berjangkar distrik, `jadwalWaktu`, takarir, `AUDIO_PLAN`.
 6. **Cek visual dengan `snap.mjs`** dari dalam folder proyek: awal, tengah, dan akhir setiap bidikan, lalu lembar kontak, dinilai dengan mata.
+6b. **Pratinjau untuk user** (bila user ingin melihat dulu sebelum render): `python3 kota-kecil/mesin/pratinjau.py kota-kecil/<proyek>`
+   lalu terbitkan isi `<proyek>/.pratinjau/` dengan `publish_files` (index.html, kota-kecil.js, assets/audio/*.mp3) dan beri tautannya.
+   `index.html` proyek sendiri tidak bisa dibuka di luar repo (mesin dimuat dari `../mesin/`), jadi jangan kirim berkas itu ke user.
 7. **Render sesuai daftar periksa** (bagian 9), kirim MP4 ke user lewat SendUserFile, commit dan push sumbernya.
 
 ## 2. Rowan, tokoh utama
