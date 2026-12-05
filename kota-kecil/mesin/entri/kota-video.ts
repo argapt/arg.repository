@@ -29,6 +29,10 @@ export interface OpsiKota {
   H: number;
   /** Skala piksel kanvas (render cepat ?rs=0.667). Bawaan 1. */
   skala?: number;
+  /** Super-sampling (1 = mati, 1.5, 2). Bawaan littlecity: 2 bila skala < 1,5 (mahal: 4× piksel). */
+  ss?: number;
+  /** Garis tinta: 'full' (tajam) atau 'half' (setengah resolusi, lebih murah, lebih lembut). */
+  tinta?: 'full' | 'half';
   seed: number;
   /** 'tumbuh' = kota utuh dari generator littlecity (Grow a town); fungsi = susun sendiri. */
   kota: 'tumbuh' | ((b: TownBuilder) => void);
@@ -83,7 +87,7 @@ export function buatKota(o: OpsiKota) {
   const dressing = resolveDressing(shape, ropts);
 
   // 2. Tampilan.
-  const view: TownView = createTownView(o.canvas, { preserveDrawingBuffer: true, pixelRatio: o.skala ?? 1, ink: 'full' });
+  const view: TownView = createTownView(o.canvas, { preserveDrawingBuffer: true, pixelRatio: o.skala ?? 1, ink: o.tinta ?? 'full', ...(o.ss ? { superSample: o.ss } : {}) });
   view.resize(o.W, o.H);
   view.setTown(shape, dressing);
 

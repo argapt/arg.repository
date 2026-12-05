@@ -9,7 +9,9 @@ COMMIT=20e20eb8ad312294a5ae8ed83c65f14656f94f4d
 LC="$DIR/.littlecity"
 if [ ! -d "$LC/.git" ]; then git clone "$REPO" "$LC"; fi
 git -C "$LC" fetch --quiet origin "$COMMIT" 2>/dev/null || true
-git -C "$LC" checkout --quiet "$COMMIT"
+git -C "$LC" checkout --quiet -- . && git -C "$LC" checkout --quiet "$COMMIT"
+# patch kecil: super-sampling bisa diatur (ViewOptions.superSample)
+git -C "$LC" apply "$DIR/entri/littlecity.patch"
 [ -d "$LC/node_modules" ] || (cd "$LC" && npm install --no-audit --no-fund)
 rm -rf "$LC/kota-video" && cp -r "$DIR/entri" "$LC/kota-video"
 (cd "$LC" && npx vite build --config kota-video/vite.kota.config.ts)

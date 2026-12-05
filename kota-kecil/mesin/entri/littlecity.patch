@@ -1,0 +1,26 @@
+diff --git a/src/render/api.ts b/src/render/api.ts
+index 78acfa1..43fff2d 100644
+--- a/src/render/api.ts
++++ b/src/render/api.ts
+@@ -85,6 +85,8 @@ export interface ViewOptions {
+    * touch screen, 'full' elsewhere.
+    */
+   ink?: 'auto' | 'full' | 'half';
++  /** Kota Kecil (video): super-sampling tetap (1, 1.5 atau 2) bersama pixelRatio; bawaan: 2 di bawah pixelRatio 1,5. */
++  superSample?: number;
+   /**
+    * Draw the town into one packed target (src/render/packed.ts). Default: only where the browser draws
+    * through Direct3D (Windows). For the tests.
+diff --git a/src/render/index.ts b/src/render/index.ts
+index abee96f..697f647 100644
+--- a/src/render/index.ts
++++ b/src/render/index.ts
+@@ -178,7 +178,7 @@ export function createTownView(canvas: HTMLCanvasElement, opts: ViewOptions = {}
+         const half = opts.ink === 'half';
+         // The drawing is made at 2 device pixels per CSS pixel at least (as the spike did) and averaged
+         // down: that is what makes the colour edges under the ink smooth. Half-resolution ink skips it.
+-        return [{ pixelRatio: pr, superSample: half || pr >= 1.5 ? 1 : 2, halfInk: half } as Quality];
++        return [{ pixelRatio: pr, superSample: opts.superSample ?? (half || pr >= 1.5 ? 1 : 2), halfInk: half } as Quality];
+       })()
+     : qualityLevels(globalThis.devicePixelRatio ?? 1);
+   let level = 0;

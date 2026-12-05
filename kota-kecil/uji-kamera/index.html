@@ -34,6 +34,7 @@ const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
 const TEGAK=q.get('r')!=='169';                              // bawaan 9:16; ?r=169 → 16:9
 const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
 const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));          // ?rs=0.667 → kanvas WebGL lebih kecil, teks DOM tetap tajam
+const SS=+q.get('ss')||0,TINTA=q.get('tinta')==='half'?'half':'full';   // ?ss=1 super-sampling mati · ?tinta=half garis setengah resolusi
 const DEBUG=q.has('debug'),CLEAN=q.has('clean');
 const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function pasStage(){const s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage').style;st.width=W+'px';st.height=H+'px';st.transform=`translate(-50%,-50%) scale(${s})`;}
@@ -55,7 +56,7 @@ const BIDIKAN=[
 function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
 const waktuDi=t=>bidikanDi(Math.max(0,t))[0].waktu;
 
-const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,seed:12,kota:'tumbuh',watak:'market',jadwalWaktu:waktuDi,pemanasan:20});
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:12,kota:'tumbuh',watak:'market',jadwalWaktu:waktuDi,pemanasan:20});
 const jangkar={};KOTA_.distrik.forEach(d=>{if(!jangkar[d.nama])jangkar[d.nama]=[d.x+.5,d.tinggi*.8,d.z+.5];});
 /* posisi + arah → pose mata littlecity (yaw 0 = menghadap -z, 90 = menghadap -x; pitch + = mendongak) */
 function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];
