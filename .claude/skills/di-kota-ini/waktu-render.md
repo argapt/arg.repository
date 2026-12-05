@@ -12,6 +12,7 @@
 | 8 | Tomorrow's Newspaper, remix audio | `--padu-ulang` | - | ±30 dtk | - |
 | 9 | **The Miracle Hospital, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 1.647 | **17 mnt 34 dtk** (10:02:52 → 10:20:26, termasuk padu audio) | **0,64 dtk** |
 | 10 | The Miracle Hospital, remix audio (4 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
+| 11 | **City Volunteer, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.146 | **20 mnt 9 dtk** (13:49:30 → 14:09:39, termasuk padu audio) | **0,56 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -19,6 +20,9 @@ daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayanga
 
 The Miracle Hospital (baris 9) ±16% lebih cepat per frame daripada Tomorrow's Newspaper (0,64 vs 0,76 dtk), dengan setelan yang sama
 kecuali bayangan dimatikan di semua bidikan.
+
+City Volunteer (baris 11) ±12% lebih cepat per frame daripada The Miracle Hospital (0,56 vs 0,64 dtk) dan ±26% lebih cepat daripada
+Tomorrow's Newspaper (0,76 dtk), dengan setelan sama (tanpa bayangan). Dugaan: banyak bidikan dalam ruangan kecil dan ruang gelap dengan sedikit objek.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
