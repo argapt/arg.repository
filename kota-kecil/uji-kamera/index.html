@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kota Kecil — uji kamera</title>
+<!--
+  Uji pipeline "Kota Kecil": lingkungan + warga dari littlecity.io (MIT, Derek Yao), kamera/bidikan/render
+  mengikuti alur skill di-kota-ini + sulap-motion (kontrak window.OPENER, AUDIO_PLAN, render_mp4.py).
+  ?r=169 = 16:9 · ?rs=0.667 = render cepat · ?debug=1 = panel scrub · ?clean=1 = ditahan untuk ekspor.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#tak{position:absolute;left:50%;top:var(--ky);transform:translate(-50%,-50%);white-space:nowrap;font:800 var(--ks)/1 Poppins,Arial,sans-serif;color:#fff;letter-spacing:-.01em;
+  text-shadow:6px 0 #141414,-6px 0 #141414,0 6px #141414,0 -6px #141414,4.2px 4.2px #141414,-4.2px 4.2px #141414,4.2px -4.2px #141414,-4.2px -4.2px #141414,0 10px 14px rgba(0,0,0,.5)}
+#hitam{position:absolute;inset:0;background:#000;opacity:0}
+#kredit{position:absolute;right:28px;bottom:22px;font:600 22px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#stage{--ky:66.5%;--ks:100px}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="hud"><div id="hitam"></div><div id="tak"></div><div id="kredit">town: littlecity.io</div></div></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../mesin/kota-kecil.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const TEGAK=q.get('r')!=='169';                              // bawaan 9:16; ?r=169 → 16:9
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
+const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));          // ?rs=0.667 → kanvas WebGL lebih kecil, teks DOM tetap tajam
+const DEBUG=q.has('debug'),CLEAN=q.has('clean');
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function pasStage(){const s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage').style;st.width=W+'px';st.height=H+'px';st.transform=`translate(-50%,-50%) scale(${s})`;}
+pasStage();addEventListener('resize',pasStage);
+if(!TEGAK){$('#stage').style.setProperty('--ky','74%');$('#stage').style.setProperty('--ks','84px');}
+
+/* ================= KOTA: lingkungan + warga dari littlecity ================= */
+const DUR=5;
+/* ================= BIDIKAN: t mulai, waktu hari, jangkar (distrik), k = kamera [P0, P1, L0, L1, fov]
+   P = posisi mata, L = titik yang dilihat, relatif ke jangkar (satuan dunia: 1 = satu kolom; y dari tanah jangkar) ================= */
+const BIDIKAN=[
+ /* 1 · siang · udara turun ke kota */
+ {t:0,   waktu:'day',  jangkar:'alun-alun', k:[[-14,16,18],[-9,9,12],[0,0,0],[0,.5,0],50]},
+ /* 2 · senja · setinggi mata dari lapangan pasar ke alun-alun, dolly pelan */
+ {t:1.8, waktu:'dusk', jangkar:'alun-alun', k:[[-.6,1.1,10.2],[-.5,1.1,8.9],[0,1.2,0],[.1,1.25,0],52]},
+ /* 3 · malam · sudut rendah, rumah berjendela terang di utara alun-alun */
+ {t:3.4, waktu:'night',jangkar:'alun-alun', k:[[2.12,.8,4.35],[2.0,.85,4.0],[1.5,2.3,-2.5],[1.5,2.4,-2.5],58]},
+];
+function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
+const waktuDi=t=>bidikanDi(Math.max(0,t))[0].waktu;
+
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,seed:12,kota:'tumbuh',watak:'market',jadwalWaktu:waktuDi,pemanasan:20});
+const jangkar={};KOTA_.distrik.forEach(d=>{if(!jangkar[d.nama])jangkar[d.nama]=[d.x+.5,d.tinggi*.8,d.z+.5];});
+/* posisi + arah → pose mata littlecity (yaw 0 = menghadap -z, 90 = menghadap -x; pitch + = mendongak) */
+function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];
+  return {eye:P,yaw:Math.atan2(-dx,-dz)*180/Math.PI,pitch:Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI,fov};}
+function kamera(S,u){const a=jangkar[S.jangkar]||[24,1,24],e=ease(u),[P0,P1,L0,L1,fov]=S.k;
+  const P=[0,1,2].map(i=>a[i]+mix(P0[i],P1[i],e)),L=[0,1,2].map(i=>a[i]+mix(L0[i],L1[i],e));KOTA_.mata(mata(P,L,fov));}
+
+/* ================= TAKARIR satu kata (uji: waktu rata; proyek nyata memakai waktu per kata dari VO) ================= */
+const KATA=[['In',.35],['this',.6],['little',.85],['town,',1.15],['nobody',2.0],['locks',2.35],['their',2.7],['doors.',2.95],['Except',3.7],['me.',4.15]];
+const TAK=$('#tak');let takAkhir=null;
+function takarir(t){let teks='',a0=0;for(const [k,s] of KATA){if(t>=s){teks=k;a0=s;}}if(t>=4.8)teks='';
+  if(teks!==takAkhir){TAK.textContent=teks;takAkhir=teks;}
+  TAK.style.opacity=teks?1:0;TAK.style.transform=`translate(-50%,-50%) scale(${(1+.12*Math.exp(-(t-a0)*22)).toFixed(3)})`;}
+
+let tTerakhir=-1;
+function render(t){tTerakhir=t;const [S,u]=bidikanDi(t);kamera(S,u);KOTA_.seek(t);takarir(t);
+  $('#hitam').style.opacity=(cl(1-t/.35)+cl((t-(DUR-.3))/.3)).toFixed(3);}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>{const t=tl.time();if(t!==tTerakhir)render(t);});
+function start(){tl.play(0);}
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start,KOTA:KOTA_};
+window.AUDIO_PLAN={vo:[],sfx:[],music:{src:'../../.claude/skills/di-kota-ini/musik/musik-latar.mp3',vol:.13,loop:false,pudar:1},loops:[]};
+
+/* ================= siap: font + shader kota ================= */
+(async()=>{await document.fonts.ready;render(0);for(let i=0;i<60&&!KOTA_.siap();i++){await new Promise(r=>requestAnimationFrame(r));render(0);}
+  window.OPENER.ready=true;
+  if(DEBUG){const d=$('#dbg');d.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');
+    sc.oninput=()=>window.OPENER.seek(sc.value/1000*DUR);$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();
+    gsap.ticker.add(()=>{sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';});}
+  if(!CLEAN){tl.eventCallback('onComplete',()=>tl.play(0));start();}})();
+</script>
+</body>
+</html>

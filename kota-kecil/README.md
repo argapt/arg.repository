@@ -1,0 +1,57 @@
+# Kota Kecil — pipeline video dengan bahan dari littlecity.io
+
+Lingkungan kota dan warganya diambil dari [littlecity.io](https://github.com/yaoderek/littlecity.io)
+(MIT, © Derek Yao; lisensi di `mesin/LICENSE-littlecity.txt`). Kamera, bidikan, takarir, audio, dan render
+mengikuti alur skill `di-kota-ini` + `sulap-motion` (kontrak `window.OPENER`, `AUDIO_PLAN`, `snap.mjs`, `render_mp4.py`).
+Gayanya gaya littlecity (kartun gambar tangan), bukan kota balok seri "In this town".
+
+## Isi
+| Path | Fungsi |
+|---|---|
+| `mesin/kota-kecil.js` | bundle siap pakai (satu skrip klasik, jalan lewat `file://`): `window.KOTA.buatKota(...)` |
+| `mesin/entri/kota-video.ts` | sumber bundle: membangun kota, kamera perspektif, waktu deterministik |
+| `mesin/siapkan.sh` | membangun ulang bundle dari littlecity pada commit terkunci (`bash kota-kecil/mesin/siapkan.sh`) |
+| `uji-kamera/` | proyek uji 5 detik: 3 bidikan (udara siang, pasar senja, alun-alun malam) + takarir satu kata |
+
+## API `KOTA.buatKota(opsi)`
+```js
+const K = KOTA.buatKota({
+  canvas, W, H, skala: RS,          // RS dari ?rs= (render cepat)
+  seed: 12, kota: 'tumbuh',         // kota utuh dari generator "Grow a town"
+  watak: 'market',                  // harbour|marble|castle|market|river|farming|hill|gardens
+  // atau kota: b => { b.house(10,20,{floors:2}); b.plaza(11,19,22,24); b.put('tree',23,20); } + medan:'flat'|'generated'
+  jadwalWaktu: t => 'day'|'dusk'|'night'|'dawn'|fase0..1,   // waktu hari per detik video
+  pemanasan: 20,                    // detik hidup kota sebelum t=0 (warga sudah keluar rumah)
+  musim: 'summer', cuaca: 'clear',  // cuaca: clear|cloudy|rain|storm|fog|wind|snow
+});
+K.distrik  // [{nama:'alun-alun',x,z,tinggi}, {nama:'great-market',...}, ...] → jangkar bidikan
+K.mata({eye:[x,y,z], yaw, pitch, fov})   // kamera perspektif (yaw 0 = menghadap -z, 90 = -x)
+K.seek(t)  // simulasi hidup kota ke detik t (langkah tetap 1/24, mundur = ulang dari awal) lalu gambar
+K.siap()   // shader dan bangunan siap
+```
+Satuan dunia: x,z = kolom grid (peta 48×48), y = level × 0,8 (tanah biasa level 1 → y 0,8; mata orang ±1,1 di atasnya).
+
+## BIDIKAN
+Sama dengan proyek di-kota-ini: `{t, waktu, jangkar, k:[P0,P1,L0,L1,fov]}`; P = posisi mata, L = titik yang dilihat,
+relatif ke `jangkar` (nama distrik). Gerak di antara P0→P1 dan L0→L1 memakai ease in-out.
+
+## Cara memilih sudut (pelajaran uji-kamera)
+1. **Buat peta tampak atas dulu**: bidikan sementara `k:[[0,27.7,.01],[0,27.7,.01],[0,0,0],[0,0,0],60]` di jangkar,
+   snap, lalu beri garis grid (pusat gambar = jangkar+0,5; ±62 px per kolom pada 1080×1920). Dari situ terlihat
+   ruang terbuka (alun-alun, lapangan pasar, jalan) tempat kamera boleh berdiri.
+2. Kamera setinggi mata di tengah kota mudah menembus dinding, pohon, atau tugu: letakkan di ruang terbuka dan
+   cek dengan `snap.mjs` di awal, tengah, dan akhir tiap bidikan (lembar kontak).
+3. Kota susunan generator berbeda per `seed`/`watak`: jangan menyalin offset kamera antarkota tanpa cek ulang.
+
+## Render (aturan render cepat di-kota-ini)
+```sh
+cd kota-kecil/<proyek>
+node ../../.claude/skills/sulap-motion/scripts/snap.mjs cek 0.5 2 4 --jpg          # cek visual
+python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --escala 0.667 --out <nama>.mp4
+```
+Halaman membaca `?rs=` (kanvas diperkecil, keluaran tetap 1080×1920). MP4 tidak di-push (`*.mp4` di `.gitignore`).
+Catat waktu render di `waktu-render.md`. Cantumkan kredit "town: littlecity.io" (sudah ada di pojok halaman).
+
+## Belum ada (langkah berikutnya)
+- Rowan versi littlecity dan mulut yang bergerak saat dialog (warga littlecity berwajah polos).
+- "Sutradara" tokoh: memindah, memutar, dan mengganti pose warga tertentu per waktu (sekarang warga hidup sendiri).
