@@ -1,6 +1,6 @@
 ---
 name: di-kota-ini
-description: Aturan kerja membuat video cerita bergaya 11 "Di kota ini" (In this town, kota balok 3D ala Roblox) di atas skill sulap-motion — horor/misteri dengan plot twist, voice over bahasa Inggris, takarir satu kata, tokoh utama bernama Rowan (rambut oranye, baju putih, celana cokelat) dan semua cerita dari sudut pandang Rowan, aturan mulut hanya bergerak saat dialog, dan aturan render cepat. Pakai setiap kali user meminta video "di kota ini", "in this town", cerita kota balok/Roblox, atau menyebut Rowan, tokoh utama, narator kota balok, atau serial horor kota ini, walaupun kata "skill" tidak disebut.
+description: Aturan kerja membuat video cerita bergaya 11 "Di kota ini" (In this town, kota balok 3D ala Roblox) di atas skill sulap-motion — horor/misteri dengan plot twist, voice over bahasa Inggris, takarir satu kata, tokoh utama bernama Rowan (rambut oranye berponi lancip, jaket jumper hijau berhoodie, celana cokelat) dan semua cerita dari sudut pandang Rowan, aturan mulut hanya bergerak saat dialog, dan aturan render cepat. Pakai setiap kali user meminta video "di kota ini", "in this town", cerita kota balok/Roblox, atau menyebut Rowan, tokoh utama, narator kota balok, atau serial horor kota ini, walaupun kata "skill" tidak disebut.
 ---
 
 # Di kota ini (gaya 11) — aturan kerja
