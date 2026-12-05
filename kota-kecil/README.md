@@ -5,6 +5,8 @@ Lingkungan kota dan warganya diambil dari [littlecity.io](https://github.com/yao
 mengikuti alur skill `di-kota-ini` + `sulap-motion` (kontrak `window.OPENER`, `AUDIO_PLAN`, `snap.mjs`, `render_mp4.py`).
 Gayanya gaya littlecity (kartun gambar tangan), bukan kota balok seri "In this town".
 
+**Aturan kerja lengkap (aturan lama + statusnya + aturan baru + daftar periksa render): `.claude/skills/kota-kecil/SKILL.md`.**
+
 ## Isi
 | Path | Fungsi |
 |---|---|
