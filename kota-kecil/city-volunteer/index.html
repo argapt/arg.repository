@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kota Kecil — City Volunteer</title>
+<!--
+  City Volunteer, versi littlecity (skill kota-kecil). Lingkungan + warga: littlecity.io (MIT, Derek Yao).
+  Kamera/bidikan/render: kontrak window.OPENER + AUDIO_PLAN (sulap-motion), render_mp4.py --fps 24 --escala 0.5.
+  ?r=169 = 16:9 · ?rs= skala kanvas · ?debug=1 = panel scrub · ?clean=1 = ditahan untuk ekspor.
+  PETA (satuan dunia = 1 kolom; tanah tingkat 1 = y 0,8). Satu peta berisi DUA kota kembar:
+    kota asli  (ox 1):  gedung pemerintah x10..13 z6..9 (pilar x10 & x13 z9) · alun-alun x7..17 z10..18 · jalan keluar kota x12 z19..30
+                        rumah Rowan x9..11 z22..23 · rumah keluarga relawan x15..16 z23..24
+    kota "lain" (ox 25): salinan yang sama (+24 di x) DITAMBAH bangunan yang tak pernah ada: dua menara di belakang gedung,
+                        menara di kiri jalan, kincir angin — dipakai untuk "foto" dari relawan.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Arimo:wght@700&family=Caveat:wght@700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#tak{position:absolute;left:50%;top:var(--ky);transform:translate(-50%,-50%);white-space:nowrap;font:800 var(--ks)/1 Poppins,Arial,sans-serif;color:#fff;letter-spacing:-.01em;
+  text-shadow:6px 0 #141414,-6px 0 #141414,0 6px #141414,0 -6px #141414,4.2px 4.2px #141414,-4.2px 4.2px #141414,4.2px -4.2px #141414,-4.2px -4.2px #141414,0 10px 14px rgba(0,0,0,.5)}
+/* foto polaroid: jendela transparen di tengah, bingkai putih, luar gelap */
+#foto{position:absolute;left:9%;right:9%;top:13%;height:52%;opacity:0;outline:34px solid #f7f3ea;box-shadow:0 0 0 2000px #17161a;border-radius:2px}
+#foto::after{content:attr(data-tulis);position:absolute;left:-34px;right:-34px;top:100%;height:150px;background:#f7f3ea;font:700 54px/150px Caveat,cursive;color:#3a3a46;text-align:center}
+.kartu{position:absolute;left:50%;top:32%;width:640px;padding:40px 44px 46px;box-sizing:border-box;background:#fbf8ef;border-radius:6px;opacity:0;
+  box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 4px #1b1b1f;font-family:Arimo,Arial,sans-serif;color:#16161a}
+.kartu h2{margin:0 0 22px;text-align:center;color:#b3261e;font:700 44px/1.05 Arimo,Arial,sans-serif;border-bottom:5px solid #c9c2b0;padding-bottom:16px}
+.kartu .r{display:flex;justify-content:space-between;gap:14px;font:700 27px/1.25 Arimo,Arial,sans-serif;padding:12px 0;border-bottom:2px dashed #d8d0bf}
+.kartu .r b{color:#b3261e}
+#surat{width:600px}
+.amplop{background:#efe6d2;border:4px solid #1b1b1f;border-radius:6px;padding:22px 26px;margin-top:16px;font:700 28px/1.3 Arimo,Arial,sans-serif;position:relative}
+.amplop i{position:absolute;right:18px;top:14px;width:62px;height:74px;background:#d6312b;border:4px dashed #fbf8ef;outline:3px solid #1b1b1f}
+#catatan{position:absolute;left:50%;top:38%;width:760px;height:560px;background:#f7f3ea;border-radius:4px;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.5);
+  font:700 64px/1.25 Caveat,cursive;color:#2b3550;padding:70px 70px;box-sizing:border-box}
+#hitam{position:absolute;inset:0;background:#000;opacity:0}
+#kredit{position:absolute;right:28px;bottom:22px;font:600 22px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#stage{--ky:88%;--ks:100px}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="hud"><div id="foto" data-tulis=""></div>
+  <div class="kartu" id="surat"><h2>LETTERS FROM<br>THE VOLUNTEERS</h2>
+    <div class="amplop">To: The Hale family<br>From: Volunteer No. 9<i></i></div><div class="amplop">To: The Hale family<br>From: Volunteer No. 9<i></i></div></div>
+  <div class="kartu" id="tanggal"><h2>LAST LETTER<br>= PREDICTED DISASTER</h2>
+    <div class="r"><span>No. 4 · last letter</span><span>MAR 2 · <b>FLOOD</b></span></div>
+    <div class="r"><span>No. 6 · last letter</span><span>JUL 19 · <b>FIRE</b></span></div>
+    <div class="r"><span>No. 8 · last letter</span><span>OCT 7 · <b>STORM</b></span></div>
+    <div class="r"><span>No. 9 · last letter</span><span>JAN 23 · <b>LANDSLIDE</b></span></div>
+    <div class="r" style="border:0"><span>Disasters that happened</span><span><b>NONE</b></span></div></div>
+  <div id="catatan">I found another version of you here.<br>We had breakfast together.<br><span style="display:block;text-align:right;margin-top:40px">— Ezra</span></div>
+  <div id="tak"></div><div id="hitam"></div><div id="kredit">town: littlecity.io</div></div></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../mesin/kota-kecil.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const TEGAK=q.get('r')!=='169';
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
+const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));
+const SS=+q.get('ss')||0,TINTA=q.get('tinta')==='half'?'half':'full';
+const DEBUG=q.has('debug'),CLEAN=q.has('clean');
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function pasStage(){const s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage').style;st.width=W+'px';st.height=H+'px';st.transform=`translate(-50%,-50%) scale(${s})`;}
+pasStage();addEventListener('resize',pasStage);
+if(!TEGAK){$('#stage').style.setProperty('--ky','74%');$('#stage').style.setProperty('--ks','84px');}
+
+/* ================= WAKTU dari VO: 13 klip (durasi = ffprobe), jeda di antaranya ================= */
+const DV=[7.706, 5.878, 6.766, 5.146, 4.049, 6.348, 4.754, 6.348, 6.348, 5.146, 8.046, 6.426, 5.251];
+const VOW=[[["My",0.0,0.18],["city",0.24,0.5],["had",0.56,0.693],["never",0.72,1.008],["experienced",1.04,1.76],["a",1.8,1.84],["natural",2.0,2.16],["disaster.",2.24,2.8],["But",3.2,3.36],["every",3.44,3.6],["year,",3.76,4.16],["the",4.2,4.24],["government",4.32,4.64],["asked",4.72,4.92],["for",4.96,5.04],["volunteers",5.12,5.76],["who",5.8,5.84],["would",5.92,6.0],["leave",6.08,6.4],["and",6.56,6.72],["never",6.8,6.96],["return.",7.04,7.76]],[["When",0.0,0.16],["my",0.24,0.32],["brother",0.4,0.64],["volunteered,",0.72,1.44],["I",1.52,1.6],["demanded",1.72,2.16],["to",2.2,2.24],["know",2.32,2.4],["why.",2.48,3.12],["\"It's",3.36,3.6],["not",3.68,3.76],["about",3.84,4.0],["the",4.04,4.08],["money,",4.24,4.48],["Rowan,\"",4.56,5.12],["he",5.2,5.36],["said.",5.48,5.92]],[["A",0.0,0.08],["week",0.16,0.32],["later,",0.4,0.88],["he",0.96,1.04],["disappeared.",1.12,2.0],["Suspecting",2.24,2.64],["the",2.72,2.76],["government",2.8,3.12],["was",3.2,3.28],["hiding",3.36,3.6],["something,",3.68,4.24],["I",4.32,4.4],["visited",4.56,4.72],["the",4.76,4.8],["families",4.88,5.28],["of",5.36,5.44],["previous",5.64,5.84],["volunteers.",5.92,6.8]],[["Surprisingly,",0.0,0.96],["they",1.04,1.12],["were",1.2,1.28],["still",1.4,1.52],["receiving",1.6,1.92],["letters",2.0,2.32],["and",2.36,2.4],["photographs.",2.56,3.44],["But",3.68,3.84],["something",4.0,4.32],["was",4.4,4.48],["wrong.",4.56,5.2]],[["The",0.0,0.16],["photographs",0.24,0.72],["showed",0.8,0.96],["our",1.0,1.04],["city,",1.2,1.76],["with",1.84,1.92],["buildings",2.0,2.4],["that",2.48,2.56],["had",2.64,2.72],["never",2.88,3.12],["existed.",3.2,4.08]],[["I",0.0,0.16],["also",0.24,0.48],["discovered",0.56,0.88],["that",0.96,1.12],["some",1.2,1.28],["volunteers",1.36,1.92],["stopped",2.08,2.24],["writing",2.32,2.56],["on",2.64,2.72],["dates",2.8,3.04],["when",3.12,3.28],["natural",3.44,3.6],["disasters",3.68,4.16],["had",4.24,4.32],["been",4.4,4.48],["predicted,",4.72,5.2],["but",5.28,5.36],["never",5.44,5.68],["occurred.",5.8,6.4]],[["I",0.0,0.16],["confronted",0.28,0.64],["a",0.72,0.8],["government",0.96,1.12],["official",1.2,1.52],["with",1.6,1.68],["my",1.76,1.84],["findings.",1.92,2.72],["He",2.8,3.04],["finally",3.24,3.44],["revealed",3.52,3.92],["the",4.0,4.08],["truth.",4.32,4.8]],[["Every",0.0,0.24],["volunteer",0.32,0.88],["created",0.96,1.28],["an",1.36,1.44],["alternative",1.72,2.0],["version",2.16,2.32],["of",2.4,2.453],["our",2.507,2.56],["city.",2.64,3.28],["Whenever",3.44,3.6],["a",3.64,3.68],["disaster",3.76,4.24],["threatened",4.36,4.56],["us,",4.64,5.04],["it",5.08,5.12],["was",5.2,5.28],["redirected",5.36,5.92],["there.",6.04,6.4]],[["My",0.0,0.24],["brother",0.32,0.56],["knew",0.64,0.96],["everything.",1.28,1.92],["He",2.0,2.08],["volunteered",2.16,2.72],["because",2.84,2.96],["an",3.04,3.12],["earthquake",3.24,3.52],["was",3.56,3.6],["approaching,",3.68,4.32],["and",4.44,4.56],["no",4.64,4.72],["alternative",4.8,5.28],["cities",5.36,5.6],["remained.",5.68,6.4]],[["That",0.0,0.24],["evening,",0.32,0.96],["my",1.04,1.2],["windows",1.4,1.6],["trembled",1.68,2.08],["for",2.16,2.24],["a",2.28,2.32],["moment.",2.4,3.28],["Then",3.36,3.6],["everything",4.08,4.48],["stopped.",4.56,5.2]],[["The",0.0,0.16],["next",0.28,0.4],["morning,",0.48,0.96],["I",1.04,1.08],["received",1.12,1.44],["his",1.52,1.6],["final",1.76,2.0],["photograph.",2.08,2.88],["On",3.12,3.2],["the",3.24,3.28],["back,",3.36,3.76],["he",3.8,3.84],["had",3.92,4.0],["written:",4.12,4.32],["\"I",4.72,4.88],["found",4.96,5.12],["another",5.2,5.52],["version",5.6,5.84],["of",5.92,6.0],["you",6.04,6.08],["here.",6.16,6.72],["We",6.8,6.88],["had",6.92,6.96],["breakfast",7.04,7.36],["together.\"",7.44,8.08]],[["That's",0.0,0.32],["when",0.36,0.4],["I",0.48,0.56],["realized.",0.64,1.4],["My",1.6,1.68],["brother",1.76,2.0],["hadn't",2.08,2.32],["sacrificed",2.36,2.96],["just",3.04,3.12],["himself.",3.2,4.16],["He",4.2,4.24],["had",4.32,4.4],["sacrificed",4.48,5.04],["an",5.12,5.2],["entire",5.36,5.68],["city.",5.92,6.48]],[["And",0.0,0.24],["nobody",0.32,0.72],["would",0.8,0.88],["come",0.96,1.04],["to",1.12,1.16],["rescue",1.2,1.52],["them.",1.6,2.16],["Because",2.24,2.48],["in",2.52,2.56],["our",2.64,2.8],["world,",2.88,3.44],["the",3.48,3.52],["earthquake",3.6,4.08],["had",4.2,4.32],["never",4.44,4.56],["happened.",4.64,5.28]]];
+const JEDA=[0,.7,.6,.6,.5,.6,.7,.6,.7,.8,.9,.7,.6];
+const A=[0];{let a=.6;DV.forEach((d,i)=>{a+=JEDA[i];A.push(+a.toFixed(3));a+=d;});}
+const TH=+(A[13]+DV[12]+.9).toFixed(3),DUR=+(A[13]+DV[12]+2.6).toFixed(2);
+/* dialog: hanya kalimat kakak di klip 2 ("It's not about the money, Rowan") — mulut kakak bergerak di jendela ini saja */
+const UCAP=[{k:'kakak',a:+(A[2]+3.36).toFixed(3),b:+(A[2]+5.12).toFixed(3)}];
+const dalamUcap=(t,k)=>UCAP.some(u=>u.k===k&&t>=u.a&&t<u.b);
+
+/* ================= KOTA: dua kota kembar dalam satu peta, permukiman padat ================= */
+const G=.8,OX=24,Z=3;   // tanah tingkat 1; kota "lain" = kota asli digeser 24 kolom ke timur; semua z digeser 3 dari pantai utara
+function kotaKembar(b,o,lain){const h=(x,z,f,c)=>b.house(o+x,Z+z,{floors:f,w:2,color:c});
+  b.stack('marble',o+9,Z+4,{floors:2,w:4,d:3});b.stack('pillar',o+9,Z+7,{floors:2});b.stack('pillar',o+12,Z+7,{floors:2});
+  b.plaza(o+7,Z+8,o+15,Z+11);                       /* alun-alun kecil di depan gedung pemerintah */
+  b.path(o+1,Z+12,o+20,Z+12);                       /* jalan utama timur-barat */
+  b.path(o+11,Z+13,o+11,Z+31);                      /* jalan raya utara-selatan (jalan keluar kota) */
+  b.path(o+1,Z+22,o+10,Z+22);b.path(o+12,Z+22,o+20,Z+22);   /* jalan perumahan, halaman rumput di kiri-kanan */
+  h(2,9,2,1);h(4,9,3,3);h(17,9,2,4);h(19,9,3,2);
+  h(1,14,2,2);h(3,14,3,5);h(5,14,2,1);h(7,14,2,6);h(13,14,2,3);h(15,14,3,1);h(17,14,2,5);h(19,14,2,6);
+  h(1,19,2,4);h(3,19,2,6);h(5,19,3,2);h(7,19,2,3);h(13,19,2,5);h(15,19,2,2);h(17,19,3,1);h(19,19,2,4);
+  h(1,24,2,3);h(3,24,2,1);h(6,24,2,5);h(8,24,2,2);h(13,24,2,6);h(15,24,3,4);h(17,24,2,3);h(19,24,2,1);
+  h(1,27,2,6);h(4,27,3,2);h(7,27,2,4);h(14,27,2,5);h(17,27,2,2);h(19,27,3,3);
+  b.put('tree',o+3,17);b.put('tree',o+7,17);b.put('tree',o+16,17);b.put('tree',o+19,17);b.put('tree',o+6,10);b.put('tree',o+16,11);
+  if(lain){b.stack('tower',o+14,Z+4,{floors:5});b.stack('tower',o+5,Z+4,{floors:4});b.stack('windmill',o+5,Z+17);b.stack('tower',o+17,Z+17,{floors:3});}}
+
+/* ================= BIDIKAN: t mulai, waktu hari, k = [P0,P1,L0,L1,fov] (jangkar: dunia), goyang = getaran kamera ================= */
+const Y=y=>G+y,z=v=>v+Z;
+/* tempat (kota asli): Rowan + kakak di jalan perumahan depan rumah Rowan (x7..8); keluarga Hale di depan rumah x14..15; pejabat di antara pilar */
+const RW=[8.3,z(23.4)],KK=[8.85,z(23.4)],HALE=[14.4,z(23.75)],RW4=[14.4,z(23.0)],PJ=[12.0,z(7.75)],RW7=[11.55,z(8.65)],MEJA_=[10.6+OX,z(9.9)];
+const BIDIKAN=[
+ {id:'1a',t:0,         waktu:'day', k:[[12,9.5,z(32)],[12,6.6,z(28.5)],[12,G,z(15)],[12,G,z(14.5)],50]},
+ {id:'1b',t:A[1]+3.2,  waktu:'day', k:[[12.0,Y(1.6),z(12.8)],[12.0,Y(1.5),z(12.5)],[12.0,Y(.32),z(7.75)],[12.0,Y(.32),z(7.75)],28]},
+ {id:'1c',t:A[1]+5.8,  waktu:'day', k:[[12.0,Y(1.5),z(13.6)],[12.0,Y(1.4),z(14.1)],[12.0,Y(.15),z(20)],[12.0,Y(.15),z(20.5)],46]},
+ {id:'2a',t:A[2],      waktu:'day', k:[[8.57,Y(.45),z(21.85)],[8.57,Y(.44),z(22.0)],[8.57,Y(.28),z(23.4)],[8.57,Y(.28),z(23.4)],52]},
+ {id:'2b',t:A[2]+3.25, waktu:'day', k:[[8.18,Y(.37),z(23.08)],[8.22,Y(.37),z(23.1)],[8.85,Y(.36),z(23.4)],[8.85,Y(.36),z(23.4)],34]},
+ {id:'3a',t:A[3],      waktu:'day', k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.7)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
+ {id:'3b',t:A[3]+2.24, waktu:'day', k:[[11.9,Y(.6),z(21.5)],[12.2,Y(.55),z(21.6)],[14.2,Y(.25),z(23.4)],[14.3,Y(.25),z(23.4)],44]},
+ {id:'4a',t:A[4],      waktu:'day', k:[[14.4,Y(.37),z(22.95)],[14.4,Y(.37),z(23.02)],[14.4,Y(.34),z(23.75)],[14.4,Y(.34),z(23.75)],36]},
+ {id:'4b',t:A[4]+3.6,  waktu:'day', k:[[14.08,Y(.37),z(23.72)],[14.1,Y(.37),z(23.68)],[14.4,Y(.36),z(23.0)],[14.4,Y(.36),z(23.0)],36]},
+ {id:'5', t:A[5],      waktu:'day', k:[[12+OX,9.5,z(32)],[12+OX,8,z(30.4)],[12+OX,G,z(15)],[12+OX,G,z(14.8)],50],foto:'our city?'},
+ {id:'6', t:A[6],      waktu:'dusk',k:[[8.3,Y(.4),z(22.5)],[8.3,Y(.4),z(22.62)],[8.3,Y(.34),z(23.4)],[8.3,Y(.34),z(23.4)],38]},
+ {id:'7a',t:A[7],      waktu:'day', k:[[14.6,Y(.45),z(9.2)],[14.5,Y(.45),z(9.1)],[11.8,Y(.3),z(8.2)],[11.8,Y(.3),z(8.2)],40]},
+ {id:'7b',t:A[7]+2.8,  waktu:'day', k:[[12.2,Y(.37),z(8.52)],[12.18,Y(.37),z(8.46)],[12.0,Y(.36),z(7.75)],[12.0,Y(.36),z(7.75)],34]},
+ {id:'8a',t:A[8],      waktu:'day', k:[[12,14,z(33)],[12+OX,14,z(33)],[12,G,z(15)],[12+OX,G,z(15)],50]},
+ {id:'8b',t:A[8]+3.44, waktu:'dusk',k:[[12+OX,7,z(27)],[12+OX,6.5,z(26)],[12+OX,G,z(14)],[12+OX,G,z(14)],50],goyang:.05},
+ {id:'9a',t:A[9],      waktu:'dusk',k:[[8.18,Y(.37),z(23.08)],[8.22,Y(.37),z(23.1)],[8.85,Y(.36),z(23.4)],[8.85,Y(.36),z(23.4)],34]},
+ {id:'9b',t:A[9]+2.84, waktu:'dusk',k:[[12.0,Y(1.2),z(21.2)],[12.0,Y(1.1),z(21.5)],[12.0,Y(.2),z(26)],[12.0,Y(.2),z(26.5)],46]},
+ {id:'10a',t:A[10],    waktu:'dusk',k:[[8.0,Y(.95),z(21.4)],[8.0,Y(.9),z(21.6)],[7.9,Y(.5),z(25)],[7.9,Y(.5),z(25)],48],goyang:'getar'},
+ {id:'10b',t:A[10]+3.36,waktu:'dusk',k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.66)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
+ {id:'11a',t:A[11],    waktu:'day', k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.7)],[8.3,Y(.34),z(23.4)],[8.3,Y(.34),z(23.4)],36]},
+ {id:'11b',t:A[11]+2.08,waktu:'day',k:[[MEJA_[0]+.15,Y(.8),MEJA_[1]+2.6],[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.35],[MEJA_[0],Y(.32),MEJA_[1]],[MEJA_[0],Y(.32),MEJA_[1]],44],foto:'breakfast with you'},
+ {id:'11c',t:A[11]+3.12,waktu:'day',k:[[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.35],[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.3],[MEJA_[0],Y(.32),MEJA_[1]],[MEJA_[0],Y(.32),MEJA_[1]],44],foto:''},
+ {id:'12a',t:A[12],    waktu:'day', k:[[8.3,Y(.37),z(22.65)],[8.3,Y(.37),z(22.78)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
+ {id:'12b',t:A[12]+4.2,waktu:'dusk',k:[[12+OX,6,z(28)],[12+OX,5.4,z(27)],[12+OX,G,z(15)],[12+OX,G,z(15)],50],goyang:.08},
+ {id:'13a',t:A[13],    waktu:'night',k:[[12+OX,5,z(27)],[12+OX,4.6,z(26.4)],[12+OX,G,z(15)],[12+OX,G,z(15)],50]},
+ {id:'13b',t:A[13]+2.24,waktu:'day',k:[[12,6.6,z(28.5)],[12,9,z(31.5)],[12,G,z(14.5)],[12,G,z(15)],50]},
+];
+function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
+const waktuDi=t=>bidikanDi(Math.max(0,t))[0].waktu;
+
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:5,jadwalWaktu:waktuDi,pemanasan:20,
+  medan:t=>{t.rect(1,1,46,46,1);},kota:b=>{kotaKembar(b,1,false);kotaKembar(b,1+OX,true);}});
+
+/* ================= TOKOH + BENDA ================= */
+const SK=.46/.42;
+const L=(o)=>Object.assign({hairStyle:'short',hat:'none',hatColor:'#222',dress:false,child:false,scale:SK,girth:1},o);
+const ROWAN=KOTA_.tokoh({rupa:'rowan',nama:'rowan'}),ROWAN2=KOTA_.tokoh({rupa:'rowan',nama:'rowan-lain'});
+const KAKAK=KOTA_.tokoh({rupa:L({skin:'#f6d2b4',hair:'#d4621a',top:'#3f6fb5',bottom:'#3b3f4a',scale:SK*1.06}),nama:'ezra'});
+const PEJ=KOTA_.tokoh({rupa:L({skin:'#e8b894',hair:'#6e6e6e',top:'#2b2f3d',bottom:'#2b2f3d',dress:true,girth:1.08}),nama:'pejabat'});
+const IBUV=KOTA_.tokoh({rupa:L({skin:'#d9a27c',hair:'#4a2f22',hairStyle:'bun',top:'#c9705a',bottom:'#5a4a3a',dress:true,scale:SK*.95}),nama:'bu-hale'});
+const ANAK=KOTA_.tokoh({rupa:L({skin:'#d9a27c',hair:'#4a2f22',hairStyle:'bob',top:'#e8c547',bottom:'#4a6fa5',child:true,scale:SK*.7}),nama:'anak-hale'});
+const REL=[0,1,2].map(i=>KOTA_.tokoh({rupa:401+i*11,nama:'relawan'+i}));
+const WARGA=[...Array(9)].map((_,i)=>({o:KOTA_.tokoh({rupa:600+i*13,nama:'w'+i}),x:10.3+(i%5)*.85+((i*7)%3)*.1,z:z(10.7)+Math.floor(i/5)*.8+((i*5)%3)*.08}));
+const MEJA=KOTA_.benda('meja','meja'),BKU=[KOTA_.benda('bangku','b1'),KOTA_.benda('bangku','b2')];
+
+/* ================= aksi per waktu ================= */
+const id_=t=>bidikanDi(t)[0].id;
+function jalan(o,x0,z0,x1,z1,t0,v,t,extra={}){const d=Math.hypot(x1-x0,z1-z0),s=Math.min(d,Math.max(0,(t-t0)*v)),u=d?s/d:1;
+  o.atur({x:mix(x0,x1,u),z:mix(z0,z1,u),arah:Math.atan2(x1-x0,z1-z0)*180/Math.PI,pose:s<d?'walk':'stand',fase:s/.34,...extra});}
+const sembunyi=o=>o.atur({x:0,z:0,arah:0,tampak:false});
+function adegan(t){const id=id_(t),bab=+id.replace(/[a-z]/g,'');
+  /* pejabat + warga di alun-alun kecil (adegan 1 dan 7) */
+  if(bab===1||bab===7)PEJ.atur({x:PJ[0],z:PJ[1],arah:bab===7?10:0,pose:bab===1?'wave':'stand',fase:t,wajah:bab===7?(t<A[7]+2.8?'curiga':'sedih'):'senyum'});else sembunyi(PEJ);
+  WARGA.forEach((w,i)=>bab===1?w.o.atur({x:w.x,z:w.z,arah:180+((i*23)%30)-15,pose:i%4===1?'clap':'stand',fase:t+i}):sembunyi(w.o));
+  /* tiga relawan berjalan pergi lewat jalan raya keluar kota */
+  REL.forEach((r,i)=>bab===1&&t>=A[1]+5.8?jalan(r,11.7+i*.3,z(14.6)-i*.35,11.7+i*.3,z(31),A[1]+5.8,.55,t):sembunyi(r));
+  /* Rowan */
+  let R=null;
+  if(bab===2)R={x:RW[0],z:RW[1]+.2,arah:110,wajah:'marah'};
+  else if(id==='3a'||id==='6'||id==='10b'||id==='11a'||bab===12||id==='10a')R={x:RW[0],z:RW[1],arah:180,wajah:id==='3a'?'sedih':id==='6'?'tegang':id==='11a'||id==='10b'||id==='10a'?'kaget':(t<A[12]+2.36?'kaget':'menangis')};
+  else if(id==='3b')jalan(ROWAN,9.0,z(22.8),RW4[0],RW4[1],A[3]+2.3,.75,t,{wajah:'curiga'});
+  else if(id==='4b')R={x:RW4[0],z:RW4[1],arah:0,wajah:'curiga'};
+  else if(bab===7)R={x:RW7[0],z:RW7[1],arah:165,wajah:t<A[7]+2.8?'marah':'kaget'};
+  if(R)ROWAN.atur({pose:'stand',fase:t,buka:false,...R});else if(id!=='3b')sembunyi(ROWAN);
+  /* kakak (Ezra) */
+  if(bab===2)KAKAK.atur({x:KK[0],z:KK[1],arah:t<A[2]+3.25?290:255,pose:'stand',fase:t,wajah:t<A[2]+3.25?'netral':'senyum',buka:dalamUcap(t,'kakak')&&Math.floor(t*8)%2===0});
+  else if(id==='9a')KAKAK.atur({x:KK[0],z:KK[1],arah:255,pose:'stand',fase:t,wajah:'sedih'});
+  else if(id==='9b')jalan(KAKAK,12.0,z(22.4),12.0,z(31),A[9]+2.84,.5,t,{wajah:'netral'});
+  else if(id==='11b'||id==='11c')KAKAK.atur({x:MEJA_[0]+.31,z:MEJA_[1],y:G-.06,arah:300,pose:'sit',fase:t,wajah:'senyum'});
+  else sembunyi(KAKAK);
+  /* sarapan di kota lain: Rowan yang lain */
+  const sarapan=id==='11b'||id==='11c';
+  if(sarapan)ROWAN2.atur({x:MEJA_[0]-.31,z:MEJA_[1],y:G-.06,arah:60,pose:'sit',fase:t+3,wajah:'senyum'});else sembunyi(ROWAN2);
+  MEJA.atur({x:MEJA_[0],z:MEJA_[1],tampak:sarapan});BKU[0].atur({x:MEJA_[0]-.3,z:MEJA_[1],tampak:sarapan});BKU[1].atur({x:MEJA_[0]+.3,z:MEJA_[1],tampak:sarapan});
+  /* keluarga relawan sebelumnya (Hale) */
+  if(bab===3||bab===4){IBUV.atur({x:HALE[0],z:HALE[1],arah:180,pose:'stand',fase:t,wajah:bab===4?'senyum':'netral'});ANAK.atur({x:HALE[0]+.45,z:HALE[1]+.1,arah:200,pose:'stand',fase:t+1,wajah:'senyum'});}
+  else{sembunyi(IBUV);sembunyi(ANAK);}
+}
+
+/* ================= KAMERA ================= */
+function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];
+  return {eye:P,yaw:Math.atan2(-dx,-dz)*180/Math.PI,pitch:Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI,fov};}
+const GETAR=[A[10]+1.35,A[10]+3.3];   /* jendela bergetar (efek getar), lalu semua berhenti */
+function kamera(S,u,t){const e=ease(u),[P0,P1,L0,L1,fov]=S.k;let P=P0.map((v,i)=>mix(v,P1[i],e)),L=L0.map((v,i)=>mix(v,L1[i],e));
+  let g=0;if(S.goyang==='getar')g=t>=GETAR[0]&&t<GETAR[1]?.035*Math.sin(Math.PI*(t-GETAR[0])/(GETAR[1]-GETAR[0])):0;else if(S.goyang)g=S.goyang*cl(u*3);
+  if(g){const j=[Math.sin(t*37)+Math.sin(t*61)*.5,Math.sin(t*53+1)*.6,Math.sin(t*41+2)+Math.sin(t*71)*.4];P=P.map((v,i)=>v+j[i]*g);L=L.map((v,i)=>v+j[i]*g*.6);}
+  KOTA_.mata(mata(P,L,fov));}
+
+/* ================= TAKARIR satu kata dari waktu kata ElevenLabs ================= */
+const TAK=$('#tak');
+const KATA=[];VOW.forEach((w,i)=>{w.filter(x=>!x[0].startsWith('[')).forEach(x=>{const s=x[0].replace(/[.,!?:]+$/,'').replace(/["“”]/g,'').replace(/[.,!?:]+$/,'');if(s)KATA.push([s,A[i+1]+Math.min(x[1],DV[i])]);});KATA.push(['',A[i+1]+DV[i]+.15]);});
+KATA.sort((a,b)=>a[1]-b[1]);
+const MERAH=/^(disaster|disasters|return|disappeared|wrong|existed|occurred|truth|redirected|earthquake|stopped|together|sacrificed|rescue|happened)$/i;
+let takAkhir=null,takMuat=1;const TAK_MAKS=TEGAK?780:1500;
+function takarir(t){let k=-1;for(let i=0;i<KATA.length;i++)if(KATA[i][1]<=t)k=i;
+  const teks=k<0?'':KATA[k][0],a0=k<0?0:KATA[k][1];
+  if(teks!==takAkhir){TAK.textContent=teks;takAkhir=teks;TAK.style.color=MERAH.test(teks)?'#ff4a3a':'#fff';takMuat=Math.min(1,TAK_MAKS/Math.max(1,TAK.offsetWidth));}
+  TAK.style.opacity=teks?1:0;TAK.style.transform=`translate(-50%,-50%) scale(${(takMuat*(1+.12*Math.exp(-(t-a0)*22))).toFixed(3)})`;}
+
+/* kartu kertas (surat, tabel tanggal, catatan di balik foto) */
+function kartu(el,t,a,b,rot=-3){const u=cl((t-a)/.35),v=cl((b-t)/.3),k=t>=a&&t<b?Math.min(u,v):0,e=1-Math.pow(1-u,3);
+  el.style.opacity=k.toFixed(3);el.style.transform=`translate(-50%,${(-50+(1-e)*60).toFixed(1)}%) rotate(${(rot+(1-e)*-6).toFixed(2)}deg) scale(${(.9+.1*e).toFixed(3)})`;}
+
+let tTerakhir=-1;
+function render(t){tTerakhir=t;const [S,u]=bidikanDi(t);adegan(t);kamera(S,u,t);KOTA_.seek(t);takarir(t);
+  const F=$('#foto');F.style.opacity=S.foto!==undefined?1:0;F.dataset.tulis=S.foto||'';
+  kartu($('#surat'),t,A[4]+.9,A[4]+3.5,-2);kartu($('#tanggal'),t,A[6]+1.9,A[7]-.15,2);kartu($('#catatan'),t,A[11]+3.2,A[12]-.15,-4);
+  $('#hitam').style.opacity=(cl(1-t/.35)+cl((t-TH)/.25)).toFixed(3);}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>{const t=tl.time();if(t!==tTerakhir)render(t);});
+function start(){tl.play(0);}
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start,KOTA:KOTA_};
+window.AUDIO_PLAN={
+  vo: DV.map((d,i)=>({at:A[i+1],src:'assets/audio/vo'+(i+1)+'.mp3',vol:1})),
+  sfx: [{at:A[1]+.1,src:'assets/audio/sfx-burung.mp3',vol:.6},
+    {at:A[1]+5.8,src:'assets/audio/sfx-langkah.mp3',vol:.25},
+    {at:A[3]+1.0,src:'assets/audio/sfx-sting.mp3',vol:.1},
+    {at:A[3]+2.4,src:'assets/audio/sfx-langkah.mp3',vol:.3},{at:A[3]+5.3,src:'assets/audio/sfx-pintu.mp3',vol:.3},
+    {at:A[4]+.6,src:'assets/audio/sfx-kertas.mp3',vol:.6},{at:A[4]+3.6,src:'assets/audio/sfx-sting.mp3',vol:.12},
+    {at:A[5]+.1,src:'assets/audio/sfx-kertas.mp3',vol:.5},{at:A[5]+3.1,src:'assets/audio/sfx-sting.mp3',vol:.16},
+    {at:A[6]+1.7,src:'assets/audio/sfx-kertas.mp3',vol:.5},
+    {at:A[7]+2.8,src:'assets/audio/sfx-sting.mp3',vol:.16},
+    {at:A[8]+3.2,src:'assets/audio/sfx-gempa.mp3',vol:.35},
+    {at:A[9]+2.9,src:'assets/audio/sfx-langkah.mp3',vol:.2},{at:A[9]+3.0,src:'assets/audio/sfx-gempa.mp3',vol:.18},
+    {at:A[10]+1.35,src:'assets/audio/sfx-getar.mp3',vol:.55},
+    {at:A[11]+.6,src:'assets/audio/sfx-kertas.mp3',vol:.6},{at:A[11]+4.6,src:'assets/audio/sfx-sting.mp3',vol:.18},
+    {at:A[12]+3.9,src:'assets/audio/sfx-gempa.mp3',vol:.4},
+    {at:A[13]+2.2,src:'assets/audio/sfx-burung.mp3',vol:.7},
+    {at:TH,src:'assets/audio/sfx-sting.mp3',vol:.45}],
+  music: {src:'assets/audio/musik-latar.mp3',vol:.13,loop:false,pudar:2},
+  loops: [{src:'assets/audio/sfx-dengung.mp3',from:A[12]-.3,to:A[13]+2.1,vol:.16}]
+};
+
+/* ================= siap: font + shader kota ================= */
+(async()=>{await document.fonts.ready;render(0);for(let i=0;i<60&&!KOTA_.siap();i++){await new Promise(r=>requestAnimationFrame(r));render(0);}
+  window.OPENER.ready=true;
+  if(DEBUG){const d=$('#dbg');d.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');
+    sc.oninput=()=>window.OPENER.seek(sc.value/1000*DUR);$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();
+    gsap.ticker.add(()=>{sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';});}
+  if(!CLEAN){tl.eventCallback('onComplete',()=>tl.play(0));start();}})();
+</script>
+</body>
+</html>

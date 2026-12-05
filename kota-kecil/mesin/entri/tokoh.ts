@@ -316,7 +316,7 @@ export function buatTokoh(stage: LifeStage, def: DefTokoh, tanah: (x: number, z:
 
 // ───────────────────────────────────────────── benda (properti cerita) ──
 
-export type JenisBenda = 'ranjang' | 'mesin' | 'papan' | 'lampu' | 'palang' | 'pintu';
+export type JenisBenda = 'ranjang' | 'mesin' | 'papan' | 'lampu' | 'palang' | 'pintu' | 'meja' | 'bangku';
 
 function meshBenda(jenis: JenisBenda, ink: string, warna?: string): MeshData {
   const b = new MeshBuilder({ ink });
@@ -369,6 +369,23 @@ function meshBenda(jenis: JenisBenda, ink: string, warna?: string): MeshData {
     b.setColor('#9fb7c9');
     b.box([-0.17, 0.4, 0.03], [-0.02, 0.56, 0.035]);
     b.box([0.02, 0.4, 0.03], [0.17, 0.56, 0.035]);
+  } else if (jenis === 'meja') {
+    // Meja makan kecil di luar: daun meja 0,4 × 0,3 setinggi 0,2, kaki tengah; piring dan cangkir di atasnya.
+    b.setColor('#9a6b45');
+    b.box([-0.02, 0, -0.02], [0.02, 0.19, 0.02]);
+    b.box([-0.08, 0, -0.06], [0.08, 0.015, 0.06]);
+    b.setColor(warna ?? '#f3ede0');
+    b.box([-0.2, 0.19, -0.15], [0.2, 0.21, 0.15]);
+    b.setColor('#ffffff');
+    b.box([-0.13, 0.21, -0.04], [-0.05, 0.218, 0.04]);
+    b.box([0.05, 0.21, -0.04], [0.13, 0.218, 0.04]);
+    b.setColor('#c0392b');
+    b.box([-0.02, 0.21, 0.07], [0.02, 0.25, 0.11]);
+  } else if (jenis === 'bangku') {
+    // Bangku kecil: dudukan setinggi 0,11.
+    b.setColor(warna ?? '#7d5a3c');
+    b.box([-0.07, 0.09, -0.07], [0.07, 0.11, 0.07]);
+    for (const [x, z] of [[-0.055, -0.055], [0.055, -0.055], [-0.055, 0.055], [0.055, 0.055]]) b.box([x! - 0.01, 0, z! - 0.01], [x! + 0.01, 0.09, z! + 0.01]);
   } else {
     // Lampu gantung kecil: bola terang (warna bisa diatur), untuk menandai sumber cahaya di ruang gelap.
     b.setColor('#2b2b33');
