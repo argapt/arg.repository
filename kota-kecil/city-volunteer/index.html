@@ -36,6 +36,7 @@ html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
 #catatan{position:absolute;left:50%;top:38%;width:760px;height:560px;background:#f7f3ea;border-radius:4px;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.5);
   font:700 64px/1.25 Caveat,cursive;color:#2b3550;padding:70px 70px;box-sizing:border-box}
 #hitam{position:absolute;inset:0;background:#000;opacity:0}
+#putih{position:absolute;inset:0;background:#fff;opacity:0}
 #kredit{position:absolute;right:28px;bottom:22px;font:600 22px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.6)}
 #stage{--ky:88%;--ks:100px}
 #dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
@@ -53,7 +54,7 @@ html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
     <div class="r"><span>No. 9 · last letter</span><span>JAN 23 · <b>LANDSLIDE</b></span></div>
     <div class="r" style="border:0"><span>Disasters that happened</span><span><b>NONE</b></span></div></div>
   <div id="catatan">I found another version of you here.<br>We had breakfast together.<br><span style="display:block;text-align:right;margin-top:40px">— Ezra</span></div>
-  <div id="tak"></div><div id="hitam"></div><div id="kredit">town: littlecity.io</div></div></div>
+  <div id="putih"></div><div id="tak"></div><div id="hitam"></div><div id="kredit">town: littlecity.io</div></div></div>
 <div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="../mesin/kota-kecil.js"></script>
@@ -113,7 +114,9 @@ const BIDIKAN=[
  {id:'6', t:A[6],      waktu:'dusk',k:[[8.3,Y(.4),z(22.5)],[8.3,Y(.4),z(22.62)],[8.3,Y(.34),z(23.4)],[8.3,Y(.34),z(23.4)],38]},
  {id:'7a',t:A[7],      waktu:'day', k:[[14.6,Y(.45),z(9.2)],[14.5,Y(.45),z(9.1)],[11.8,Y(.3),z(8.2)],[11.8,Y(.3),z(8.2)],40]},
  {id:'7b',t:A[7]+2.8,  waktu:'day', k:[[12.2,Y(.37),z(8.52)],[12.18,Y(.37),z(8.46)],[12.0,Y(.36),z(7.75)],[12.0,Y(.36),z(7.75)],34]},
- {id:'8a',t:A[8],      waktu:'day', k:[[12,14,z(33)],[12+OX,14,z(33)],[12,G,z(15)],[12+OX,G,z(15)],50]},
+ /* 8: potong-cocok (match cut), BUKAN geser: kota asli dari udara, kilat putih di "alternative version", kamera di posisi yang sama di atas versi lainnya */
+ {id:'8a',t:A[8],      waktu:'day', k:[[12,10,z(31)],[12,9.2,z(30)],[12,G,z(15)],[12,G,z(15)],50]},
+ {id:'8c',t:A[8]+1.6,  waktu:'day', k:[[12+OX,9.2,z(30)],[12+OX,8.2,z(28.8)],[12+OX,G,z(15)],[12+OX,G,z(15)],50]},
  {id:'8b',t:A[8]+3.44, waktu:'dusk',k:[[12+OX,7,z(27)],[12+OX,6.5,z(26)],[12+OX,G,z(14)],[12+OX,G,z(14)],50],goyang:.05},
  {id:'9a',t:A[9],      waktu:'dusk',k:[[8.18,Y(.37),z(23.08)],[8.22,Y(.37),z(23.1)],[8.85,Y(.36),z(23.4)],[8.85,Y(.36),z(23.4)],34]},
  {id:'9b',t:A[9]+2.84, waktu:'dusk',k:[[12.0,Y(1.2),z(21.2)],[12.0,Y(1.1),z(21.5)],[12.0,Y(.2),z(26)],[12.0,Y(.2),z(26.5)],46]},
@@ -207,6 +210,7 @@ let tTerakhir=-1;
 function render(t){tTerakhir=t;const [S,u]=bidikanDi(t);adegan(t);kamera(S,u,t);KOTA_.seek(t);takarir(t);
   const F=$('#foto');F.style.opacity=S.foto!==undefined?1:0;F.dataset.tulis=S.foto||'';
   kartu($('#surat'),t,A[4]+.9,A[4]+3.5,-2);kartu($('#tanggal'),t,A[6]+1.9,A[7]-.15,2);kartu($('#catatan'),t,A[11]+3.2,A[12]-.15,-4);
+  const kc=A[8]+1.6;$('#putih').style.opacity=(t<kc?cl(1-(kc-t)/.12):cl(1-(t-kc)/.35)).toFixed(3);
   $('#hitam').style.opacity=(cl(1-t/.35)+cl((t-TH)/.25)).toFixed(3);}
 
 /* ================= jam = timeline GSAP ================= */
