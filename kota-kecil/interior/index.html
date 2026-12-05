@@ -42,21 +42,21 @@ pasStage();addEventListener('resize',pasStage);
 if(!TEGAK){$('#stage').style.setProperty('--ky','74%');$('#stage').style.setProperty('--ks','84px');}
 
 const G=.8,LT=G+.02;   /* lantai ruang 0,02 di atas tanah supaya tidak berebut kedalaman dengan rumput */
-/* Tiga ruang berjajar, terbuka ke selatan (+z). Pusat ruang (cx, cz), bagian dalam 3 × 2,4: dinding belakang di cz−1,2. */
+/* Tiga ruang tertutup berjajar (empat dinding 1,2 + plafon). Pusat ruang (cx, cz), bagian dalam 3 × 2,4: dinding belakang di cz−1,2. */
 const KM=[10,10],TM=[16,10],KJ=[22,10];
 const SHOTS=[
- {w:'day', P:[16,11,25],L:[16,G,9.8],f:50},                               // 0 tiga ruang dari atas
- {w:'day', P:[10.1,1.55,12.9],L:[10,G+.3,9.3],f:50},                         // 1 kamar tidur lebar
- {w:'night',P:[10.2,LT+.85,10.05],L:[10.75,LT+.18,9.1],f:30,id:'tidur'},        // 2 Rowan berbaring malam, lampu meja
- {w:'dusk', P:[10.0,G+.42,11.0],L:[10.62,G+.3,9.6],f:30,id:'duduk'},          // 3 Rowan duduk di tepi ranjang senja
- {w:'day', P:[15.6,1.6,13.6],L:[15.6,G+.3,9.4],f:54},                         // 4 ruang keluarga + makan lebar
- {w:'day', P:[16.6,LT+.62,12.7],L:[16.6,LT+.26,10.0],f:44,id:'makan'},        // 5 Rowan + Ezra sarapan
- {w:'night',P:[15.6,1.6,13.6],L:[15.6,G+.3,9.4],f:54,id:'makan'},              // 6 ruang keluarga malam
- {w:'day', P:[22.1,1.55,12.9],L:[22,G+.3,9.3],f:50},                         // 7 ruang kerja lebar
- {w:'day', P:[23.0,G+.55,10.25],L:[22.35,G+.26,9.1],f:32,id:'kerja'},         // 8 Rowan di meja kerja
- {w:'day', P:[9.55,G+.36,10.3],L:[9.4,G+.42,8.0],f:40},                      // 9 dari dalam lewat jendela kamar
- {w:'dusk', P:[21.4,G+.45,11.1],L:[21.1,G+.33,8.9],f:34,id:'pintu'},          // 10 Rowan di depan pintu
- {w:'night',P:[22.1,1.5,12.9],L:[22,G+.3,9.3],f:50,id:'kerja'},              // 11 ruang kerja malam
+ {w:'day', P:[9.85,LT+.62,9.0],L:[9.95,LT+.38,11.2],f:60},                   // 0 kamar dari belakang: dinding depan, jendela, pintu
+ {w:'day', P:[10.0,LT+.62,11.1],L:[10.1,LT+.32,8.8],f:62},                   // 1 kamar tidur lebar
+ {w:'night',P:[10.2,LT+.85,10.05],L:[10.75,LT+.18,9.1],f:30,id:'tidur'},     // 2 Rowan berbaring malam, lampu meja
+ {w:'dusk', P:[10.0,LT+.42,11.0],L:[10.62,LT+.3,9.6],f:30,id:'duduk'},       // 3 Rowan duduk di tepi ranjang senja
+ {w:'day', P:[16.1,LT+.62,11.1],L:[15.5,LT+.3,8.8],f:62},                   // 4 ruang keluarga + makan lebar
+ {w:'day', P:[16.6,LT+.62,11.12],L:[16.6,LT+.26,9.75],f:66,id:'makan'},        // 5 Rowan + Ezra sarapan
+ {w:'night',P:[15.9,LT+.62,11.1],L:[15.9,LT+.32,8.8],f:62,id:'makan'},       // 6 ruang keluarga malam
+ {w:'day', P:[21.9,LT+.62,11.1],L:[21.9,LT+.32,8.8],f:62},                   // 7 ruang kerja lebar
+ {w:'day', P:[23.0,LT+.55,10.25],L:[22.35,LT+.26,9.1],f:32,id:'kerja'},      // 8 Rowan di meja kerja
+ {w:'day', P:[9.55,LT+.5,10.3],L:[9.4,LT+.55,8.0],f:40},                     // 9 dari dalam lewat jendela kamar
+ {w:'dusk', P:[21.4,LT+.45,11.1],L:[21.1,LT+.33,8.9],f:34,id:'pintu'},       // 10 Rowan di depan pintu
+ {w:'night',P:[21.9,LT+.62,11.1],L:[21.9,LT+.32,8.8],f:62,id:'kerja'},       // 11 ruang kerja malam
 ];
 const DUR=SHOTS.length;
 function bidikanDi(t){const i=Math.min(SHOTS.length-1,Math.floor(t));return [SHOTS[i],t-i];}
@@ -68,23 +68,23 @@ const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,
 
 /* ================= RUANG + PERABOT ================= */
 const RUANG=[
- KOTA_.ruang('kamar',{dinding:'#cfe0ec',motif:'garis',lantai:'#c99a6c',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.6},{dinding:'kanan',jenis:'pintu',pos:.3}]}),
- KOTA_.ruang('keluarga',{dinding:'#f3dfa8',lantai:'#d8a878',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-1.0,ambang:.32,tinggi:.32},{dinding:'kiri',jenis:'lorong',pos:.4},{dinding:'kanan',jenis:'jendela',pos:-.2}]}),
- KOTA_.ruang('kerja',{dinding:'#d5e4cf',jenisLantai:'ubin',bukaan:[{dinding:'belakang',jenis:'pintu',pos:-.8,warna:'#6f8f9f'},{dinding:'kanan',jenis:'jendela',pos:-.3}]}),
+ KOTA_.ruang('kamar',{dinding:'#cfe0ec',motif:'garis',lantai:'#c99a6c',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.6},{dinding:'kanan',jenis:'pintu',pos:.3},{dinding:'depan',jenis:'jendela',pos:.6}]}),
+ KOTA_.ruang('keluarga',{dinding:'#f3dfa8',lantai:'#d8a878',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-1.0},{dinding:'kiri',jenis:'pintu',pos:.4},{dinding:'kanan',jenis:'jendela',pos:.3},{dinding:'depan',jenis:'jendela',pos:-.8}]}),
+ KOTA_.ruang('kerja',{dinding:'#d5e4cf',jenisLantai:'ubin',bukaan:[{dinding:'belakang',jenis:'pintu',pos:-.8,warna:'#6f8f9f'},{dinding:'kanan',jenis:'jendela',pos:-.3},{dinding:'depan',jenis:'jendela',pos:.5}]}),
 ];
 const BENDA=[];const SELIMUT=KOTA_.benda('selimut','selimut-rowan','#6f8fc9');const pasang=(jenis,x,z,o={},warna)=>BENDA.push([KOTA_.benda(jenis,'p'+BENDA.length,warna),{x,z,y:LT+(o.y||0),arah:o.arah||0}]);
 /* kamar tidur (dinding belakang z 8,8; kiri x 8,5; kanan x 11,5) */
 pasang('kasur',10.7,9.17);pasang('nakas',11.15,8.88);pasang('lampu-meja',11.15,8.88,{y:.16});
-pasang('lemari',8.61,9.6,{arah:90});pasang('tirai',9.4,8.8,{y:.24});pasang('bingkai',10.7,8.8,{y:.5});
-pasang('karpet',10.0,10.25,{},'#9cc3a5');pasang('tanaman',8.75,8.95);pasang('jam',11.5,9.6,{y:.56,arah:270});
+pasang('lemari',8.61,9.6,{arah:90});pasang('tirai',9.4,8.8,{y:.3});pasang('bingkai',10.7,8.8,{y:.55});
+pasang('karpet',10.0,10.25,{},'#9cc3a5');pasang('tanaman',8.75,8.95);pasang('jam',11.5,9.6,{y:.8,arah:270});pasang('tirai',10.6,11.2,{y:.3,arah:180});
 /* ruang keluarga + makan (belakang z 8,8; kiri x 13,5; kanan x 17,5) */
-pasang('sofa',14.85,8.97);pasang('tirai',15.0,8.8,{y:.32},'#9fb8d8');pasang('karpet',14.85,9.75,{},'#d9a35b');
+pasang('sofa',14.85,8.97);pasang('tirai',15.0,8.8,{y:.3},'#9fb8d8');pasang('tirai',15.2,11.2,{y:.3,arah:180},'#9fb8d8');pasang('karpet',14.85,9.75,{},'#d9a35b');
 pasang('dapur',16.55,8.93);pasang('kulkas',17.32,8.93);
-pasang('meja-makan',16.6,10.0);pasang('kursi',16.2,10.0,{arah:90});pasang('kursi',17.0,10.0,{arah:270});
-pasang('lampu-plafon',16.6,10.0);pasang('jam',13.5,9.3,{y:.56,arah:90});pasang('bingkai',14.85,8.8,{y:.6},'#e6a7a0');pasang('tanaman',13.75,10.9);
+pasang('meja-makan',16.6,9.7);pasang('kursi',16.2,9.7,{arah:90});pasang('kursi',17.0,9.7,{arah:270});
+pasang('lampu-plafon',16.6,9.7);pasang('jam',13.5,9.3,{y:.8,arah:90});pasang('bingkai',14.4,8.8,{y:.92},'#e6a7a0');pasang('tanaman',13.75,10.9);
 /* ruang kerja (belakang z 8,8; kiri x 19,5; kanan x 23,5) */
 pasang('meja-kerja',22.35,8.93);pasang('kursi',22.35,9.28,{arah:180});pasang('rak',19.57,9.5,{arah:90});
-pasang('lampu-berdiri',23.25,9.0);pasang('bingkai',21.95,8.8,{y:.5},'#e2b23c');pasang('cermin',19.5,10.4,{y:.4,arah:90});
+pasang('lampu-berdiri',23.25,9.0);pasang('bingkai',21.95,8.8,{y:.6},'#e2b23c');pasang('lampu-plafon',21.8,10.0);pasang('cermin',19.5,10.4,{y:.4,arah:90});
 pasang('tanaman',23.2,10.6);pasang('karpet',21.6,10.0,{},'#b9a0c9');
 
 const SK=.46/.42;
@@ -98,13 +98,13 @@ function adegan(S,u,t){
   BENDA.forEach(([o,a])=>o.atur(a));
   const id=S.id;
   if(id==='tidur')ROWAN.atur({x:10.7,z:9.1,y:LT+.15,arah:0,pose:'lie',fase:t,wajah:'netral'});
-  else if(id==='duduk')ROWAN.atur({x:10.7,z:9.55,y:LT-.02,arah:20,pose:'sit',fase:t,wajah:'sedih'});
-  else if(id==='makan')ROWAN.atur({x:16.2-.03,z:10.0,y:LT-.055,arah:90,pose:'sit',fase:t,wajah:'senyum'});
-  else if(id==='kerja')ROWAN.atur({x:22.35,z:9.3,y:LT-.055,arah:180,pose:'sit',fase:t,wajah:'netral'});
+  else if(id==='duduk')ROWAN.atur({x:10.7,z:9.55,y:LT+.045,arah:20,pose:'sit',fase:t,wajah:'sedih'});
+  else if(id==='makan')ROWAN.atur({x:16.2-.03,z:9.7,y:LT+.01,arah:90,pose:'sit',fase:t,wajah:'senyum'});
+  else if(id==='kerja')ROWAN.atur({x:22.35,z:9.25,y:LT+.01,arah:180,pose:'sit',fase:t,wajah:'netral'});
   else if(id==='pintu')ROWAN.atur({x:21.15,z:9.25,y:LT,arah:20,pose:'stand',fase:t,wajah:'curiga'});
   else sembunyi(ROWAN);
   if(id==='tidur')SELIMUT.atur({x:10.7,z:9.4,y:LT+.2});else SELIMUT.atur({x:0,z:0,tampak:false});
-  if(id==='makan')EZRA.atur({x:17.0+.03,z:10.0,y:LT-.055,arah:270,pose:'sit',fase:t,wajah:'senyum'});else sembunyi(EZRA);
+  if(id==='makan')EZRA.atur({x:17.0+.03,z:9.7,y:LT+.01,arah:270,pose:'sit',fase:t,wajah:'senyum'});else sembunyi(EZRA);
   KOTA_.mata(mata(S.P,S.L,S.f));}
 function takarir(){}
 let tTerakhir=-1;

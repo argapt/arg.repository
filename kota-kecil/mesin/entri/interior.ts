@@ -1,4 +1,4 @@
-// Kota Kecil — kit interior: ruang rumah boneka (lantai + tiga dinding, terbuka ke depan +z) dan perabot,
+// Kota Kecil — kit interior: ruang tertutup (lantai, empat dinding, plafon; dunia luar hanya tampak lewat jendela) dan perabot,
 // digambar dengan MeshBuilder littlecity (pola, kelompok tinta, warna) supaya garis tinta, cahaya, dan
 // waktu hari sama dengan kota. littlecity sendiri tidak punya interior: rumahnya hanya kulit luar.
 //
@@ -11,14 +11,14 @@ import { smoothBall } from '@/gen/soft';
 
 // ───────────────────────────────────────────── ruang ──
 
-export type SisiDinding = 'belakang' | 'kiri' | 'kanan';
+export type SisiDinding = 'belakang' | 'kiri' | 'kanan' | 'depan';
 
 export interface Bukaan {
   /** Dinding tempat bukaan. */
   dinding: SisiDinding;
   /** 'jendela' = lubang sungguhan (dunia luar tampak) dengan kusen dan palang; 'pintu' = daun pintu tertutup; 'lorong' = lubang pintu tanpa daun. */
   jenis: 'jendela' | 'pintu' | 'lorong';
-  /** Letak pusat di sepanjang dinding, dari tengah dinding (belakang: +x ke kanan; kiri/kanan: +z ke depan). */
+  /** Letak pusat di sepanjang dinding, dari tengah dinding (belakang/depan: +x; kiri/kanan: +z). */
   pos?: number;
   lebar?: number;
   /** Jendela: tinggi ambang bawah dan tinggi lubang. Pintu: tinggi lubang. */
@@ -32,7 +32,7 @@ export interface OpsiRuang {
   /** Lebar (x) dan dalam (z) bagian dalam ruang. Bawaan 3 × 2,4. */
   lebar?: number;
   dalam?: number;
-  /** Tinggi dinding. Bawaan 0,8 (satu lantai). */
+  /** Tinggi dinding. Bawaan 1,2 (≈ 2,6× tinggi orang): kamera di dalam tidak melihat ke luar dinding. */
   tinggi?: number;
   /** Warna dinding dalam, warna dinding luar, warna lantai. */
   dinding?: string;
@@ -45,15 +45,17 @@ export interface OpsiRuang {
   /** Plint (papan bawah dinding) dan list atas. */
   plint?: string;
   bukaan?: Bukaan[];
-  /** Plafon (atap datar). Bawaan tidak: ruang terbuka ke atas seperti rumah boneka. */
+  /** Plafon (atap datar). Bawaan ya. */
   plafon?: boolean;
+  /** Dinding depan (+z). Bawaan ya: ruang tertutup. `false` = rumah boneka terbuka ke depan. */
+  depan?: boolean;
 }
 
 const T = 0.05; // tebal dinding
 
-/** Ruang rumah boneka. Bagian dalam: x ∈ [−lebar/2, lebar/2], z ∈ [−dalam/2, dalam/2], lantai atas di y 0. */
+/** Ruang tertutup. Bagian dalam: x ∈ [−lebar/2, lebar/2], z ∈ [−dalam/2, dalam/2], lantai atas di y 0. */
 export function meshRuang(o: OpsiRuang, ink: string): MeshData {
-  const W = o.lebar ?? 3, D = o.dalam ?? 2.4, H = o.tinggi ?? 0.8;
+  const W = o.lebar ?? 3, D = o.dalam ?? 2.4, H = o.tinggi ?? 1.2, tutup = o.depan ?? true, atap = o.plafon ?? true;
   const x0 = -W / 2, x1 = W / 2, z0 = -D / 2, z1 = D / 2;
   const dalam = o.dinding ?? '#f1e6cf', luar = o.luar ?? '#e9dcc0', plint = o.plint ?? '#fdfaf3';
   const b = new MeshBuilder({ ink });
@@ -62,14 +64,14 @@ export function meshRuang(o: OpsiRuang, ink: string): MeshData {
   const jl = o.jenisLantai ?? 'kayu';
   b.setInk('lantai').setColor(o.lantai ?? (jl === 'ubin' ? '#e7e2d6' : '#d2a273'))
     .setPattern(jl === 'kayu' ? PATTERN.planks : jl === 'ubin' ? PATTERN.paving : PATTERN.none);
-  b.box([x0 - T, -0.06, z0 - T], [x1 + T, 0, z1]);
+  b.box([x0 - T, -0.06, z0 - T], [x1 + T, 0, z1 + (tutup ? T : 0)]);
 
   // Dinding sebagai pita di sepanjang u, dengan bukaan dipotong. f(u0,u1,y0,y1) membuat kotak dinding.
   const pita = (sisi: SisiDinding, panjang: number, kotak: (u0: number, u1: number, y0: number, y1: number) => void) => {
     const bk = (o.bukaan ?? []).filter((q) => q.dinding === sisi).map((q) => {
       const lebar = q.lebar ?? (q.jenis === 'jendela' ? 0.5 : 0.36);
-      const ambang = q.jenis === 'jendela' ? q.ambang ?? 0.24 : 0;
-      const tinggi = q.tinggi ?? (q.jenis === 'jendela' ? 0.36 : 0.6);
+      const ambang = q.jenis === 'jendela' ? q.ambang ?? 0.3 : 0;
+      const tinggi = q.tinggi ?? (q.jenis === 'jendela' ? 0.45 : 0.62);
       return { q, a: (q.pos ?? 0) - lebar / 2, b: (q.pos ?? 0) + lebar / 2, y0: ambang, y1: ambang + tinggi };
     }).sort((p, q) => p.a - q.a);
     let u = -panjang / 2;
@@ -103,6 +105,7 @@ export function meshRuang(o: OpsiRuang, ink: string): MeshData {
   const bkBelakang = pita('belakang', W + 2 * T, (u0, u1, y0, y1) => dindingKotak([u0, y0, z0 - T], [u1, y1, z0], 's'));
   const bkKiri = pita('kiri', D, (u0, u1, y0, y1) => dindingKotak([x0 - T, y0, u0], [x0, y1, u1], 'e'));
   const bkKanan = pita('kanan', D, (u0, u1, y0, y1) => dindingKotak([x1, y0, u0], [x1 + T, y1, u1], 'w'));
+  const bkDepan = tutup ? pita('depan', W + 2 * T, (u0, u1, y0, y1) => dindingKotak([u0, y0, z1], [u1, y1, z1 + T], 'n')) : [];
 
   // Plint dan list atas di muka dalam.
   b.setInk('plint').setColor(plint).setPattern(PATTERN.none);
@@ -114,10 +117,19 @@ export function meshRuang(o: OpsiRuang, ink: string): MeshData {
   plintSeg(bkBelakang, W, (u0, u1) => b.box([u0, 0, z0], [u1, 0.035, z0 + 0.008]));
   plintSeg(bkKiri, D, (u0, u1) => b.box([x0, 0, u0], [x0 + 0.008, 0.035, u1]));
   plintSeg(bkKanan, D, (u0, u1) => b.box([x1 - 0.008, 0, u0], [x1, 0.035, u1]));
-  // Ujung depan dinding samping dan ujung atas: list putih tipis seperti potongan rumah boneka.
-  b.box([x0 - T, H, z0 - T], [x1 + T, H + 0.012, z0]);
-  b.box([x0 - T, H, z0], [x0, H + 0.012, z1]);
-  b.box([x1, H, z0], [x1 + T, H + 0.012, z1]);
+  if (tutup) plintSeg(bkDepan, W, (u0, u1) => b.box([u0, 0, z1 - 0.008], [u1, 0.035, z1]));
+  // List atas di muka dalam (pertemuan dinding dan plafon).
+  b.box([x0, H - 0.03, z0], [x1, H, z0 + 0.01]);
+  b.box([x0, H - 0.03, z0], [x0 + 0.01, H, z1]);
+  b.box([x1 - 0.01, H - 0.03, z0], [x1, H, z1]);
+  if (tutup) b.box([x0, H - 0.03, z1 - 0.01], [x1, H, z1]);
+  if (!atap) {
+    // Tanpa plafon: tutup ujung atas dinding dengan list putih seperti potongan rumah boneka.
+    b.box([x0 - T, H, z0 - T], [x1 + T, H + 0.012, z0]);
+    b.box([x0 - T, H, z0], [x0, H + 0.012, z1]);
+    b.box([x1, H, z0], [x1 + T, H + 0.012, z1]);
+    if (tutup) b.box([x0 - T, H, z1], [x1 + T, H + 0.012, z1 + T]);
+  }
 
   // Kusen, palang jendela, daun pintu.
   const kusen = (sisi: SisiDinding, k: { q: Bukaan; a: number; b: number; y0: number; y1: number }) => {
@@ -125,6 +137,7 @@ export function meshRuang(o: OpsiRuang, ink: string): MeshData {
     const kot = (u0: number, u1: number, y0: number, y1: number, n0: number, n1: number) => {
       if (sisi === 'belakang') b.box([u0, y0, z0 + n0], [u1, y1, z0 + n1]);
       else if (sisi === 'kiri') b.box([x0 + n0, y0, u0], [x0 + n1, y1, u1]);
+      else if (sisi === 'depan') b.box([u0, y0, z1 - n1], [u1, y1, z1 - n0]);
       else b.box([x1 - n1, y0, u0], [x1 - n0, y1, u1]);
     };
     const f = 0.022;
@@ -148,10 +161,11 @@ export function meshRuang(o: OpsiRuang, ink: string): MeshData {
   bkBelakang.forEach((k) => kusen('belakang', k));
   bkKiri.forEach((k) => kusen('kiri', k));
   bkKanan.forEach((k) => kusen('kanan', k));
+  bkDepan.forEach((k) => kusen('depan', k));
 
-  if (o.plafon) {
+  if (atap) {
     b.setInk('plafon').setColor('#f7f2e8').setPattern(PATTERN.none);
-    b.box([x0 - T, H, z0 - T], [x1 + T, H + 0.04, z1]);
+    b.box([x0 - T, H, z0 - T], [x1 + T, H + 0.05, z1 + (tutup ? T : 0)]);
   }
   return b.build();
 }
@@ -220,13 +234,13 @@ export function meshPerabot(jenis: JenisPerabot, ink: string, warna?: string): M
       break;
     }
     case 'lampu-plafon': {
-      // Lampu gantung dari ketinggian 0,8 (pasang y = lantai): kabel turun ke bola menyala di y 0,62.
+      // Lampu gantung (pasang y = lantai): kabel dari plafon 1,2 turun ke kap di y 0,86, bola menyala di y 0,855.
       polos('#2b2b33', 'kabel');
-      b.box([-0.004, 0.66, -0.004], [0.004, 0.8, 0.004]);
+      b.box([-0.004, 0.9, -0.004], [0.004, 1.2, 0.004]);
       polos('#3f4a3f', 'kap');
-      b.lathe([[0.07, 0.64], [0.02, 0.69], [0, 0.69]], { segments: 14 });
+      b.lathe([[0.07, 0.86], [0.02, 0.91], [0, 0.91]], { segments: 14 });
       nyala(warna ?? '#ffe9b0');
-      smoothBall(b, 0, 0.635, 0, 0.026, 0.026, 0.026, 10, 6);
+      smoothBall(b, 0, 0.855, 0, 0.026, 0.026, 0.026, 10, 6);
       break;
     }
     case 'kursi': {
@@ -324,14 +338,14 @@ export function meshPerabot(jenis: JenisPerabot, ink: string, warna?: string): M
       break;
     }
     case 'tirai': {
-      // Tirai sepasang untuk jendela selebar 0,5 (tempel di muka dalam dinding, pusat di tengah jendela, y 0 = ambang).
+      // Tirai sepasang untuk jendela selebar 0,5 setinggi 0,45 (tempel di muka dalam dinding, pusat di tengah jendela, y 0 = ambang).
       polos('#6b5a4c', 'batang');
-      b.box([-0.33, 0.41, 0.02], [0.33, 0.42, 0.03]);
+      b.box([-0.33, 0.5, 0.02], [0.33, 0.51, 0.03]);
       kain(warna ?? '#e6a7a0', 'tirai');
       for (const s of [-1, 1]) {
         for (let i = 0; i < 4; i++) {
           const x = s * (0.24 + i * 0.022), d = i % 2 ? 0.035 : 0.022;
-          b.box([x - 0.012, -0.04, 0.01], [x + 0.012, 0.41, d]);
+          b.box([x - 0.012, -0.05, 0.01], [x + 0.012, 0.5, d]);
         }
       }
       break;

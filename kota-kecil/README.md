@@ -32,7 +32,7 @@ K.seek(t)  // simulasi hidup kota ke detik t (langkah tetap 1/24, mundur = ulang
 K.siap()   // shader dan bangunan siap
 K.tokoh({rupa:'rowan'|seed|Look, nama})  // → atur({x,z,y?,arah,pose,fase,wajah,buka,tampak})
 K.benda(jenis, nama, warna?)  // ranjang|mesin|papan|lampu|palang|pintu|meja|bangku + perabot KOTA.PERABOT → atur({x,z,y?,arah,miring,tampak})
-K.ruang(nama, opsi)  // ruang interior rumah boneka (entri/interior.ts) → atur({x,z,y,arah})
+K.ruang(nama, opsi)  // ruang interior tertutup: 4 dinding 1,2 + plafon, jendela berlubang (entri/interior.ts) → atur({x,z,y,arah})
 // buatKota({…, tanpaHewan:true, kosongkan:[[x0,z0,x1,z1]]})  buang domba/ayam; kosongkan hiasan tanah di alas ruang
 // medan juga bisa fungsi: t => { t.rect(4,4,43,43,3); t.rect(28,6,37,13,1); }  (lubang = ruang bawah tanah)
 ```
