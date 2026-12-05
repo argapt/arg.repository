@@ -67,6 +67,7 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
     **y = tinggi dudukan − 0,107**: kursi (0,115) `y:LT+.01`, tepi kasur (0,15) `y:LT+.045`, bangku (0,11) `y:lantai+.0`.
     Dengan kursi bersandaran, geser tokoh 0,05 dari sandaran supaya punggung tidak menembus. Berbaring di kasur `y:LT+.15`.
   - Kamera interior selalu **di dalam** kotak ruang (di antara dinding, di bawah plafon 1,2). Ruang 3 × 2,4 sempit untuk 9:16:
+  - Titik asal ruang sengaja diturunkan 5 di bawah lantai (NEAR_FADE mesin menyembunyikan benda bergerak yang titik asalnya ±0,3 dari mata); perabot kecil tetap bisa hilang bila kamera tepat di atasnya.
     bidikan lebar dari dekat dinding depan dengan fov 60–66; dua orang berhadapan di meja paling pas dari depan-tengah.
   - Malam di dalam ruang memakai waktu mesin apa adanya (tanpa filter, aturan 7); sumber cahaya = perabot menyala (lampu).
   Contoh dan lembar kontak: `kota-kecil/interior/` (`lembar-interior.jpg`).

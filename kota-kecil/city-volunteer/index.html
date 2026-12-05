@@ -99,33 +99,37 @@ function kotaKembar(b,o,lain){const h=(x,z,f,c)=>b.house(o+x,Z+z,{floors:f,w:2,c
 /* ================= BIDIKAN: t mulai, waktu hari, k = [P0,P1,L0,L1,fov] (jangkar: dunia), goyang = getaran kamera ================= */
 const Y=y=>G+y,z=v=>v+Z;
 /* tempat (kota asli): Rowan + kakak di jalan perumahan depan rumah Rowan (x7..8); keluarga Hale di depan rumah x14..15; pejabat di antara pilar */
-const RW=[8.3,z(23.4)],KK=[8.85,z(23.4)],HALE=[14.4,z(23.75)],RW4=[14.4,z(23.0)],PJ=[12.0,z(7.75)],RW7=[11.55,z(8.65)],MEJA_=[10.6+OX,z(9.9)];
+const RW=[8.3,z(23.4)],KK=[8.85,z(23.4)],HALE=[14.4,z(23.75)],RW4=[14.4,z(23.0)],PJ=[12.0,z(7.75)],RW7=[11.55,z(8.65)];
+/* INTERIOR (kit interior): lima ruang tertutup di tanah kosong selatan kota (z 37,8–40,2), dinding belakang + jendela menghadap kota.
+   R1 ruang keluarga Rowan · R2 ruang keluarga Hale · R3 kamar Rowan · R4 kantor pemerintah · R5 dapur di kota lain (+OX) */
+const LT=G+.02,I=y=>LT+y,CZ=39,RX={r1:4,r2:10,r3:16,r4:22,r5:10+OX};
+const MJ1=[2.95,39.5],MJ5=[RX.r5+.6,38.75];
 const BIDIKAN=[
  {id:'1a',t:0,         waktu:'day', k:[[12,9.5,z(32)],[12,6.6,z(28.5)],[12,G,z(15)],[12,G,z(14.5)],50]},
  {id:'1b',t:A[1]+3.2,  waktu:'day', k:[[12.0,Y(1.6),z(12.8)],[12.0,Y(1.5),z(12.5)],[12.0,Y(.32),z(7.75)],[12.0,Y(.32),z(7.75)],28]},
  {id:'1c',t:A[1]+5.8,  waktu:'day', k:[[12.0,Y(1.5),z(13.6)],[12.0,Y(1.4),z(14.1)],[12.0,Y(.15),z(20)],[12.0,Y(.15),z(20.5)],46]},
- {id:'2a',t:A[2],      waktu:'day', k:[[8.57,Y(.45),z(21.85)],[8.57,Y(.44),z(22.0)],[8.57,Y(.28),z(23.4)],[8.57,Y(.28),z(23.4)],52]},
- {id:'2b',t:A[2]+3.25, waktu:'day', k:[[8.18,Y(.37),z(23.08)],[8.22,Y(.37),z(23.1)],[8.85,Y(.36),z(23.4)],[8.85,Y(.36),z(23.4)],34]},
- {id:'3a',t:A[3],      waktu:'day', k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.7)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
+ {id:'2a',t:A[2],      waktu:'day', k:[[2.95,I(.48),40.1],[3.05,I(.47),40.05],[4.3,I(.3),39.45],[4.3,I(.3),39.45],50]},
+ {id:'2b',t:A[2]+3.25, waktu:'day', k:[[3.72,I(.4),40.1],[3.76,I(.4),40.06],[4.6,I(.32),39.5],[4.6,I(.34),39.5],34]},
+ {id:'3a',t:A[3],      waktu:'day', k:[[3.1,I(.52),40.12],[3.08,I(.5),40.08],[2.95,I(.27),39.1],[2.95,I(.27),39.1],40]},
  {id:'3b',t:A[3]+2.24, waktu:'day', k:[[11.9,Y(.6),z(21.5)],[12.2,Y(.55),z(21.6)],[14.2,Y(.25),z(23.4)],[14.3,Y(.25),z(23.4)],44]},
- {id:'4a',t:A[4],      waktu:'day', k:[[14.4,Y(.37),z(22.95)],[14.4,Y(.37),z(23.02)],[14.4,Y(.34),z(23.75)],[14.4,Y(.34),z(23.75)],36]},
- {id:'4b',t:A[4]+3.6,  waktu:'day', k:[[14.08,Y(.37),z(23.72)],[14.1,Y(.37),z(23.68)],[14.4,Y(.36),z(23.0)],[14.4,Y(.36),z(23.0)],36]},
+ {id:'4a',t:A[4],      waktu:'day', k:[[9.1,I(.5),39.98],[9.15,I(.5),39.95],[10.45,I(.5),39.45],[10.45,I(.5),39.45],40]},
+ {id:'4b',t:A[4]+3.6,  waktu:'day', k:[[10.22,I(.38),39.88],[10.2,I(.38),39.84],[9.6,I(.36),39.6],[9.6,I(.36),39.6],36]},
  {id:'5', t:A[5],      waktu:'day', k:[[12+OX,9.5,z(32)],[12+OX,8,z(30.4)],[12+OX,G,z(15)],[12+OX,G,z(14.8)],50],foto:'our city?'},
- {id:'6', t:A[6],      waktu:'dusk',k:[[8.3,Y(.4),z(22.5)],[8.3,Y(.4),z(22.62)],[8.3,Y(.34),z(23.4)],[8.3,Y(.34),z(23.4)],38]},
- {id:'7a',t:A[7],      waktu:'day', k:[[14.6,Y(.45),z(9.2)],[14.5,Y(.45),z(9.1)],[11.8,Y(.3),z(8.2)],[11.8,Y(.3),z(8.2)],40]},
- {id:'7b',t:A[7]+2.8,  waktu:'day', k:[[12.2,Y(.37),z(8.52)],[12.18,Y(.37),z(8.46)],[12.0,Y(.36),z(7.75)],[12.0,Y(.36),z(7.75)],34]},
+ {id:'6', t:A[6],      waktu:'dusk',k:[[16.15,I(.5),40.0],[16.2,I(.5),39.95],[16.98,I(.52),38.6],[16.98,I(.52),38.6],38]},
+ {id:'7a',t:A[7],      waktu:'day', k:[[21.45,I(.5),40.1],[21.5,I(.49),40.05],[22.0,I(.3),38.3],[22.0,I(.3),38.3],42]},
+ {id:'7b',t:A[7]+2.8,  waktu:'day', k:[[22.17,I(.37),38.85],[22.16,I(.37),38.8],[22.0,I(.36),38.1],[22.0,I(.36),38.1],34]},
  /* 8: potong-cocok (match cut), BUKAN geser: kota asli dari udara, kilat putih di "alternative version", kamera di posisi yang sama di atas versi lainnya */
  {id:'8a',t:A[8],      waktu:'day', k:[[12,10,z(31)],[12,9.2,z(30)],[12,G,z(15)],[12,G,z(15)],50]},
  {id:'8c',t:A[8]+1.6,  waktu:'day', k:[[12+OX,9.2,z(30)],[12+OX,8.2,z(28.8)],[12+OX,G,z(15)],[12+OX,G,z(15)],50]},
  {id:'8b',t:A[8]+3.44, waktu:'dusk',k:[[12+OX,7,z(27)],[12+OX,6.5,z(26)],[12+OX,G,z(14)],[12+OX,G,z(14)],50],goyang:.05},
- {id:'9a',t:A[9],      waktu:'dusk',k:[[8.18,Y(.37),z(23.08)],[8.22,Y(.37),z(23.1)],[8.85,Y(.36),z(23.4)],[8.85,Y(.36),z(23.4)],34]},
+ {id:'9a',t:A[9],      waktu:'dusk',k:[[3.72,I(.4),40.1],[3.76,I(.4),40.06],[4.6,I(.32),39.5],[4.6,I(.34),39.5],34]},
  {id:'9b',t:A[9]+2.84, waktu:'dusk',k:[[12.0,Y(1.2),z(21.2)],[12.0,Y(1.1),z(21.5)],[12.0,Y(.2),z(26)],[12.0,Y(.2),z(26.5)],46]},
- {id:'10a',t:A[10],    waktu:'dusk',k:[[8.0,Y(.95),z(21.4)],[8.0,Y(.9),z(21.6)],[7.9,Y(.5),z(25)],[7.9,Y(.5),z(25)],48],goyang:'getar'},
- {id:'10b',t:A[10]+3.36,waktu:'dusk',k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.66)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
- {id:'11a',t:A[11],    waktu:'day', k:[[8.3,Y(.37),z(22.62)],[8.3,Y(.37),z(22.7)],[8.3,Y(.34),z(23.4)],[8.3,Y(.34),z(23.4)],36]},
- {id:'11b',t:A[11]+2.08,waktu:'day',k:[[MEJA_[0]+.15,Y(.8),MEJA_[1]+2.6],[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.35],[MEJA_[0],Y(.32),MEJA_[1]],[MEJA_[0],Y(.32),MEJA_[1]],44],foto:'breakfast with you'},
- {id:'11c',t:A[11]+3.12,waktu:'day',k:[[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.35],[MEJA_[0]+.15,Y(.75),MEJA_[1]+2.3],[MEJA_[0],Y(.32),MEJA_[1]],[MEJA_[0],Y(.32),MEJA_[1]],44],foto:''},
- {id:'12a',t:A[12],    waktu:'day', k:[[8.3,Y(.37),z(22.65)],[8.3,Y(.37),z(22.78)],[8.3,Y(.36),z(23.4)],[8.3,Y(.36),z(23.4)],36]},
+ {id:'10a',t:A[10],    waktu:'dusk',k:[[16.25,I(.55),40.1],[16.2,I(.54),40.0],[15.5,I(.45),37.8],[15.5,I(.45),37.8],50],goyang:'getar'},
+ {id:'10b',t:A[10]+3.36,waktu:'dusk',k:[[15.75,I(.38),39.15],[15.74,I(.38),39.1],[15.5,I(.36),38.4],[15.5,I(.36),38.4],34]},
+ {id:'11a',t:A[11],    waktu:'day', k:[[15.7,I(.38),39.8],[15.72,I(.38),39.74],[16.0,I(.35),39.0],[16.0,I(.35),39.0],36]},
+ {id:'11b',t:A[11]+2.08,waktu:'day',k:[[MJ5[0],I(.66),40.12],[MJ5[0],I(.63),40.08],[MJ5[0],I(.27),MJ5[1]],[MJ5[0],I(.27),MJ5[1]],64],foto:'breakfast with you'},
+ {id:'11c',t:A[11]+3.12,waktu:'day',k:[[MJ5[0],I(.63),40.08],[MJ5[0],I(.62),40.02],[MJ5[0],I(.27),MJ5[1]],[MJ5[0],I(.27),MJ5[1]],64],foto:''},
+ {id:'12a',t:A[12],    waktu:'day', k:[[16.5,I(.39),39.42],[16.53,I(.39),39.36],[17.0,I(.33),38.55],[17.0,I(.33),38.55],34]},
  {id:'12b',t:A[12]+4.2,waktu:'dusk',k:[[12+OX,6,z(28)],[12+OX,5.4,z(27)],[12+OX,G,z(15)],[12+OX,G,z(15)],50],goyang:.08},
  {id:'13a',t:A[13],    waktu:'night',k:[[12+OX,5,z(27)],[12+OX,4.6,z(26.4)],[12+OX,G,z(15)],[12+OX,G,z(15)],50]},
  {id:'13b',t:A[13]+2.24,waktu:'day',k:[[12,6.6,z(28.5)],[12,9,z(31.5)],[12,G,z(14.5)],[12,G,z(15)],50]},
@@ -133,7 +137,7 @@ const BIDIKAN=[
 function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
 const waktuDi=t=>bidikanDi(Math.max(0,t))[0].waktu;
 
-const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:5,jadwalWaktu:waktuDi,pemanasan:20,
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:5,tanpaHewan:true,kosongkan:Object.values(RX).map(x=>[x-2,CZ-2,x+2,CZ+2]),jadwalWaktu:waktuDi,pemanasan:20,
   medan:t=>{t.rect(1,1,46,46,1);},kota:b=>{kotaKembar(b,1,false);kotaKembar(b,1+OX,true);}});
 
 /* ================= TOKOH + BENDA ================= */
@@ -146,46 +150,80 @@ const IBUV=KOTA_.tokoh({rupa:L({skin:'#d9a27c',hair:'#4a2f22',hairStyle:'bun',to
 const ANAK=KOTA_.tokoh({rupa:L({skin:'#d9a27c',hair:'#4a2f22',hairStyle:'bob',top:'#e8c547',bottom:'#4a6fa5',child:true,scale:SK*.7}),nama:'anak-hale'});
 const REL=[0,1,2].map(i=>KOTA_.tokoh({rupa:401+i*11,nama:'relawan'+i}));
 const WARGA=[...Array(9)].map((_,i)=>({o:KOTA_.tokoh({rupa:600+i*13,nama:'w'+i}),x:10.3+(i%5)*.85+((i*7)%3)*.1,z:z(10.7)+Math.floor(i/5)*.8+((i*5)%3)*.08}));
-const MEJA=KOTA_.benda('meja','meja'),BKU=[KOTA_.benda('bangku','b1'),KOTA_.benda('bangku','b2')];
+const RUANG=[
+ [RX.r1,KOTA_.ruang('r1',{dinding:'#f3dfa8',lantai:'#d8a878',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.7},{dinding:'kiri',jenis:'pintu',pos:.5},{dinding:'depan',jenis:'jendela',pos:.6}]})],
+ [RX.r2,KOTA_.ruang('r2',{dinding:'#e8cfc4',motif:'garis',lantai:'#c99a6c',bukaan:[{dinding:'belakang',jenis:'jendela',pos:.6},{dinding:'kanan',jenis:'pintu',pos:.4,warna:'#7a5a8a'},{dinding:'depan',jenis:'jendela',pos:-.6}]})],
+ [RX.r3,KOTA_.ruang('r3',{dinding:'#cfe0ec',motif:'garis',lantai:'#c99a6c',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.5},{dinding:'kiri',jenis:'pintu',pos:.6},{dinding:'depan',jenis:'jendela',pos:.6}]})],
+ [RX.r4,KOTA_.ruang('r4',{dinding:'#c9d3dc',jenisLantai:'ubin',lantai:'#d9d6cf',bukaan:[{dinding:'belakang',jenis:'jendela',pos:.8},{dinding:'belakang',jenis:'jendela',pos:-.8},{dinding:'kanan',jenis:'pintu',pos:.6,warna:'#5a4636'}]})],
+ [RX.r5,KOTA_.ruang('r5',{dinding:'#f6e7b0',lantai:'#d8a878',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.9},{dinding:'kiri',jenis:'pintu',pos:.4},{dinding:'depan',jenis:'jendela',pos:.6}]})],
+];
+const BENDA=[];const pasang=(jenis,x,z_,o={},warna)=>{const b=KOTA_.benda(jenis,'p'+BENDA.length,warna);BENDA.push([b,{x,z:z_,y:LT+(o.y||0),arah:o.arah||0},o.goyang]);return b;};
+/* R1 ruang keluarga Rowan (dinding: belakang z 37,8 · kiri x 2,5 · kanan x 5,5) */
+pasang('meja-makan',MJ1[0],MJ1[1],{arah:90});pasang('kursi',2.95,39.1,{arah:0});pasang('kursi',2.95,39.9,{arah:180});
+pasang('sofa',4.75,37.97);pasang('tirai',3.3,37.8,{y:.3},'#d98a6c');pasang('karpet',4.6,38.75,{},'#9cc3a5');pasang('bingkai',4.75,37.8,{y:.72});
+pasang('lampu-berdiri',5.3,38.0);pasang('jam',2.5,38.6,{y:.8,arah:90});pasang('tanaman',5.3,40.0);pasang('rak',5.44,39.1,{arah:270});pasang('lampu-plafon',4.0,39.0);
+/* R2 ruang keluarga Hale: banyak foto berbingkai dari relawan */
+pasang('sofa',9.2,37.97,{},'#7a9b6c');pasang('tirai',10.6,37.8,{y:.3},'#f2e1b8');pasang('karpet',9.9,38.9,{},'#c77b5a');
+['#86b6e0','#e6a7a0','#e2b23c','#9cc3a5'].forEach((c,i)=>pasang('bingkai',8.7+i*.3,37.8,{y:.62+(i%2)*.18},c));
+pasang('lemari',8.62,39.4,{arah:90},'#8a5a3a');pasang('tv',11.4,38.9,{arah:270});pasang('tanaman',11.25,37.95);pasang('lampu-plafon',10.0,39.0);
+/* R3 kamar Rowan: ranjang di sudut kanan belakang, jendela belakang di x 15,5 */
+pasang('kasur',17.0,38.17);pasang('nakas',17.42,37.88);pasang('lampu-meja',17.42,37.88,{y:.16});
+pasang('tirai',15.5,37.8,{y:.3,goyang:1},'#e6a7a0');pasang('lemari',14.61,38.6,{arah:90});pasang('meja-kerja',17.39,39.6,{arah:270});
+pasang('bingkai',17.0,37.8,{y:.62});pasang('karpet',16.0,39.2,{},'#9cc3a5');pasang('jam',17.5,38.9,{y:.82,arah:270});pasang('lampu-plafon',16.0,39.0,{goyang:1});
+/* R4 kantor pemerintah: meja menghadap pintu (pejabat di belakang meja, di −z) */
+pasang('meja-kerja',22.0,38.45,{arah:180},'#6b4a34');pasang('rak',21.0,37.86);pasang('rak',23.0,37.86);pasang('bingkai',22.0,37.8,{y:.75},'#2f6fa8');
+pasang('lampu-berdiri',23.3,38.4);pasang('tanaman',20.75,38.05);pasang('kursi',21.6,39.5,{arah:180});pasang('lampu-plafon',22.0,39.0);
+/* R5 dapur kota lain: sarapan Ezra dan Rowan yang lain */
+pasang('meja-makan',MJ5[0],MJ5[1]);pasang('kursi',MJ5[0]-.4,MJ5[1],{arah:90});pasang('kursi',MJ5[0]+.4,MJ5[1],{arah:270});
+pasang('dapur',RX.r5+.45,37.93);pasang('kulkas',RX.r5+1.22,37.93);pasang('tirai',RX.r5-.9,37.8,{y:.3},'#9fb8d8');pasang('lampu-plafon',MJ5[0],MJ5[1]);
+pasang('tanaman',RX.r5-1.25,40.0);pasang('jam',RX.r5-1.5,38.6,{y:.8,arah:90});pasang('bingkai',RX.r5-.9,40.2,{y:.6,arah:180},'#e6a7a0');
 
 /* ================= aksi per waktu ================= */
 const id_=t=>bidikanDi(t)[0].id;
+const GETAR=[A[10]+1.35,A[10]+3.3];   /* jendela bergetar (efek getar), lalu semua berhenti */
 function jalan(o,x0,z0,x1,z1,t0,v,t,extra={}){const d=Math.hypot(x1-x0,z1-z0),s=Math.min(d,Math.max(0,(t-t0)*v)),u=d?s/d:1;
   o.atur({x:mix(x0,x1,u),z:mix(z0,z1,u),arah:Math.atan2(x1-x0,z1-z0)*180/Math.PI,pose:s<d?'walk':'stand',fase:s/.34,...extra});}
 const sembunyi=o=>o.atur({x:0,z:0,arah:0,tampak:false});
 function adegan(t){const id=id_(t),bab=+id.replace(/[a-z]/g,'');
+  RUANG.forEach(([x,r])=>r.atur({x,z:CZ,y:LT}));
+  const gt=t>=GETAR[0]&&t<GETAR[1]?Math.sin(Math.PI*(t-GETAR[0])/(GETAR[1]-GETAR[0])):0;
+  BENDA.forEach(([b,a,g])=>b.atur(g&&gt?{...a,x:a.x+gt*.012*Math.sin(t*47),miring:gt*3*Math.sin(t*39)}:a));
   /* pejabat + warga di alun-alun kecil (adegan 1 dan 7) */
-  if(bab===1||bab===7)PEJ.atur({x:PJ[0],z:PJ[1],arah:bab===7?10:0,pose:bab===1?'wave':'stand',fase:t,wajah:bab===7?(t<A[7]+2.8?'curiga':'sedih'):'senyum'});else sembunyi(PEJ);
+  if(bab===7)PEJ.atur({x:22.0,z:38.1,y:LT,arah:0,pose:'stand',fase:t,wajah:t<A[7]+2.8?'curiga':'sedih'});
+  else if(bab===1)PEJ.atur({x:PJ[0],z:PJ[1],arah:0,pose:bab===1?'wave':'stand',fase:t,wajah:bab===7?(t<A[7]+2.8?'curiga':'sedih'):'senyum'});else sembunyi(PEJ);
   WARGA.forEach((w,i)=>bab===1?w.o.atur({x:w.x,z:w.z,arah:180+((i*23)%30)-15,pose:i%4===1?'clap':'stand',fase:t+i}):sembunyi(w.o));
   /* tiga relawan berjalan pergi lewat jalan raya keluar kota */
   REL.forEach((r,i)=>bab===1&&t>=A[1]+5.8?jalan(r,11.7+i*.3,z(14.6)-i*.35,11.7+i*.3,z(31),A[1]+5.8,.55,t):sembunyi(r));
   /* Rowan */
   let R=null;
-  if(bab===2)R={x:RW[0],z:RW[1]+.2,arah:110,wajah:'marah'};
-  else if(id==='3a'||id==='6'||id==='10b'||id==='11a'||bab===12||id==='10a')R={x:RW[0],z:RW[1],arah:180,wajah:id==='3a'?'sedih':id==='6'?'tegang':id==='11a'||id==='10b'||id==='10a'?'kaget':(t<A[12]+2.36?'kaget':'menangis')};
+  /* duduk: pinggul 0,107 di atas y tokoh → y = tinggi dudukan − 0,107 (kursi I(.01), tepi kasur I(.045)) */
+  if(bab===2)R={x:4.0,z:39.5,y:LT,arah:id==='2a'?95:80,wajah:'marah'};
+  else if(id==='3a')R={x:MJ1[0],z:39.1+.03,y:I(.01),arah:0,pose:'sit',wajah:'sedih'};
   else if(id==='3b')jalan(ROWAN,9.0,z(22.8),RW4[0],RW4[1],A[3]+2.3,.75,t,{wajah:'curiga'});
-  else if(id==='4b')R={x:RW4[0],z:RW4[1],arah:0,wajah:'curiga'};
-  else if(bab===7)R={x:RW7[0],z:RW7[1],arah:165,wajah:t<A[7]+2.8?'marah':'kaget'};
+  else if(bab===4)R={x:9.6,z:39.6,y:LT,arah:id==='4b'?75:95,wajah:'curiga'};
+  else if(id==='6'||id==='12a')R={x:17.0,z:38.55,y:I(.045),arah:340,pose:'sit',wajah:id==='6'?'tegang':(t<A[12]+2.36?'kaget':'menangis')};
+  else if(bab===7)R={x:21.85,z:39.25,y:LT,arah:178,wajah:t<A[7]+2.8?'marah':'kaget'};
+  else if(id==='10a')R={x:15.5,z:38.45,y:LT,arah:180,wajah:'kaget'};
+  else if(id==='10b')R={x:15.5,z:38.4,y:LT,arah:20,wajah:'kaget'};
+  else if(id==='11a')R={x:16.0,z:39.0,y:LT,arah:340,wajah:'kaget'};
   if(R)ROWAN.atur({pose:'stand',fase:t,buka:false,...R});else if(id!=='3b')sembunyi(ROWAN);
   /* kakak (Ezra) */
-  if(bab===2)KAKAK.atur({x:KK[0],z:KK[1],arah:t<A[2]+3.25?290:255,pose:'stand',fase:t,wajah:t<A[2]+3.25?'netral':'senyum',buka:dalamUcap(t,'kakak')&&Math.floor(t*8)%2===0});
-  else if(id==='9a')KAKAK.atur({x:KK[0],z:KK[1],arah:255,pose:'stand',fase:t,wajah:'sedih'});
+  if(bab===2)KAKAK.atur({x:4.6,z:39.5,y:LT,arah:t<A[2]+3.25?265:300,pose:'stand',fase:t,wajah:t<A[2]+3.25?'netral':'senyum',buka:dalamUcap(t,'kakak')&&Math.floor(t*8)%2===0});
+  else if(id==='9a')KAKAK.atur({x:4.6,z:39.5,y:LT,arah:300,pose:'stand',fase:t,wajah:'sedih'});
   else if(id==='9b')jalan(KAKAK,12.0,z(22.4),12.0,z(31),A[9]+2.84,.5,t,{wajah:'netral'});
-  else if(id==='11b'||id==='11c')KAKAK.atur({x:MEJA_[0]+.31,z:MEJA_[1],y:G-.06,arah:300,pose:'sit',fase:t,wajah:'senyum'});
+  else if(id==='11b'||id==='11c')KAKAK.atur({x:MJ5[0]+.4+.03,z:MJ5[1],y:I(.01),arah:270,pose:'sit',fase:t,wajah:'senyum'});
   else sembunyi(KAKAK);
   /* sarapan di kota lain: Rowan yang lain */
   const sarapan=id==='11b'||id==='11c';
-  if(sarapan)ROWAN2.atur({x:MEJA_[0]-.31,z:MEJA_[1],y:G-.06,arah:60,pose:'sit',fase:t+3,wajah:'senyum'});else sembunyi(ROWAN2);
-  MEJA.atur({x:MEJA_[0],z:MEJA_[1],tampak:sarapan});BKU[0].atur({x:MEJA_[0]-.3,z:MEJA_[1],tampak:sarapan});BKU[1].atur({x:MEJA_[0]+.3,z:MEJA_[1],tampak:sarapan});
+  if(sarapan)ROWAN2.atur({x:MJ5[0]-.4-.03,z:MJ5[1],y:I(.01),arah:90,pose:'sit',fase:t+3,wajah:'senyum'});else sembunyi(ROWAN2);
   /* keluarga relawan sebelumnya (Hale) */
-  if(bab===3||bab===4){IBUV.atur({x:HALE[0],z:HALE[1],arah:180,pose:'stand',fase:t,wajah:bab===4?'senyum':'netral'});ANAK.atur({x:HALE[0]+.45,z:HALE[1]+.1,arah:200,pose:'stand',fase:t+1,wajah:'senyum'});}
+  if(bab===4){IBUV.atur({x:10.4,z:39.45,y:LT,arah:280,pose:'stand',fase:t,wajah:'senyum'});ANAK.atur({x:10.78,z:39.72,y:LT,arah:265,pose:'stand',fase:t+1,wajah:'senyum'});}
   else{sembunyi(IBUV);sembunyi(ANAK);}
 }
 
 /* ================= KAMERA ================= */
 function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];
   return {eye:P,yaw:Math.atan2(-dx,-dz)*180/Math.PI,pitch:Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI,fov};}
-const GETAR=[A[10]+1.35,A[10]+3.3];   /* jendela bergetar (efek getar), lalu semua berhenti */
 function kamera(S,u,t){const e=ease(u),[P0,P1,L0,L1,fov]=S.k;let P=P0.map((v,i)=>mix(v,P1[i],e)),L=L0.map((v,i)=>mix(v,L1[i],e));
   let g=0;if(S.goyang==='getar')g=t>=GETAR[0]&&t<GETAR[1]?.035*Math.sin(Math.PI*(t-GETAR[0])/(GETAR[1]-GETAR[0])):0;else if(S.goyang)g=S.goyang*cl(u*3);
   if(g){const j=[Math.sin(t*37)+Math.sin(t*61)*.5,Math.sin(t*53+1)*.6,Math.sin(t*41+2)+Math.sin(t*71)*.4];P=P.map((v,i)=>v+j[i]*g);L=L.map((v,i)=>v+j[i]*g*.6);}

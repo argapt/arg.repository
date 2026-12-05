@@ -404,7 +404,18 @@ export function buatBenda(stage: LifeStage, jenis: JenisBenda, nama: string, tan
 
 /** Ruang rumah boneka dari kit interior (lihat interior.ts). */
 export function buatRuang(stage: LifeStage, nama: string, opsi: OpsiRuang, tanah: (x: number, z: number) => number) {
-  return pasangMesh(stage, meshRuang(opsi, `ruang-${nama}`), tanah);
+  // Mesin menyembunyikan benda bergerak yang titik asalnya (x, z) kurang dari ±0,3 dari mata (NEAR_FADE, agar orang tidak
+  // menembus kamera), kecuali beda tingginya lebih dari 0,9. Titik asal ruang ada di tengah lantai, jadi kamera di tengah
+  // ruang membuat seluruh ruang hilang. Maka titik asal ruang diturunkan TURUN di bawah lantai dan geometrinya dinaikkan sama.
+  const TURUN = 5;
+  const m = meshRuang(opsi, `ruang-${nama}`);
+  for (let i = 1; i < m.position.length; i += 3) m.position[i]! += TURUN;
+  const h = pasangMesh(stage, m, tanah);
+  return {
+    atur(a: { x: number; z: number; y?: number; arah?: number; tampak?: boolean }) {
+      h.atur({ ...a, y: (a.y ?? tanah(a.x, a.z)) - TURUN });
+    },
+  };
 }
 
 function pasangMesh(stage: LifeStage, mesh: MeshData, tanah: (x: number, z: number) => number) {
