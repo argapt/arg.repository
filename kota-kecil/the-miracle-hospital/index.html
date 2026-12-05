@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kota Kecil — The Miracle Hospital</title>
+<!--
+  The Miracle Hospital, versi littlecity (skill kota-kecil). Cerita, VO, efek suara, musik, dan waktu kata sama dengan
+  ../../the-miracle-hospital (versi di-kota-ini). Lingkungan + warga: littlecity.io (MIT, Derek Yao).
+  Kamera/bidikan/render: kontrak window.OPENER + AUDIO_PLAN (sulap-motion), render_mp4.py --fps 24 --escala 0.5.
+  ?r=169 = 16:9 · ?rs= skala kanvas · ?debug=1 = panel scrub · ?clean=1 = ditahan untuk ekspor.
+  PETA (satuan dunia = 1 kolom; tanah kota tingkat 3 = y 2,4; ruang bawah tanah tingkat 1 = y 0,8):
+    rumah sakit marmer x18..23 z10..13, pintu + palang di x20,5 z13 · pilar x18 & x22 z13 · alun-alun x14..27 z14..24
+    kerumunan pemrotes x16,6..24,4 z16,8..18,6 · tangga turun x30 z14..16 · ruang bawah tanah x28..37 z6..13 (ubin, 40 ranjang)
+    rumah Rowan x7 z29 · jalan x20 z25..31 dan z32 x9..20
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&family=Arimo:wght@700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#gelap{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 75% 60% at 50% 46%,rgba(70,96,104,.0) 0%,rgba(28,40,46,.55) 62%,rgba(6,10,14,.92) 100%)}
+#tint{position:absolute;inset:0;opacity:0;background:#7f9a9c;mix-blend-mode:multiply}
+#tak{position:absolute;left:50%;top:var(--ky);transform:translate(-50%,-50%);white-space:nowrap;font:800 var(--ks)/1 Poppins,Arial,sans-serif;color:#fff;letter-spacing:-.01em;
+  text-shadow:6px 0 #141414,-6px 0 #141414,0 6px #141414,0 -6px #141414,4.2px 4.2px #141414,-4.2px 4.2px #141414,4.2px -4.2px #141414,-4.2px -4.2px #141414,0 10px 14px rgba(0,0,0,.5)}
+.kertas{position:absolute;left:50%;top:30%;width:560px;padding:44px 46px 60px;box-sizing:border-box;background:#fbf8ef;border-radius:6px;opacity:0;
+  box-shadow:0 30px 60px rgba(0,0,0,.45),0 0 0 4px #1b1b1f;font-family:Arimo,Arial,sans-serif;color:#16161a}
+.kertas h2{margin:0 0 26px;text-align:center;color:#b3261e;font:700 50px/1.05 Arimo,Arial,sans-serif;border-bottom:5px solid #c9c2b0;padding-bottom:18px}
+.kertas .l{font:700 24px/1 Arimo,Arial,sans-serif;color:#6a6458;margin-top:22px}.kertas .v{font:700 40px/1.15 Arimo,Arial,sans-serif;margin-top:8px}
+.kertas .st{position:absolute;right:36px;bottom:40px;transform:rotate(-14deg);border:7px solid rgba(179,38,30,.85);color:rgba(179,38,30,.9);font:700 40px/1 Arimo,Arial,sans-serif;padding:12px 20px}
+#hitam{position:absolute;inset:0;background:#000;opacity:0}
+#kredit{position:absolute;right:28px;bottom:22px;font:600 22px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#stage{--ky:88%;--ks:100px}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="hud"><div id="tint"></div><div id="gelap"></div>
+  <div class="kertas" id="lap"><h2>MEDICAL<br>REPORT</h2><div class="l">PATIENT</div><div class="v">DANIEL WARD</div><div class="l">DIAGNOSIS</div><div class="v">TERMINAL CANCER</div><div class="l">STAGE</div><div class="v">IV</div><div class="st">URGENT</div></div>
+  <div class="kertas" id="ser"><h2>CERTIFICATE<br>OF DEATH</h2><div class="l">NAME</div><div class="v">DANIEL WARD</div><div class="l">DATE OF DEATH</div><div class="v">MARCH 3, 2014</div><div class="l">CAUSE</div><div class="v">CARDIAC ARREST</div><div class="st">DECEASED</div></div>
+  <div id="tak"></div><div id="hitam"></div><div id="kredit">town: littlecity.io</div></div></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../mesin/kota-kecil.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const TEGAK=q.get('r')!=='169';
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
+const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));
+const SS=+q.get('ss')||0,TINTA=q.get('tinta')==='half'?'half':'full';
+const DEBUG=q.has('debug'),CLEAN=q.has('clean');
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function pasStage(){const s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage').style;st.width=W+'px';st.height=H+'px';st.transform=`translate(-50%,-50%) scale(${s})`;}
+pasStage();addEventListener('resize',pasStage);
+if(!TEGAK){$('#stage').style.setProperty('--ky','74%');$('#stage').style.setProperty('--ks','84px');}
+
+/* ================= WAKTU dari VO (sama persis dengan versi di-kota-ini) ================= */
+const DV=[6.687,6.269,5.407,6.844,5.146,6.531,4.911,4.598,6.922,5.799],JEDA=[0,.7,.6,.7,.8,.8,.7,.6,.5,.9];
+const A=[0];{let a=.6;DV.forEach((d,i)=>{a+=JEDA[i];A.push(+a.toFixed(3));a+=d;});}
+const TH=+(A[10]+DV[9]+.9).toFixed(3),DUR=+(A[10]+DV[9]+2.6).toFixed(2);
+const VOW=[[["There",0.0,0.16],["was",0.2,0.24],["a",0.32,0.4],["hospital",0.64,0.88],["that",0.92,0.96],["could",1.04,1.2],["cure",1.24,1.52],["any",1.6,1.76],["disease",1.84,2.24],["in",2.32,2.48],["seconds.",2.56,3.44],["When",3.52,3.6],["my",3.68,3.76],["mother",3.84,3.92],["was",4.0,4.08],["diagnosed",4.16,4.56],["with",4.64,4.72],["terminal",4.8,5.04],["cancer,",5.12,5.76],["I",5.84,5.92],["took",6.0,6.08],["her",6.12,6.16],["there.",6.24,6.72]],[["But",0.0,0.16],["hundreds",0.32,0.64],["of",0.72,0.8],["protesters",0.92,1.36],["were",1.48,1.6],["blocking",1.8,2.0],["the",2.04,2.08],["entrance.",2.16,2.84],["\"Your",3.04,3.28],["miracle",3.36,3.76],["is",3.84,3.92],["our",4.04,4.16],["suffering!\"",4.24,5.04],["one",5.12,5.2],["of",5.24,5.28],["them",5.36,5.44],["screamed.",5.52,6.32]],[["I",0.0,0.24],["hated",0.4,0.72],["them",0.8,0.88],["for",0.96,1.04],["trying",1.16,1.28],["to",1.36,1.44],["stop",1.6,1.76],["us.",1.84,2.56],["Minutes",2.72,2.88],["later,",3.04,3.36],["my",3.44,3.52],["mother",3.6,3.76],["was",3.88,4.0],["completely",4.12,4.64],["cured.",4.72,5.44]],[["But",0.0,0.16],["outside,",0.44,0.96],["one",1.04,1.12],["of",1.16,1.2],["the",1.24,1.28],["protesters",1.36,2.0],["suddenly",2.04,2.4],["collapsed.",2.72,3.44],["His",3.52,3.6],["medical",3.68,3.92],["report",4.0,4.32],["showed",4.4,4.56],["the",4.6,4.64],["exact",4.72,5.12],["same",5.2,5.44],["cancer",5.48,5.84],["my",5.92,6.08],["mother",6.2,6.32],["had.",6.4,6.88]],[["Suspecting",0.0,0.48],["the",0.56,0.6],["hospital",0.64,1.04],["was",1.12,1.2],["transferring",1.28,1.68],["diseases,",1.76,2.56],["I",2.64,2.8],["secretly",2.96,3.28],["followed",3.4,3.56],["a",3.6,3.68],["doctor",3.88,4.08],["into",4.16,4.32],["the",4.36,4.4],["basement.",4.52,5.2]],[["There",0.0,0.16],["were",0.28,0.4],["hundreds",0.48,0.88],["of",0.96,1.04],["bodies,",1.08,1.68],["connected",1.76,2.16],["to",2.2,2.24],["machines.",2.36,3.28],["Some",3.4,3.52],["were",3.64,3.76],["screaming.",3.8,4.72],["Others",4.88,5.04],["were",5.16,5.28],["begging",5.36,5.68],["to",5.76,5.84],["die.",5.92,6.56]],[["I",0.0,0.16],["recognized",0.4,0.64],["the",0.68,0.72],["protester",0.8,1.28],["among",1.4,1.52],["them.",1.6,2.16],["His",2.24,2.32],["death",2.4,2.56],["certificate",2.64,3.12],["was",3.2,3.28],["dated",3.44,3.6],["twelve",3.72,4.0],["years",4.16,4.32],["ago.",4.4,4.96]],[["That's",0.0,0.32],["when",0.4,0.48],["I",0.52,0.56],["understood.",0.72,1.44],["The",1.68,1.84],["hospital",2.04,2.24],["wasn't",2.32,2.64],["transferring",2.8,3.12],["diseases",3.2,3.68],["to",3.76,3.84],["the",3.88,3.92],["living.",4.0,4.64]],[["It",0.0,0.16],["was",0.24,0.32],["keeping",0.4,0.64],["the",0.68,0.72],["dead",0.88,1.12],["conscious,",1.44,2.08],["forcing",2.16,2.48],["them",2.56,2.64],["to",2.72,2.8],["suffer",2.84,3.28],["every",3.44,3.6],["disease",3.68,4.0],["it",4.08,4.16],["cured.",4.24,5.04],["And",5.28,5.52],["they",5.6,5.76],["couldn't",5.84,6.08],["die",6.16,6.32],["again.",6.52,6.96]],[["The",0.0,0.16],["next",0.28,0.4],["morning,",0.48,0.96],["my",1.04,1.12],["mother",1.2,1.36],["asked",1.44,1.68],["why",1.76,1.84],["I",1.88,1.92],["was",2.0,2.16],["crying.",2.2,3.12],["I",3.2,3.28],["couldn't",3.36,3.52],["tell",3.64,3.76],["her",3.84,3.92],["what",4.0,4.08],["her",4.16,4.24],["second",4.36,4.48],["chance",4.64,4.88],["had",4.96,5.04],["cost.",5.12,5.84]]];
+const UCAP=[{k:'lain',a:10.977,b:13.147}];
+const dalamUcap=(t,k)=>UCAP.some(u=>u.k===k&&t>=u.a&&t<u.b);
+
+/* ================= PETA + KOTA susunan sendiri ================= */
+const G=2.4,LB=.8;                                    // tinggi tanah kota (tingkat 3) dan lantai ruang bawah tanah (tingkat 1)
+const PINTU=[20.5,13];                                // pintu rumah sakit (muka gedung z 13)
+const PRO0=[20.5,18.6];                               // pemrotes yang berteriak lalu ambruk (Daniel Ward)
+const NB=40,bedXZ=i=>[29.0+(i%8)*1.0,7.0+Math.floor(i/8)*1.25],PB=26;   // ranjang ke-26 = Daniel Ward
+const BIDIK_BAWAH=new Set(['6a','6b','6c','7a','7b','7c','8a','9a','9b','9c']);
+
+/* ================= BIDIKAN: t mulai, waktu hari, k = [P0,P1,L0,L1,fov] (jangkar: dunia; y mutlak) ================= */
+const Y=(y,b=G)=>b+y;
+const BIDIKAN=[
+ {id:'1a',t:0,        waktu:'day', k:[[20.5,12,31],[20.5,6.6,24.5],[20.5,G+.6,12.5],[20.5,G+.8,12.5],46]},
+ {id:'1b',t:A[1]+3.45,waktu:'day', k:null},             /* mengikuti Rowan + ibu di jalan */
+ {id:'2a',t:A[2],     waktu:'day', k:[[20.55,Y(.75),22.2],[20.55,Y(.68),21.6],[20.5,Y(.45),15.5],[20.5,Y(.45),15.5],46]},
+ {id:'2b',t:A[2]+2.9, waktu:'day', k:[[PRO0[0]+.06,Y(.37),PRO0[1]+.82],[PRO0[0]+.05,Y(.37),PRO0[1]+.74],[PRO0[0],Y(.36),PRO0[1]],[PRO0[0],Y(.36),PRO0[1]],36]},
+ {id:'3a',t:A[3],     waktu:'day', k:[[20.25,Y(.37),19.62],[20.26,Y(.37),19.7],[20.3,Y(.36),20.4],[20.3,Y(.36),20.4],36]},
+ {id:'3b',t:A[3]+2.6, waktu:'day', k:[[20.5,Y(.32),15.6],[20.5,Y(.32),15.25],[20.5,Y(.34),13.3],[20.5,Y(.34),13.3],42]},
+ {id:'4a',t:A[4],     waktu:'day', k:[[23.9,Y(.62),21.4],[23.7,Y(.58),21.1],[20.7,Y(.18),18.3],[20.6,Y(.16),18.4],44]},
+ {id:'4b',t:A[4]+3.45,waktu:'day', k:[[20.62,Y(1.35),19.35],[20.6,Y(1.15),19.2],[20.5,G,18.45],[20.5,G,18.45],44]},
+ {id:'5a',t:A[5],     waktu:'dusk',k:[[22.75,Y(.44),14.42],[22.8,Y(.44),14.4],[27.5,Y(.3),14.4],[27.5,Y(.3),14.4],44]},
+ {id:'5b',t:A[5]+3.3, waktu:'dusk',k:[[30.5,Y(.78),17.4],[30.5,Y(.7),17.05],[30.7,LB+.3,11.6],[30.7,LB+.25,11.4],46]},   /* POV Rowan di atas tangga */
+ {id:'6a',t:A[6],     waktu:'day', k:[[30.2,2.35,14.6],[31.0,2.1,13.9],[32.6,.95,9.6],[32.8,.95,9.4],48]},
+ {id:'6b',t:A[6]+3.35,waktu:'day', k:'wajah:35:1.45:1.28'},
+ {id:'6c',t:A[6]+4.85,waktu:'day', k:'wajah:21:1.4:1.28'},
+ {id:'7a',t:A[7],     waktu:'day', k:[[30.45,Y(.37,LB),12.62],[30.46,Y(.37,LB),12.68],[30.5,Y(.36,LB),13.4],[30.5,Y(.36,LB),13.4],36]},
+ {id:'7b',t:A[7]+.85, waktu:'day', k:'wajah:26:1.5:1.3'},
+ {id:'7c',t:A[7]+2.2, waktu:'day', k:'wajah:26:1.3:1.6'},
+ {id:'8a',t:A[8],     waktu:'day', k:[[30.45,Y(.37,LB),12.66],[30.47,Y(.37,LB),12.78],[30.5,Y(.36,LB),13.4],[30.5,Y(.36,LB),13.4],36]},
+ {id:'8b',t:A[8]+1.6, waktu:'dusk',k:[[20.5,Y(.2),17.6],[20.5,Y(.24),16.9],[20.5,Y(1.0),13],[20.5,Y(1.05),13],50]},
+ {id:'9a',t:A[9],     waktu:'day', k:[[36.6,2.15,13.6],[36.2,2.0,13.5],[31.2,.9,8.6],[31.0,.9,8.6],46]},
+ {id:'9b',t:A[9]+2.1, waktu:'day', k:[[28.3,1.22,11.25],[28.9,1.2,11.2],[36.5,.92,10.6],[37,.92,10.6],42]},
+ {id:'9c',t:A[9]+5.2, waktu:'day', k:'wajah:26:1.5:1.25'},
+ {id:'10a',t:A[10],   waktu:'day', k:[[12.7,Y(.44),32.75],[12.45,Y(.42),32.7],[10.75,Y(.28),32.55],[10.75,Y(.28),32.55],40]},
+ {id:'10b',t:A[10]+3.1,waktu:'day',k:[[11.3,Y(.37),32.72],[11.24,Y(.37),32.69],[10.6,Y(.36),32.3],[10.6,Y(.36),32.3],36]},
+];
+function bidikanDi(t){let i=0;while(i<BIDIKAN.length-1&&t>=BIDIKAN[i+1].t)i++;const S=BIDIKAN[i],t1=i<BIDIKAN.length-1?BIDIKAN[i+1].t:DUR;return [S,cl((t-S.t)/(t1-S.t))];}
+const waktuDi=t=>bidikanDi(Math.max(0,t))[0].waktu;
+
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:7,jadwalWaktu:waktuDi,pemanasan:20,
+  medan:t=>{t.rect(4,4,43,43,3);t.rect(28,6,37,13,1);t.rect(30,14,30,14,2);},
+  kota:b=>{b.stack('marble',18,10,{floors:2,w:5,d:3});b.stack('pillar',18,13,{floors:2});b.stack('pillar',22,13,{floors:2});
+    b.plaza(14,14,27,24);b.plaza(28,6,37,13);b.house(10,10,{floors:2,w:2,color:3});b.house(13,8,{floors:3,w:2,color:1});b.house(25,8,{floors:2,w:2,color:4});
+    b.house(10,16,{floors:2,w:2,color:2});b.house(29,18,{floors:2,w:2,color:6});b.put('tree',12,20);b.put('tree',28,22);b.put('tree',16,26);
+    b.path(20,25,20,31);b.path(9,32,20,32);b.house(7,29,{floors:2,w:2,color:5});b.put('tree',11,28);
+    b.path(30,17,30,14);}});
+
+/* ================= TOKOH + BENDA ================= */
+const SK=.46/.42;
+const lookIbu={skin:'#f0c8a8',hair:'#a49a94',top:'#9b7fc4',bottom:'#5d4b6e',hairStyle:'bun',hat:'none',hatColor:'#222',dress:true,child:false,scale:SK*.95,girth:1.05};
+const lookDok={skin:'#e8b894',hair:'#2a2a2a',top:'#f5f6f8',bottom:'#5d7fa6',hairStyle:'short',hat:'none',hatColor:'#222',dress:true,child:false,scale:SK,girth:1};
+const lookDan={skin:'#d9a27c',hair:'#3b2a20',top:'#d9a23a',bottom:'#3d4a5c',hairStyle:'short',hat:'none',hatColor:'#222',dress:false,child:false,scale:SK,girth:1.05};
+const ROWAN=KOTA_.tokoh({rupa:'rowan',nama:'rowan'}),IBU=KOTA_.tokoh({rupa:lookIbu,nama:'ibu'}),DOK=KOTA_.tokoh({rupa:lookDok,nama:'dokter'});
+const DAN=KOTA_.tokoh({rupa:lookDan,nama:'daniel'});
+const PAPAN_DAN=KOTA_.benda('papan','p-dan');
+/* kerumunan: 3 baris di depan pintu, menghadap +z (ke arah orang yang datang) */
+const KER=[];{const rows=[[16.8,[16.9,17.8,18.7,19.6,21.4,22.3,23.2,24.1]],[17.7,[17.3,18.2,19.1,20.0,21.0,21.9,22.8,23.7]],[18.6,[17.6,18.6,19.6,21.5,22.5,23.5]]];
+  let n=0;rows.forEach(([z,xs])=>xs.forEach(x=>{const j=n++;KER.push({x:x+((j*37)%7-3)*.03,z:z+((j*53)%5-2)*.05,o:KOTA_.tokoh({rupa:300+j*11,nama:'k'+j}),
+    p:j%3===1?null:KOTA_.benda('papan','pk'+j,['#d6312b','#1f4fa0','#111'][j%3===0?0:2]),a:((j*29)%30)-15,f:j*.37});}));}
+const PALANG=KOTA_.benda('palang','palang'),PINTU_=KOTA_.benda('pintu','pintu');
+const RANJ=[],MES=[],BAD=[];for(let i=0;i<NB;i++){RANJ.push(KOTA_.benda('ranjang','r'+i));MES.push(KOTA_.benda('mesin','m'+i,i%5===2?'#ff5a4a':undefined));
+  BAD.push(i===PB?KOTA_.tokoh({rupa:lookDan,nama:'b'+i}):KOTA_.tokoh({rupa:500+i*17,nama:'b'+i}));}
+const WAJAH_BAD=i=>i===PB?'tegang':['teriak','tegang','menangis','sedih','teriak'][(i*7)%5];
+const LAMPU=[];for(let i=0;i<6;i++)LAMPU.push(KOTA_.benda('lampu','l'+i));
+
+/* ================= aksi per waktu ================= */
+const lewat=(t,a,b)=>t>=a&&t<b;
+function jalan(o,x0,z0,x1,z1,t0,v,t,extra={}){const d=Math.hypot(x1-x0,z1-z0),s=Math.min(d,Math.max(0,(t-t0)*v)),u=d?s/d:1;
+  const arah=Math.atan2(x1-x0,z1-z0)*180/Math.PI;o.atur({x:mix(x0,x1,u),z:mix(z0,z1,u),arah,pose:s<d?'walk':'stand',fase:s/.34,...extra});return [mix(x0,x1,u),mix(z0,z1,u)];}
+const JATUH=A[4]+2.65;
+function adegan(t,S){
+  const id=S.id;
+  /* rumah sakit */
+  PALANG.atur({x:PINTU[0],z:PINTU[1]+.02,y:G+.95});PINTU_.atur({x:PINTU[0],z:PINTU[1]+.01,y:G});
+  /* kerumunan: ada sampai sore (bidikan 8b tanpa kerumunan) */
+  const adaKer=t<A[5];
+  KER.forEach((k,j)=>{const panik=t>=JATUH+.2&&t<A[5];
+    k.o.atur({x:k.x,z:k.z,arah:panik?k.a+Math.atan2(PRO0[0]-k.x,PRO0[1]-k.z)*180/Math.PI*.0:k.a*.4,pose:panik?(j%2?'panic':'look'):(j%3===1?'stand':'cheer'),fase:t+k.f,tampak:adaKer});
+    if(k.p)k.p.atur({x:k.x+.02,z:k.z+.09,y:G+.24+.03*Math.sin(t*5+j),arah:0,miring:-8,tampak:adaKer&&!panik});});
+  /* Daniel Ward: berteriak (mulut hanya saat UCAP 'lain'), lalu ambruk */
+  if(t<JATUH)DAN.atur({x:PRO0[0],z:PRO0[1],arah:0,pose:'cheer',fase:t,wajah:t>=A[2]+2.5?'marah':'tegang',buka:dalamUcap(t,'lain')&&Math.floor(t*8)%2===0,tampak:adaKer});
+  else if(t<JATUH+.28)DAN.atur({x:PRO0[0],z:PRO0[1],arah:0,pose:'dive',fase:t,wajah:'kaget'});
+  else DAN.atur({x:PRO0[0],z:PRO0[1]-.05,arah:0,pose:'lie',fase:0,wajah:'ngantuk',tampak:adaKer});
+  PAPAN_DAN.atur(t<JATUH?{x:PRO0[0]+.2,z:PRO0[1]+.09,y:G+.24,arah:0,miring:-8,tampak:adaKer}:{x:PRO0[0]+.3,z:PRO0[1]+.25,y:G+.01,arah:30,miring:-90,tampak:adaKer});
+  /* Rowan + ibu */
+  let r={tampak:false},ib={tampak:false},dk={tampak:false};
+  if(t<A[2]){const z0=29.3,v=.48,tt=Math.max(0,t-A[1]-2);
+    ROWAN.atur({x:20.28,z:z0-Math.min(2.6,tt*v),arah:180,pose:'walk',fase:tt*v/.34,wajah:'tegang'});
+    IBU.atur({x:20.76,z:z0-.08-Math.min(2.6,tt*v),arah:180,pose:'walk',fase:tt*v/.34+.5,wajah:'sedih'});r=null;ib=null;}
+  else if(t<A[3]+2.6){ROWAN.atur({x:20.3,z:20.4,arah:180,pose:'stand',fase:t,wajah:t>=A[3]?'marah':'tegang'});
+    IBU.atur({x:20.8,z:20.5,arah:185,pose:'stand',fase:t+3,wajah:'sedih'});r=null;ib=null;}
+  else if(t<A[4]){jalan(IBU,PINTU[0],PINTU[1]-.1,PINTU[0]+.1,14.45,A[3]+2.85,.42,t,{wajah:'senyum'});
+    ROWAN.atur({x:21.05,z:14.9,arah:330,pose:'stand',fase:t,wajah:'senyum'});r=null;ib=null;}
+  else if(t<A[5]){ROWAN.atur({x:19.7,z:20.3,arah:t>=JATUH?160:175,pose:'stand',fase:t,wajah:t>=JATUH?'kaget':'netral'});
+    IBU.atur({x:19.25,z:20.4,arah:170,pose:'stand',fase:t+2,wajah:t>=JATUH?'kaget':'senyum'});r=null;ib=null;}
+  else if(t<A[5]+3.3){ROWAN.atur({x:23.25,z:14.25,arah:95,pose:'stand',fase:t,wajah:'curiga'});r=null;
+    jalan(DOK,23.9,14.4,26.8,14.5,A[5],.62,t,{wajah:'netral'});dk=null;}
+  else if(t<A[6]){/* tangga: dokter turun, Rowan menyusul di atas tangga */
+    const tt=t-(A[5]+3.3);const zD=Math.max(12.4,16.2-tt*.7),yD=zD>=15?G:zD<=13?LB:mix(LB,G,(zD-13)/2);
+    DOK.atur({x:30.5,z:zD,y:yD,arah:180,pose:zD>12.4?'walk':'stand',fase:tt*.7/.34,wajah:'netral'});dk=null;
+  }
+  else if(t<A[10]){ROWAN.atur({x:30.5,z:13.4,y:LB,arah:180,pose:'stand',fase:t,wajah:t<A[7]+2.2?'tegang':t<A[8]?'kaget':t<A[9]?'sedih':'menangis'});r=null;
+    DOK.atur({x:36.4,z:12.9,y:LB,arah:240,pose:'stand',fase:t,wajah:'netral'});dk=null;}
+  else{ROWAN.atur({x:10.6,z:32.3,arah:60,pose:'stand',fase:t,wajah:'menangis'});IBU.atur({x:11.0,z:32.85,arah:235,pose:'stand',fase:t+1,wajah:'senyum'});r=null;ib=null;}
+  if(r)ROWAN.atur({x:0,z:0,arah:0,tampak:false});if(ib)IBU.atur({x:0,z:0,arah:0,tampak:false});if(dk)DOK.atur({x:0,z:0,arah:0,tampak:false});
+  /* ruang bawah tanah */
+  for(let i=0;i<NB;i++){const [x,z]=bedXZ(i);RANJ[i].atur({x,z,y:LB,arah:0});MES[i].atur({x:x+.3,z:z-.2,y:LB,arah:270});
+    BAD[i].atur({x,z:z+.05,y:LB+.17,arah:0,pose:'lie',fase:t*.6+i,wajah:WAJAH_BAD(i),buka:false});}
+  LAMPU.forEach((l,i)=>l.atur({x:29.5+(i%3)*3,z:8.2+Math.floor(i/3)*3,y:LB+1.15}));
+}
+
+/* ================= KAMERA ================= */
+function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];
+  return {eye:P,yaw:Math.atan2(-dx,-dz)*180/Math.PI,pitch:Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI,fov};}
+function kamera(S,u,t){let P,L,fov;
+  if(S.id==='1b'){const tt=Math.max(0,t-A[1]-2),zR=29.3-Math.min(2.6,tt*.48);P=[20.52,Y(.4),zR-1.55-.1*u];L=[20.52,Y(.3),zR];fov=40;}
+  else if(typeof S.k==='string'){const [,i,d0,d1]=S.k.split(':');const [x,z]=bedXZ(+i),e=ease(u),d=mix(+d0,+d1,e);
+    const fz=z-.17,fy=LB+.17+.05;P=[x+.04,fy+d,fz+d*.42];L=[x,fy,fz];fov=20;   /* jarak ≥1,25: lebih dekat, kepala tokoh berbaring hilang dari gambar */}
+  else{const e=ease(u),[P0,P1,L0,L1,f]=S.k;P=P0.map((v,i)=>mix(v,P1[i],e));L=L0.map((v,i)=>mix(v,L1[i],e));fov=f;}
+  KOTA_.mata(mata(P,L,fov));}
+
+/* ================= TAKARIR satu kata dari waktu kata ElevenLabs ================= */
+const TAK=$('#tak');
+const KATA=[];VOW.forEach((w,i)=>{w.filter(x=>!x[0].startsWith('[')).forEach(x=>{const s=x[0].replace(/[.,!?]+$/,'').replace(/["“”]/g,'').replace(/[.,!?]+$/,'');if(s)KATA.push([s,A[i+1]+Math.min(x[1],DV[i])]);});KATA.push(['',A[i+1]+DV[i]+.15]);});
+KATA.sort((a,b)=>a[1]-b[1]);
+let takAkhir=null,takMuat=1;const TAK_MAKS=TEGAK?780:1500;
+function takarir(t){let k=-1;for(let i=0;i<KATA.length;i++)if(KATA[i][1]<=t)k=i;
+  const teks=k<0?'':KATA[k][0],a0=k<0?0:KATA[k][1];
+  if(teks!==takAkhir){TAK.textContent=teks;takAkhir=teks;TAK.style.color=/^(cancer|cured|collapsed|basement|bodies|screaming|die|dead|twelve|conscious|again|cost)$/i.test(teks)?'#ff4a3a':'#fff';takMuat=Math.min(1,TAK_MAKS/Math.max(1,TAK.offsetWidth));}
+  TAK.style.opacity=teks?1:0;TAK.style.transform=`translate(-50%,-50%) scale(${(takMuat*(1+.12*Math.exp(-(t-a0)*22))).toFixed(3)})`;}
+
+/* kertas: laporan medis (adegan 4) dan surat kematian (adegan 7) */
+function kertas(el,t,a,b){const u=cl((t-a)/.35),v=cl((b-t)/.3),k=t>=a&&t<b?Math.min(u,v):0,e=1-Math.pow(1-u,3);
+  el.style.opacity=k.toFixed(3);el.style.transform=`translate(-50%,${(-50+(1-e)*60).toFixed(1)}%) rotate(${(-3+(1-e)*-6).toFixed(2)}deg) scale(${(.9+.1*e).toFixed(3)})`;}
+
+let tTerakhir=-1;
+function render(t){tTerakhir=t;const [S,u]=bidikanDi(t);adegan(t,S);kamera(S,u,t);KOTA_.seek(t);takarir(t);
+  const bawah=BIDIK_BAWAH.has(S.id)?1:0;$('#gelap').style.opacity=bawah?.9:0;$('#tint').style.opacity=bawah?.7:0;
+  kertas($('#lap'),t,A[4]+3.6,A[5]-.15);kertas($('#ser'),t,A[7]+2.3,A[8]-.15);
+  $('#hitam').style.opacity=(cl(1-t/.35)+cl((t-TH)/.25)).toFixed(3);}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>{const t=tl.time();if(t!==tTerakhir)render(t);});
+function start(){tl.play(0);}
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start,KOTA:KOTA_};
+window.AUDIO_PLAN={
+  vo: DV.map((d,i)=>({at:A[i+1],src:'assets/audio/vo'+(i+1)+'.mp3',vol:1})),
+  sfx: [{at:A[3]+2.7,src:'assets/audio/sfx-monitor.mp3',vol:.15},{at:A[3]+4.7,src:'assets/audio/sfx-sting.mp3',vol:.1},
+    {at:A[4]+2.65,src:'assets/audio/sfx-jatuh.mp3',vol:.2},{at:A[4]+3.45,src:'assets/audio/sfx-sting.mp3',vol:.14},
+    {at:A[5]+.2,src:'assets/audio/sfx-langkah.mp3',vol:.3},{at:A[5]+3.3,src:'assets/audio/sfx-pintu.mp3',vol:.4},
+    {at:A[6]+3.3,src:'assets/audio/sfx-rintih.mp3',vol:.12},{at:A[7]+2.2,src:'assets/audio/sfx-sting.mp3',vol:.18},
+    {at:A[9]+.2,src:'assets/audio/sfx-rintih.mp3',vol:.12},{at:A[9]+5.2,src:'assets/audio/sfx-sting.mp3',vol:.2},
+    {at:A[10]+.1,src:'assets/audio/sfx-burung.mp3',vol:1},{at:A[10]+1.9,src:'assets/audio/sfx-tangis.mp3',vol:.25},
+    {at:+(A[10]+DV[9]+.9).toFixed(3),src:'assets/audio/sfx-sting.mp3',vol:.45}],
+  music: {src:'assets/audio/musik-latar.mp3',vol:.13,loop:false,pudar:2},
+  loops: [{src:'assets/audio/sfx-protes.mp3',from:A[2]-.3,to:A[3]+2.4,vol:.18},{src:'assets/audio/sfx-protes.mp3',from:A[4],to:A[5]-.2,vol:.14},
+    {src:'assets/audio/sfx-dengung.mp3',from:A[6]-.3,to:A[10]-.2,vol:.18}]
+};
+
+/* ================= siap: font + shader kota ================= */
+(async()=>{await document.fonts.ready;render(0);for(let i=0;i<60&&!KOTA_.siap();i++){await new Promise(r=>requestAnimationFrame(r));render(0);}
+  window.OPENER.ready=true;
+  if(DEBUG){const d=$('#dbg');d.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');
+    sc.oninput=()=>window.OPENER.seek(sc.value/1000*DUR);$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();
+    gsap.ticker.add(()=>{sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';});}
+  if(!CLEAN){tl.eventCallback('onComplete',()=>tl.play(0));start();}})();
+</script>
+</body>
+</html>

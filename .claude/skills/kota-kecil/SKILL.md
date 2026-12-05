@@ -41,7 +41,18 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
 - **Catat seed dan watak di `vo-script.md`.** Kota yang sama hanya terbentuk dari pasangan yang sama, dan offset kamera tidak boleh
   dipindah ke kota lain tanpa dicek ulang.
 - Untuk adegan yang butuh tempat tertentu (satu rumah di ujung jalan, menara sepi), susun kota sendiri: `kota: b => {...}`
-  (API pembangun littlecity: `b.house`, `b.tower`, `b.plaza`, `b.path`, `b.put('tree',…)`), dengan `medan: 'flat'` atau `'generated'`.
+  (API pembangun littlecity: `b.house`, `b.stack(jenis,x,z,{floors,w,d})`, `b.plaza`, `b.path`, `b.put('tree',…)`), dengan `medan: 'flat'`, `'generated'`,
+  atau fungsi `t => { t.rect(x0,z0,x1,z1,tingkat); }` (y = tingkat × 0,8).
+- **Ruang bawah tanah / ruangan tertutup**: lubang di medan (tanah kota tingkat 3, lubang tingkat 1 → dinding 1,6 ≈ 3,5× tinggi orang)
+  dan `b.plaza` di dalam lubang (lantai ubin + dinding bata). Kamera menunduk dari tepi lubang; gelap dari lapisan DOM (vinyet + multiply),
+  bukan dari waktu malam (malam terlalu gelap untuk close-up). Contoh: `kota-kecil/the-miracle-hospital/`.
+- **Properti cerita** `KOTA_.benda(jenis, nama, warna?)` → `atur({x,z,y?,arah,miring,tampak})`: `ranjang` (atas kasur y 0,17, panjang ke +z),
+  `mesin` (layar di +z), `papan` (papan protes, pegangan di y 0), `lampu` (lampu gantung), `palang` (papan palang merah), `pintu` (pintu tempel).
+- **Tokoh lain** `KOTA_.tokoh({rupa, nama})`: `rupa` = seed warga (penampilan acak tetap) atau `Look` lengkap
+  (`{skin,hair,top,bottom,hairStyle:'short'|'bob'|'bun'|'long'|'bald',hat:'none',hatColor,dress,child:false,scale:.46/.42,girth:1}`).
+  Tokoh yang muncul lagi di adegan lain (mis. pemrotes yang sama di ruang bawah tanah) memakai `Look` yang sama.
+- **Tokoh berbaring** (`pose:'lie'`, `arah:0`, y = atas ranjang): kepala ke −z. Close-up wajah dari atas: kamera ≥1,25 dari wajah dengan fov ±20;
+  lebih dekat dari itu kepala hilang dari gambar.
 - `KOTA_.distrik` memberi nama tempat (`alun-alun`, `great-market`, `housing0`, `chapel`, `harbour`, `riverside`, …) sebagai jangkar bidikan.
 - littlecity tidak punya ruang dalam rumah. Adegan "di dalam rumah" diambil dari luar jendela, dari pintu, atau diganti layar hitam + suara.
 

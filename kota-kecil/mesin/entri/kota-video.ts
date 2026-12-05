@@ -19,7 +19,8 @@ import { CHARACTERS, CHARACTER_NAMES, type Character } from '@/townmaker/charact
 import { planTown } from '@/townmaker/index';
 import { generateTerrain } from '@/terrain/terrain';
 import { CELL_H, columnIndex } from '@/core/grid';
-import { buatTokoh, WAJAH, ROWAN_WARNA, type DefTokoh } from './tokoh';
+import { buatBenda, buatTokoh, WAJAH, ROWAN_WARNA, type DefTokoh, type JenisBenda } from './tokoh';
+import type { TerrainBuilder } from '@/scenario/builder';
 
 type Waktu = 'day' | 'dusk' | 'night' | 'dawn' | number;
 
@@ -40,7 +41,7 @@ export interface OpsiKota {
   /** Untuk 'tumbuh': watak kota (harbour, marble, castle, market, river, farming, hill, gardens). */
   watak?: Character;
   /** Medan untuk kota susunan sendiri: 'flat' (bawaan) atau 'generated' (pulau seed). */
-  medan?: 'flat' | 'generated';
+  medan?: 'flat' | 'generated' | ((t: TerrainBuilder) => void);
   musim?: SeasonOfYear;
   cuaca?: WeatherOfDay;
   /** Langkah simulasi per detik (bawaan 24). */
@@ -133,6 +134,8 @@ export function buatKota(o: OpsiKota) {
     tanah,
     /** Tokoh yang diarahkan per frame (Rowan atau warga pilihan); panggil .atur({...}) di render(t) sebelum seek(t). */
     tokoh(def: DefTokoh) { return buatTokoh(view.stage, def, tanah); },
+    /** Properti cerita: 'ranjang', 'mesin', 'papan', 'lampu' (warna opsional). */
+    benda(jenis: JenisBenda, nama: string, warna?: string) { return buatBenda(view.stage, jenis, nama, tanah, warna); },
     watak: infoWatak,
     view,
     /** Kamera perspektif (satuan dunia: x,z = kolom grid, y = level×0,8). */

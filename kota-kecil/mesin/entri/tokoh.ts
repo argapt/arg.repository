@@ -101,8 +101,8 @@ function badanRowan(b: MeshBuilder, look: Look, rig: Rig): void {
 
 // ───────────────────────────────────────────── wajah ──
 
-export type Wajah = 'netral' | 'senyum' | 'tegang' | 'kaget' | 'marah' | 'sedih' | 'curiga' | 'seringai' | 'ngantuk';
-export const WAJAH: readonly Wajah[] = ['netral', 'senyum', 'tegang', 'kaget', 'marah', 'sedih', 'curiga', 'seringai', 'ngantuk'];
+export type Wajah = 'netral' | 'senyum' | 'tegang' | 'kaget' | 'marah' | 'sedih' | 'curiga' | 'seringai' | 'ngantuk' | 'menangis' | 'teriak';
+export const WAJAH: readonly Wajah[] = ['netral', 'senyum', 'tegang', 'kaget', 'marah', 'sedih', 'curiga', 'seringai', 'ngantuk', 'menangis', 'teriak'];
 
 interface DefWajah {
   /** Alis kiri/kanan: [φ ujung luar, φ ujung dalam]. Kiri = −x. */
@@ -122,6 +122,8 @@ interface DefWajah {
   buka: [number, number];
   /** Mulut "o" saat tidak bicara (kaget): jari-jari oval (kelipatan r). */
   mulutO?: [number, number];
+  /** Air mata biru di bawah kedua mata. */
+  airMata?: boolean;
 }
 
 const DEF: Record<Wajah, DefWajah> = {
@@ -133,6 +135,8 @@ const DEF: Record<Wajah, DefWajah> = {
   sedih: { lengkungAlis: 0.015, alisL: [0.17, 0.3], alisR: [0.17, 0.3], mata: 'titik', mataSkala: 0.9, lebar: 0.11, lengkung: -0.08, buka: [0.08, 0.07] },
   curiga: { lengkungAlis: 0.018, alisL: [0.19, 0.16], alisR: [0.29, 0.31], mata: 'garis', lebar: 0.11, lengkung: 0, geser: 0.05, miring: 0.03, buka: [0.08, 0.06] },
   seringai: { alisL: [0.22, 0.21], alisR: [0.28, 0.26], mata: 'titik', lebar: 0.14, lengkung: 0.015, geser: 0.03, miring: 0.075, buka: [0.12, 0.08] },
+  menangis: { lengkungAlis: 0.012, alisL: [0.17, 0.3], alisR: [0.17, 0.3], mata: 'tutup', lebar: 0.12, lengkung: -0.09, airMata: true, buka: [0.1, 0.09] },
+  teriak: { lengkungAlis: 0.01, alisL: [0.29, 0.13], alisR: [0.29, 0.13], mata: 'titik', mataSkala: 1.2, lebar: 0.1, lengkung: 0, mulutO: [0.17, 0.15], buka: [0.18, 0.17] },
   ngantuk: { alisL: [0.19, 0.19], alisR: [0.19, 0.19], mata: 'tutup', lebar: 0.1, lengkung: 0.02, buka: [0.08, 0.1] },
 };
 
@@ -200,6 +204,11 @@ export function meshWajah(look: Look, w: Wajah, bukaMulut: boolean, ink: string)
     } else {
       goresan(b, rig, (u) => [th + (u - 0.5) * 0.22, MATA_PH - 0.035 * Math.sin(u * Math.PI)], tebal, 10);
     }
+  }
+  if (d.airMata) {
+    b.setColor('#6fb6ff');
+    for (const sx of [-1, 1]) goresan(b, rig, (u) => [sx * (MATA_TH + 0.04), MATA_PH - 0.07 - u * 0.26], tebal * 1.25, 8);
+    b.setColor(PALETTE.ink);
   }
   // Alis: dari ujung luar ke ujung dalam.
   for (const sx of [-1, 1]) {
@@ -301,6 +310,90 @@ export function buatTokoh(stage: LifeStage, def: DefTokoh, tanah: (x: number, z:
       const h = ambilWajah(a.wajah ?? 'netral', !!a.buka);
       if (h !== wajahAktif) { wajahAktif?.setVisible(false); h.setVisible(true); wajahAktif = h; }
       h.setMatrix(dunia.subarray(0, 16));
+    },
+  };
+}
+
+// ───────────────────────────────────────────── benda (properti cerita) ──
+
+export type JenisBenda = 'ranjang' | 'mesin' | 'papan' | 'lampu' | 'palang' | 'pintu';
+
+function meshBenda(jenis: JenisBenda, ink: string, warna?: string): MeshData {
+  const b = new MeshBuilder({ ink });
+  b.setInk('benda').setPattern(PATTERN.none);
+  if (jenis === 'ranjang') {
+    // Ranjang rumah sakit: rangka besi, kasur putih, bantal; panjang ke arah +z. Atas kasur y 0,17.
+    b.setColor('#8d8e99');
+    for (const [x, z] of [[-0.13, -0.3], [0.13, -0.3], [-0.13, 0.3], [0.13, 0.3]]) b.box([x! - 0.012, 0, z! - 0.012], [x! + 0.012, 0.12, z! + 0.012]);
+    b.box([-0.15, 0.1, -0.33], [0.15, 0.125, 0.33]);
+    b.box([-0.15, 0.1, -0.34], [0.15, 0.26, -0.32]);
+    b.setColor(warna ?? '#eef0f2');
+    b.box([-0.14, 0.125, -0.32], [0.14, 0.17, 0.32]);
+    b.setColor('#ffffff');
+    b.box([-0.1, 0.17, -0.3], [0.1, 0.2, -0.2]);
+  } else if (jenis === 'mesin') {
+    // Mesin di samping ranjang: kotak abu tinggi dengan layar menyala di depan (+z), kabel ke ranjang.
+    b.setColor('#5d6473');
+    b.box([-0.07, 0, -0.06], [0.07, 0.34, 0.06]);
+    b.setColor(warna ?? '#43ff8e');
+    b.box([-0.05, 0.2, 0.06], [0.05, 0.3, 0.068]);
+    b.setColor('#c0392b');
+    b.box([-0.05, 0.08, 0.06], [-0.02, 0.11, 0.068]);
+    b.setColor('#2b2b33');
+    b.box([-0.006, 0.02, 0.06], [0.006, 0.03, 0.3]);
+  } else if (jenis === 'papan') {
+    // Papan protes: tiang kayu, papan putih dengan tulisan merah (garis). Pegangan di y 0.
+    b.setColor('#8a6f5a');
+    b.box([-0.008, -0.05, -0.008], [0.008, 0.32, 0.008]);
+    b.setColor('#fdfaf3');
+    b.box([-0.13, 0.2, -0.006], [0.13, 0.36, 0.006]);
+    b.setColor(warna ?? '#d6312b');
+    b.box([-0.1, 0.31, 0.006], [0.1, 0.33, 0.009]);
+    b.box([-0.08, 0.27, 0.006], [0.07, 0.29, 0.009]);
+    b.box([-0.1, 0.23, 0.006], [0.04, 0.25, 0.009]);
+  } else if (jenis === 'palang') {
+    // Papan nama rumah sakit: papan putih 0,6 persegi berbingkai, palang merah menghadap +z. Bawah di y 0.
+    b.setColor('#c9ccd4');
+    b.box([-0.32, 0, -0.03], [0.32, 0.64, 0.01]);
+    b.setColor('#ffffff');
+    b.box([-0.29, 0.03, 0.01], [0.29, 0.61, 0.02]);
+    b.setColor(warna ?? '#e0302a');
+    b.box([-0.07, 0.1, 0.02], [0.07, 0.54, 0.03]);
+    b.box([-0.22, 0.25, 0.02], [0.22, 0.39, 0.03]);
+  } else if (jenis === 'pintu') {
+    // Pintu masuk gelap berbingkai (tempel di dinding, menghadap +z): lebar 0,44, tinggi 0,62. Bawah di y 0.
+    b.setColor('#c9ccd4');
+    b.box([-0.25, 0, -0.02], [0.25, 0.68, 0.02]);
+    b.setColor(warna ?? '#2c3440');
+    b.box([-0.21, 0, 0.02], [0.21, 0.62, 0.03]);
+    b.setColor('#9fb7c9');
+    b.box([-0.17, 0.4, 0.03], [-0.02, 0.56, 0.035]);
+    b.box([0.02, 0.4, 0.03], [0.17, 0.56, 0.035]);
+  } else {
+    // Lampu gantung kecil: bola terang (warna bisa diatur), untuk menandai sumber cahaya di ruang gelap.
+    b.setColor('#2b2b33');
+    b.box([-0.004, 0.06, -0.004], [0.004, 0.4, 0.004]);
+    b.setColor(warna ?? '#ffe59a');
+    smoothBall(b, 0, 0.04, 0, 0.04, 0.04, 0.04, 10, 6);
+  }
+  return b.build();
+}
+
+export function buatBenda(stage: LifeStage, jenis: JenisBenda, nama: string, tanah: (x: number, z: number) => number, warna?: string) {
+  const h = stage.spawnMesh(meshBenda(jenis, `benda-${nama}`, warna), IDENT);
+  let tampak = true;
+  const m = new Float32Array(16);
+  return {
+    /** Letak benda: x, z, y (bawaan tanah), arah derajat (0 = depan menghadap +z), miring derajat (rotasi sumbu x lokal). */
+    atur(a: { x: number; z: number; y?: number; arah?: number; miring?: number; tampak?: boolean }) {
+      const v = a.tampak ?? true;
+      if (v !== tampak) { tampak = v; h.setVisible(v); }
+      if (!v) return;
+      const hd = ((a.arah ?? 0) * Math.PI) / 180, mr = ((a.miring ?? 0) * Math.PI) / 180;
+      const c = Math.cos(hd), s = Math.sin(hd), cm = Math.cos(mr), sm = Math.sin(mr);
+      // M = T · Ry(hd) · Rx(mr)
+      m.set([c, 0, -s, 0, s * sm, cm, c * sm, 0, s * cm, -sm, c * cm, 0, a.x, a.y ?? tanah(a.x, a.z), a.z, 1]);
+      h.setMatrix(m);
     },
   };
 }

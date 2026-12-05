@@ -24,6 +24,8 @@ Kode: `kota-kecil/mesin/entri/tokoh.ts` (dibundel ke `kota-kecil.js`) · halaman
 | `curiga` | satu turun, satu naik | garis menyipit | miring ke samping | menyelidik |
 | `seringai` | tidak simetris | titik | satu sudut naik | tokoh lain yang menyimpan rahasia, twist jahat |
 | `ngantuk` | ∩ rendah | tertutup (lengkung) | senyum tipis | malam, tidur, pingsan |
+| `menangis` | ujung dalam naik | tertutup + air mata biru | ∩ (cemberut) | akhir yang pahit, penyesalan |
+| `teriak` | ujung dalam turun | titik | "o" besar | jeritan, tokoh lain yang berteriak |
 
 Saat bicara (`buka: true`) mulut menjadi oval gelap yang ukurannya mengikuti ekspresi; alis dan mata tetap.
 

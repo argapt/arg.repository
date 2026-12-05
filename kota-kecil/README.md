@@ -30,6 +30,9 @@ K.distrik  // [{nama:'alun-alun',x,z,tinggi}, {nama:'great-market',...}, ...] �
 K.mata({eye:[x,y,z], yaw, pitch, fov})   // kamera perspektif (yaw 0 = menghadap -z, 90 = -x)
 K.seek(t)  // simulasi hidup kota ke detik t (langkah tetap 1/24, mundur = ulang dari awal) lalu gambar
 K.siap()   // shader dan bangunan siap
+K.tokoh({rupa:'rowan'|seed|Look, nama})  // → atur({x,z,y?,arah,pose,fase,wajah,buka,tampak})
+K.benda(jenis, nama, warna?)  // ranjang|mesin|papan|lampu|palang|pintu → atur({x,z,y?,arah,miring,tampak})
+// medan juga bisa fungsi: t => { t.rect(4,4,43,43,3); t.rect(28,6,37,13,1); }  (lubang = ruang bawah tanah)
 ```
 Satuan dunia: x,z = kolom grid (peta 48×48), y = level × 0,8 (tanah biasa level 1 → y 0,8; mata orang ±1,1 di atasnya).
 
