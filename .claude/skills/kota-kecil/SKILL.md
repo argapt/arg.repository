@@ -1,213 +1,154 @@
 ---
 name: kota-kecil
-description: Aturan kerja membuat video cerita bergaya "Kota Kecil" — lingkungan kota dan warga diambil dari mesin littlecity.io (kartun gambar tangan, three.js, MIT), sedangkan cerita, kamera, takarir, audio, dan render mengikuti alur skill di-kota-ini + sulap-motion (Rowan sebagai narator, VO bahasa Inggris, takarir satu kata, kontrak window.OPENER, render_mp4.py). Pakai setiap kali user meminta video "kota kecil", "littlecity", kota gambar tangan, video dengan bahan littlecity, atau melanjutkan proyek di folder kota-kecil/, walaupun kata "skill" tidak disebut. Untuk kota balok ala Roblox pakai di-kota-ini.
+description: Aturan kerja membuat video cerita versi littlecity ("Kota Kecil") — lingkungan kota dan warga digambar oleh mesin littlecity.io (kartun gambar tangan, three.js, MIT), di atas skill sulap-motion — horor/misteri dengan plot twist, voice over bahasa Inggris, takarir satu kata, tokoh utama Rowan dan semua cerita dari sudut pandang Rowan, aturan mulut hanya bergerak saat dialog, kamera berjangkar distrik, dan aturan render cepat versi littlecity. Pakai setiap kali user meminta video "kota kecil", "versi littlecity", kota gambar tangan, video dengan bahan littlecity, atau melanjutkan proyek di folder kota-kecil/, walaupun kata "skill" tidak disebut. Untuk kota balok ala Roblox ("di kota ini") pakai skill di-kota-ini.
 ---
 
-# Kota Kecil — aturan kerja
+# Kota Kecil (versi littlecity) — aturan kerja
 
-Skill ini memakai ulang alur `di-kota-ini` dan `sulap-motion` (muat keduanya juga). Bedanya hanya pada **bahan**:
-lingkungan dan warga digambar oleh mesin littlecity.io, bukan dibangun dari balok three.js sendiri.
-Pipeline dan proyek uji ada di `kota-kecil/` (baca `kota-kecil/README.md` untuk API `KOTA.buatKota`).
-**Mulai proyek baru dengan menyalin `kota-kecil/uji-kamera/` ke `kota-kecil/<judul-proyek>/`, bukan dari nol.**
+Skill ini melengkapi `sulap-motion` (muat skill itu juga: kontrak `window.OPENER`, `AUDIO_PLAN`, `snap.mjs`, `render_mp4.py`).
+Ini adaptasi aturan `di-kota-ini` untuk mesin littlecity, ditambah aturan khusus versi ini. **Skill `di-kota-ini` tidak diubah**
+dan tetap dipakai untuk versi kota balok. Beberapa berkas dari skill itu dipakai bersama (**hanya dibaca**): musik latar dan `ucapan.py`.
 
-Tanda status di bawah:
-- ✅ **berlaku apa adanya**
-- 🔁 **berlaku dengan perubahan** (perubahannya ditulis)
-- ⏳ **belum bisa** (menunggu langkah 2: Rowan versi littlecity dan sutradara tokoh). Sebelum itu siap, beri tahu user dan jangan diam-diam melewatinya.
-- ❌ **tidak berlaku** di gaya ini (alasannya ditulis)
+Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` untuk API `KOTA.buatKota`).
+**Mulai proyek baru dengan menyalin `kota-kecil/uji-kamera/` ke `kota-kecil/<judul-proyek>/`, lalu mengganti adegan, bukan dari nol.**
 
----
+## 1. Alur kerja (setiap cerita)
+1. **Tawarkan 3 ide** dari sudut pandang Rowan (hook, apa yang Rowan lihat atau temukan, plot twist satu kalimat), masing-masing
+   dengan **watak kota** yang cocok (bagian 3). User memilih satu.
+2. **Pilih kota**: seed + watak. Buat peta tampak atas dan cari tempat-tempat adegan (bagian 4). Catat di kepala `vo-script.md`.
+3. **Tulis naskah VO** (bagian 5), tabel 10 adegan di `vo-script.md`: adegan, tempat (distrik), waktu hari, naskah.
+4. **Buat suara** dengan ElevenLabs (bagian 5). Waktu per kata dari hasil poll `creative_get_flow_run_status`, simpan `assets/audio/voN.json`.
+5. **Rakit `index.html`** dari proyek contoh: konstanta waktu dari durasi VO, tabel `BIDIKAN` berjangkar distrik, `jadwalWaktu`, takarir, `AUDIO_PLAN`.
+6. **Cek visual dengan `snap.mjs`** dari dalam folder proyek: awal, tengah, dan akhir setiap bidikan, lalu lembar kontak, dinilai dengan mata.
+7. **Render sesuai daftar periksa** (bagian 9), kirim MP4 ke user lewat SendUserFile, commit dan push sumbernya.
 
-## A. Aturan lama dari `di-kota-ini`, ditulis ulang
+## 2. Rowan, tokoh utama
+- Satu tokoh tetap di semua cerita. **Setiap cerita dari sudut pandang Rowan**: Rowan narator (VO orang pertama "I/my") sekaligus tokoh di layar.
+  Rowan yang menemukan keanehan dan menyadari twist; penonton hanya tahu apa yang Rowan tahu.
+- Ciri tetap (sama dengan versi kota balok, dibentuk dengan gaya figur littlecity: kepala bulat, garis tinta):
+  rambut oranye `#ee7413` berponi lancip sampai alis, jumper hijau `#2f8a4a` berhoodie dengan resleting atas terbuka dan kaos putih `#f6f5f0`,
+  celana cokelat `#7a4a24`. Jangan diubah antarcerita.
+- Kamera sering memakai sudut Rowan: POV (mata Rowan), dari balik bahu, reaksi wajah.
+- **Sampai Rowan versi littlecity tersedia** (sutradara tokoh belum ada): Rowan hadir lewat POV dan VO saja. Beri tahu user sebelum
+  memulai cerita yang membutuhkan Rowan terlihat di layar.
 
-### A1. Alur kerja
-| # | Aturan | Status di Kota Kecil |
-|---|---|---|
-| 1 | Tawarkan 3 ide dari sudut pandang Rowan (hook, apa yang Rowan temukan, twist satu kalimat); user memilih | ✅ |
-| 2 | Tulis naskah VO: tabel 10 adegan di `vo-script.md` (adegan, cahaya, naskah) | 🔁 kolom "cahaya" diganti **waktu hari + cuaca** (`day/dusk/night/dawn`, `clear/fog/rain/...`); tambahkan baris **seed + watak kota** di kepala file |
-| 3 | Buat suara dengan ElevenLabs, waktu per kata dari hasil poll (atau Scribe) | ✅ |
-| 4 | Rakit `index.html` dari proyek contoh: konstanta waktu dari VO, tabel `BIDIKAN`, takarir, HUD, `AUDIO_PLAN` | 🔁 contohnya `kota-kecil/uji-kamera/index.html`; BIDIKAN berformat jangkar-distrik (B3) |
-| 5 | Cek visual dengan `snap.mjs` dan lembar kontak sebelum render penuh | ✅, ditambah peta tampak atas lebih dulu (B4) |
-| 6 | Render dengan aturan render cepat, kirim MP4, commit dan push | 🔁 aturan render versi Kota Kecil (bagian C) |
+## 3. Kota
+- Kota dibuat dengan `KOTA.buatKota({seed, kota:'tumbuh', watak})`. Watak: `harbour` (pelabuhan), `marble` (kota marmer), `castle` (kastil),
+  `market` (pasar), `river` (sungai), `farming` (desa ladang), `hill` (bukit), `gardens` (taman). Pilih yang mendukung cerita
+  (misteri pelabuhan → harbour, desa terpencil → farming, kota tua → castle atau hill).
+- **Catat seed dan watak di `vo-script.md`.** Kota yang sama hanya terbentuk dari pasangan yang sama, dan offset kamera tidak boleh
+  dipindah ke kota lain tanpa dicek ulang.
+- Untuk adegan yang butuh tempat tertentu (satu rumah di ujung jalan, menara sepi), susun kota sendiri: `kota: b => {...}`
+  (API pembangun littlecity: `b.house`, `b.tower`, `b.plaza`, `b.path`, `b.put('tree',…)`), dengan `medan: 'flat'` atau `'generated'`.
+- `KOTA_.distrik` memberi nama tempat (`alun-alun`, `great-market`, `housing0`, `chapel`, `harbour`, `riverside`, …) sebagai jangkar bidikan.
+- littlecity tidak punya ruang dalam rumah. Adegan "di dalam rumah" diambil dari luar jendela, dari pintu, atau diganti layar hitam + suara.
 
-### A2. Rowan, tokoh utama
-| Aturan | Status |
-|---|---|
-| Satu tokoh tetap di semua cerita; setiap cerita dari sudut pandang Rowan (narator "I/my" sekaligus tokoh di layar) | ✅ |
-| Rowan yang menemukan keanehan dan menyadari twist; penonton hanya tahu apa yang Rowan tahu | ✅ |
-| Kamera sering di sudut Rowan (POV, balik bahu, reaksi wajah) | 🔁 POV sudah bisa (kamera mata, B3). Balik bahu dan reaksi wajah ⏳ |
-| Ciri: rambut oranye `#ee7413` berponi lancip, jumper hijau `#2f8a4a` berhoodie, kaos putih, celana cokelat `#7a4a24` | 🔁 warna dan ciri tetap, tapi dibentuk dengan gaya figur littlecity (kepala bulat, garis tinta) ⏳ |
-| Kode `karakter/rowan.js` disisipkan sesudah `bicara()` | ❌ khusus mesin balok. Diganti Rowan versi littlecity ⏳ |
+## 4. Kamera dan bidikan
+- Format `BIDIKAN`: `{t, waktu, jangkar, k:[P0, P1, L0, L1, fov]}`. P = posisi mata, L = titik yang dilihat, **relatif ke jangkar distrik**.
+  Gerak P0→P1 dan L0→L1 memakai ease in-out. Semua dari `tl.time()`.
+- Satuan dunia: 1 = satu kolom grid (peta 48×48). y dari tanah jangkar (tanah level 1 = y 0,8).
+  **Mata orang ±1,1 di atas tanah**; sudut rendah 0,7–0,8; udara 9–16.
+- Konvensi littlecity: yaw 0 menghadap −z (utara), 90 menghadap −x; pada yaw 0, **x besar tampak di kanan**. Pitch positif = mendongak.
+  Fungsi `mata()` di proyek contoh menghitungnya dari P dan L.
+- fov 50–60 untuk 9:16 (udara 50, jalan 52, sudut rendah 56–60). Di atas 65 bangunan dekat melengkung. 9:16 sempit: mundurkan kamera
+  daripada menaikkan fov.
+- **Kamera tidak boleh berada di dalam atau menempel pada benda.** Mesin tidak mencegahnya: tembok, pohon, tugu, dan tenda pasar
+  mudah menutup seluruh layar.
+- Gerak kamera pelan: dolly paling jauh ±2 kolom per bidikan pendek. Gerak cepat di dekat bangunan membuat gambar tinta terlihat goyang.
+- Hindari kamera dari belakang kepala tokoh; arahkan dari depan. Dalam satu bingkai dekat 9:16 maksimal 2–3 tokoh.
 
-### A3. Aturan VO
-| Aturan | Status |
-|---|---|
-| Bahasa Inggris, ±60 detik (±150 kata), 10 adegan; satu paragraf = satu klip = satu adegan (`vo1.mp3`…`vo10.mp3`) | ✅ |
-| Suara Town Story Narrator `PIQKGLU4IzkvudZ9Jh44`, model `eleven_v4`, `generations_count` 1; jangan mengkloning suara kreator lain | ✅ |
-| Nada tenang, datar, bercerita; kejutan di adegan 8–10; struktur: aturan kota → ketenangan palsu → tanda aneh → bukti → twist → ancaman penutup | ✅ |
-| Dialog dalam kutip lurus, pembicara disebut sebelum kutipan (`I said, "..."`), tag paksa `{rowan}` / `{lain}` | ✅ (tetap ditulis begitu supaya siap untuk aturan mulut) |
-| Angka ditulis seperti diucapkan supaya cocok dengan takarir | ✅ |
-| URL hasil ElevenLabs kedaluwarsa ±2 jam: unduh segera; poll sesuai `poll_after_seconds` | ✅ |
-| Efek suara lewat node sfx, pangkas sunyi, atur level; hemat kredit, jangan mengulang generasi | ✅ |
-
-### A4. Aturan mulut
-| Aturan | Status |
-|---|---|
-| Narasi tidak menggerakkan mulut; mulut bergerak hanya saat dialog dalam kutip, untuk semua tokoh | ⏳ warga littlecity berwajah polos (tanpa mata dan mulut). Sampai langkah 2 selesai: **hindari close-up wajah saat dialog**, ambil dialog dari jauh, dari belakang, atau dari POV Rowan |
-| Jendela waktu dari `karakter/alat/ucapan.py`, `const UCAP=[...]` sebelum kode tokoh, tinjau peringatan "hanya N/M kata cocok" | ✅ alatnya tetap dipakai, hasilnya untuk Rowan littlecity ⏳ |
-
-### A5. Takarir dan tampilan
-| Aturan | Status |
-|---|---|
-| Satu kata mengikuti VO, waktu per kata; buang `[tag]` audio; kosongkan di akhir klip | ✅ (`takarir()` di contoh) |
-| `PETA` angka dan kata kunci (Forty-eight → 48) | ✅ |
-| "TOK" kuning tiap pukulan kentongan; HUD hitung dengan "-1" merah | ✅ bila cerita membutuhkannya (salin dari `the-night-watchman`) |
-| Cahaya per adegan lewat `suasana()`, lampu jendela lewat `lampu()` | 🔁 diganti `jadwalWaktu` (B5). Lampu jendela, lampu jalan, bintang, dan bulan dinyalakan mesin littlecity sendiri saat malam; `lampu()` tidak ada |
-| Layar hitam lewat overlay `#hitam` | ✅ |
-| Default 9:16, `?r=169` untuk 16:9 | ✅ (bidikan dirancang untuk 9:16; 16:9 harus dicek ulang dengan snap) |
-| Semua gerak dihitung dari `tl.time()` (deterministik) | ✅ diperketat (B6) |
-
-### A6. Render (daftar periksa)
-Ditulis ulang lengkap di **bagian C**. Ringkasnya:
-
-| Aturan | Status |
-|---|---|
-| 1 · 720p lewat `--escala 0.667` | 🔁 **pakai `--escala 0.5`** (C1) |
-| 2 · 24 fps (30 bila TikTok/Reels diminta) | ✅ |
-| 4 · Bayangan hanya di adegan yang butuh | ❌ littlecity tidak memakai shadow map three.js; bayangannya bagian dari gambar tinta, tidak ada biaya terpisah untuk dimatikan |
-| 5 · Matikan lampu titik dan objek tak terlihat | 🔁 sudah dikerjakan mesin (kota dipotong per chunk dengan frustum culling). Yang masih bisa dilakukan: jangan menyusun kota lebih besar dari yang dibutuhkan |
-| 7 · Frame diam dipakai ulang | 🔁 hanya untuk layar hitam penuh dan kartu judul; adegan kota selalu bergerak (burung, asap, warga) |
-| 8 · Render paralel hanya bila mesin mendukung | ✅ (container 4 inti tanpa GPU: jangan) |
-| Musik latar `musik-latar.mp3` di `AUDIO_PLAN.music` (vol .13, `loop:false`, `pudar:2`) | ✅ salin ke `assets/audio/` proyek |
-| Waktu render dicatat dan dibandingkan | 🔁 dicatat di `kota-kecil/waktu-render.md` (tabel sendiri, karena mesinnya beda) |
-| `--padu-ulang` bila hanya audio yang berubah; render lama di latar belakang; segmen `.render-*/` bisa dilanjutkan | ✅ |
-| Peringatan efek menutup VO: turunkan `vol`, remix | ✅ |
-| Setelah render: cek jumlah frame, durasi, track audio, peringatan; kirim lewat SendUserFile | ✅ |
-
-### A7. Jebakan kamera
-| Aturan | Status |
-|---|---|
-| Pada pandangan menghadap +z, x kecil tampak di kanan | 🔁 diganti konvensi littlecity (B3): yaw 0 menghadap −z, dan di situ **x besar di kanan** |
-| 9:16 lebih sempit: naikkan fov atau mundurkan kamera | ✅ |
-| Hindari kamera dari belakang kepala tokoh | ✅ |
-| Cek tiap bidikan dengan snap, terutama close-up dan ruang dalam | ✅ (ruang dalam rumah tidak ada di littlecity: cerita "di dalam rumah" diambil dari luar jendela) |
-| Nama konstanta bisa bertabrakan | ✅ (sekarang dengan nama di bundle: pakai `KOTA_`, bukan `KOTA`) |
-
-### A8. Penutup pekerjaan
-| Aturan | Status |
-|---|---|
-| Jangan push MP4 (`*.mp4` di `.gitignore`), jangan `git add -f` | ✅ |
-| Commit dan push sumber (index.html, vo-script.md, aset audio) di branch kerja; hasil uji berawalan `uji-` | ✅ |
-| Jangan memutuskan sendiri bila aturan tidak bisa dijalankan; tanya dulu | ✅ |
-| Setelah mengubah skill, salin ke `~/.claude/skills/<nama>` | ✅ (untuk skill ini: `~/.claude/skills/kota-kecil`) |
-
-### A9. Pelajaran The Extra Plate
-| Aturan | Status |
-|---|---|
-| Struktur `sumber/` + `rakit.py` untuk proyek panjang | ✅ boleh dipakai bila `index.html` sudah panjang |
-| Waktu per kata dari hasil poll, simpan `voN.json` | ✅ |
-| Ukuran ruang makan (LY, SEAT, TOP), tinggi tokoh 5,3, `duduk()` | ❌ khusus mesin balok |
-| Satu ruang dipakai ulang untuk beberapa rumah | ❌ (littlecity tidak punya ruang dalam) |
-| 9:16 maksimal 2–3 tokoh dalam satu bingkai dekat | ✅ |
-| `UCAP` harus `const` dan dideklarasikan sebelum kode tokoh | ✅ untuk langkah 2 |
-
----
-
-## B. Aturan baru khusus gaya Kota Kecil
-
-### B1. Bahan dan lisensi
-- Mesin: `kota-kecil/mesin/kota-kecil.js` (bundle littlecity pada commit terkunci + patch `entri/littlecity.patch`).
-  **Jangan mengedit bundle langsung.** Ubah `mesin/entri/*`, lalu jalankan `bash kota-kecil/mesin/siapkan.sh` dan commit bundle barunya.
-- littlecity berlisensi MIT (© Derek Yao). **Kredit wajib**: teks kecil "town: littlecity.io" di pojok bawah setiap video
-  (sudah ada di contoh, `#kredit`), dan sebut littlecity.io di deskripsi unggahan.
-- Jangan memakai nama, logo, atau musik littlecity (`public/music`) sebagai merek video. Kita hanya memakai mesin gambarnya.
-
-### B2. Kota
-- Pilih kota dengan `seed` + `watak` (harbour, marble, castle, market, river, farming, hill, gardens). Catat keduanya di `vo-script.md`:
-  kota yang sama hanya terbentuk dari seed dan watak yang sama, dan **offset kamera tidak boleh dipindah ke kota lain tanpa dicek ulang**.
-- Pilih watak yang sesuai cerita: misteri pelabuhan → `harbour`, desa terpencil → `farming`, kota tua → `castle` atau `hill`.
-- Untuk adegan khusus (rumah tertentu, jalan sepi, satu menara), susun sendiri dengan `kota: b => {...}` (API pembangun littlecity)
-  daripada mencari sudut yang pas di kota generator.
-- `KOTA_.distrik` memberi nama tempat (alun-alun, great-market, housing0, chapel, harbour, …) untuk jangkar bidikan.
-
-### B3. Kamera dan BIDIKAN
-- Format: `{t, waktu, jangkar, k:[P0, P1, L0, L1, fov]}`. P = posisi mata, L = titik yang dilihat, **relatif ke jangkar distrik**.
-  Gerak P0→P1 dan L0→L1 memakai ease in-out.
-- Satuan dunia: 1 = satu kolom grid (peta 48×48). y diukur dari tanah jangkar; tanah level 1 = y 0,8.
-  **Tinggi mata orang ±1,1 di atas tanah**; sudut rendah 0,7–0,8; udara 9–16.
-- Konvensi littlecity: yaw 0 menghadap −z (utara), 90 menghadap −x. Pitch positif = mendongak. Fungsi `mata()` di contoh menghitungnya dari P dan L.
-- fov 50–60 untuk 9:16 (udara 50, jalan 52, sudut rendah 56–60). Lebih dari 65 membuat bangunan dekat melengkung.
-- **Kamera tidak boleh berada di dalam atau menempel pada benda.** Mesin tidak mencegahnya: tembok, pohon, tugu, dan tenda pasar mudah menutupi seluruh layar.
-- Gerakan kamera pelan (dolly ≤ 2 kolom per bidikan pendek). Kota gambar tangan terlihat "goyang" kalau kamera bergerak cepat dekat bangunan.
-
-### B4. Cara memilih sudut (wajib sebelum menulis BIDIKAN)
-1. **Peta tampak atas**: bidikan sementara `k:[[0,27.7,.01],[0,27.7,.01],[0,0,0],[0,0,0],60]` di jangkar, snap satu frame,
-   beri garis grid (pusat gambar = jangkar + 0,5; ±62 px per kolom pada 1080×1920; atas layar = −z, kanan = +x).
+**Cara memilih sudut (wajib sebelum menulis BIDIKAN):**
+1. **Peta tampak atas**: bidikan sementara `k:[[0,27.7,.01],[0,27.7,.01],[0,0,0],[0,0,0],60]` di jangkar, snap satu frame, beri garis grid
+   (pusat gambar = jangkar + 0,5; ±62 px per kolom pada 1080×1920; atas layar = −z, kanan = +x).
 2. Tandai ruang terbuka: alun-alun, lapangan pasar, jalan lebar, dermaga, padang. Kamera setinggi mata hanya boleh berdiri di sana.
-3. Uji beberapa kandidat sekaligus (satu kandidat per detik di halaman sementara), lalu buat lembar kontak dan pilih.
-4. Snap setiap bidikan di **awal, tengah, dan akhir**: benda depan bisa masuk bingkai di tengah gerakan.
+3. Uji beberapa kandidat sekaligus (satu kandidat per detik di halaman sementara di scratchpad), buat lembar kontak, pilih.
+4. Snap setiap bidikan di awal, tengah, dan akhir: benda depan bisa masuk bingkai di tengah gerakan.
 
-### B5. Waktu hari, cuaca, dan suasana
-- Waktu hari per bidikan lewat `jadwalWaktu(t)` (diturunkan dari `waktu` di BIDIKAN). Pergantian waktu terjadi **seketika**,
-  jadi letakkan pergantiannya di batas bidikan atau di balik layar hitam.
-- Malam di littlecity sudah gelap-biru dengan jendela kuning, bintang, dan bulan: itu bahan utama suasana horor.
-  Senja memberi warna kertas krem-oranye yang sendu.
-- Musim dan cuaca (`musim`, `cuaca`: fog, rain, storm, snow, …) **berlaku untuk seluruh video**. Kabut dan hujan belum diuji
-  di kamera mata: snap dulu, dan ukur waktu render sebelum memakainya di video penuh.
-- Gaya gambar littlecity (pastel, garis tinta) **tidak diubah** lewat shader. Suasana seram dibangun dari waktu hari, sudut kamera,
+## 5. Aturan VO
+- Bahasa Inggris, ±60 detik (±150 kata, ±800 karakter), 10 adegan. **Satu paragraf = satu klip = satu adegan** (`assets/audio/vo1.mp3` … `vo10.mp3`).
+- Suara default: **Town Story Narrator** (`PIQKGLU4IzkvudZ9Jh44`, pria agak nasal), model `eleven_v4`, `generations_count` 1.
+  Jangan mengkloning suara kreator lain.
+- Narator selalu Rowan (orang pertama: "I", "my", "me"). Nada tenang, datar, bercerita; kejutan di adegan 8–10.
+  Struktur: aturan kota, ketenangan palsu, tanda aneh, bukti, twist, ancaman penutup.
+- **Dialog dalam tanda kutip lurus `"..."`, dan pembicara disebut di kalimat yang sama sebelum kutipan**: `I said, "..."` (Rowan)
+  atau `he said, "..."` / `the baker said, "..."` (tokoh lain). Tag paksa: `{rowan}"..."` atau `{lain}"..."`.
+- Angka ditulis seperti diucapkan (Forty-eight), supaya waktu per kata cocok dengan takarir.
+- Hasil URL ElevenLabs kedaluwarsa ±2 jam: unduh segera. Poll `creative_get_flow_run_status` sesuai `poll_after_seconds`.
+- Efek suara lewat node sfx (`creative_add_flow_node`, `duration_seconds`) lalu `creative_run_flow_nodes`. Pangkas awal sunyi, atur level.
+  Kredit terbatas: hemat, jangan mengulang generasi.
+- Tulis naskah dengan sadar bahan: kota littlecity punya warga yang lalu-lalang, burung, asap cerobong, perahu, lampu jendela malam, bulan,
+  dan bintang. Pakai itu sebagai "bukti" visual cerita (jendela yang padam, alun-alun yang mendadak kosong, perahu yang tak pulang).
+
+## 6. Aturan mulut (berlaku untuk SEMUA tokoh)
+- Narasi VO **tidak** menggerakkan mulut. Mulut bergerak hanya saat dialog dalam kutipan diucapkan.
+- Jendela waktunya dibuat dengan `.claude/skills/di-kota-ini/karakter/alat/ucapan.py` (naskah.tsv + waktu per kata + daftar awal klip),
+  hasilnya `const UCAP=[...]` ditempel sebelum kode tokoh. Tanpa dialog, `UCAP` kosong. Tinjau peringatan "hanya N/M kata cocok".
+- Warga littlecity berwajah polos. **Sampai tokoh bermulut tersedia**: jangan ambil close-up wajah saat dialog. Ambil dialog dari jauh,
+  dari belakang pembicara, atau dari POV Rowan, dan jangan jadikan wajah warga sebagai momen emosi.
+
+## 7. Waktu hari, cuaca, dan suasana
+- Waktu hari per bidikan lewat kolom `waktu` (`day`, `dusk`, `night`, `dawn`, atau fase 0..1) yang dialirkan ke `jadwalWaktu`.
+  **Pergantian terjadi seketika**: letakkan di batas bidikan atau di balik layar hitam `#hitam`.
+- Lampu jendela, lampu jalan, bintang, dan bulan dinyalakan mesin sendiri saat malam. Malam (biru gelap, jendela kuning) adalah
+  bahan utama suasana horor; senja (kertas krem-oranye) untuk ketenangan palsu.
+- Musim dan cuaca (`musim`, `cuaca`: clear, cloudy, rain, storm, fog, wind, snow) berlaku untuk seluruh video. Sebelum memakai kabut,
+  hujan, atau salju: snap dulu dengan kamera mata dan ukur waktu render 48 frame.
+- **Gaya gambar littlecity tidak diubah** (tanpa shader atau filter warna tambahan). Seram dibangun dari waktu hari, sudut kamera,
   layar hitam, musik, efek suara, dan naskah.
 
-### B6. Determinisme
-- Hidup kota (warga, burung, asap, perahu) disimulasikan oleh `KOTA_.seek(t)` dengan langkah tetap 1/24 detik dari awal,
-  ditambah **pemanasan 20 detik** supaya warga sudah keluar rumah di detik 0. Jangan memanggil simulasi di luar `seek`.
-- Jangan memakai `Math.random()` atau jam di halaman. Semua yang bergerak dihitung dari `t`.
-- Jendela malam dan warga mengikuti jam kota: hasil seek ke detik yang sama selalu sama, ke arah mana pun seek bergerak.
+## 8. Takarir dan tampilan
+- Teks di layar: **satu kata mengikuti VO**, waktu dari data per kata. Buang `[tag]` audio, kosongkan takarir di akhir tiap klip.
+- Angka dan kata kunci boleh dipetakan (`PETA`), misalnya Forty-eight → 48.
+- HUD atau tulisan efek (misalnya "TOK" kuning, hitungan "-1" merah) bila cerita membutuhkannya.
+- **Kredit wajib**: teks kecil "town: littlecity.io" di pojok bawah (`#kredit` di proyek contoh), dan sebut littlecity.io di deskripsi unggahan.
+  Jangan memakai nama, logo, atau musik littlecity sebagai merek video.
+- Default 9:16 (`?r=169` untuk 16:9, bidikan wajib dicek ulang dengan snap).
 
-### B7. Warga dan tokoh
-- Sekarang warga **hidup sendiri** (berjalan, mengobrol, pulang saat malam) dan tidak bisa diarahkan. Pakai sebagai latar keramaian atau kesepian.
-- Tokoh yang harus beraksi tepat waktu (Rowan, penjaga, sosok misterius) menunggu sutradara tokoh ⏳.
-  Sebelum itu ada, tulis cerita yang aksinya bisa ditunjukkan lewat tempat, cahaya, dan POV Rowan, atau minta izin user.
-- Wajah warga polos: jangan pakai close-up wajah sebagai momen emosi sampai Rowan versi littlecity punya ekspresi ⏳.
+## 9. Render — DAFTAR PERIKSA WAJIB
+Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-cepat.md`). **Jika ada butir yang tidak bisa dijalankan,
+BERHENTI dan minta persetujuan user dulu. Jangan memutuskan sendiri untuk melewatinya, dan sebutkan di laporan butir mana yang terpenuhi.**
+- [ ] Aturan 1, **skala `--escala 0.5`**: di bawah rasio piksel 1,5 littlecity otomatis memakai super-sampling 2×, jadi 0,5 × 2 = tepat
+  1080×1920 dengan tepi halus. (`0.667` menggambar 1,33× dan lebih lambat.) Halaman harus membaca `?rs=` (sudah ada di proyek contoh).
+- [ ] Aturan 2, 24 fps (`--fps 24`, kecuali TikTok/Reels diminta 30).
+- [ ] Aturan 3, kota secukupnya: kota susunan sendiri hanya sebesar yang terlihat. Kota generator tidak dipangkas (chunk di luar pandangan sudah dibuang mesin).
+- [ ] Aturan 4, frame diam dipakai ulang untuk layar hitam penuh dan kartu judul.
+- [ ] Musik latar (bagian 10) terpasang di `AUDIO_PLAN.music`.
+- [ ] Waktu render dicatat di `kota-kecil/waktu-render.md` dan dibandingkan dengan baris sebelumnya.
+- [ ] Aturan 5, render paralel: HANYA bila lolos uji 48 frame di mesin ber-GPU. Di container 4 inti tanpa GPU jangan dipakai; laporkan alasannya.
+- Mode draf (bukan hasil akhir): `?ss=1` (garis bergerigi) atau `?tinta=half` (garis kabur) untuk uji gerak cepat.
+- Perubahan audio saja: `--padu-ulang` (tanpa render frame). Render lama dijalankan di latar belakang; segmen `.render-*/` bisa dilanjutkan.
+- Peringatan efek menutup VO (selisih < 6 dB): turunkan `vol` efek di AUDIO_PLAN, remix dengan `--padu-ulang`.
+- Setelah selesai: cek jumlah frame, durasi = `DURATION`, 1080×1920, track audio, tanpa peringatan, kredit terlihat; kirim lewat SendUserFile.
+- Patokan (container 4 inti tanpa GPU, `--escala 0.5`): ±0,57 dtk/frame, jadi video 60 detik ±14 menit. Mac dengan GPU jauh lebih cepat:
+  sambungkan lewat Remote Control bila user mau.
 
-### B8. Struktur proyek
+## 10. Musik latar
+- Setiap video memakai musik latar yang sama dengan seri: `.claude/skills/di-kota-ini/musik/musik-latar.mp3` (182 dtk, file dari user).
+  **Salin** ke `assets/audio/musik-latar.mp3` proyek (jangan dipindah dari skill di-kota-ini).
+- `AUDIO_PLAN.music = {src:'assets/audio/musik-latar.mp3', vol:.13, loop:false, pudar:2}`; lebih dari 182 dtk pakai `loop:true`.
+- Jangan mengunduh musik dari YouTube; user yang menyediakan file.
+- Contoh volume efek yang lolos di samping VO: cetak .15, sting .1–.15, massa .2, pintu .3, gemuruh .25.
+
+## 11. Determinisme dan mesin
+- Hidup kota (warga, burung, asap, perahu) disimulasikan hanya oleh `KOTA_.seek(t)`: langkah tetap 1/24 dtk dari awal, ditambah
+  **pemanasan 20 dtk** supaya warga sudah keluar rumah di detik 0. Jangan memanggil simulasi di luar `seek`.
+- Tidak ada `Math.random()` atau jam di halaman; semua yang bergerak dihitung dari `t`.
+- Mesin: `kota-kecil/mesin/kota-kecil.js` (littlecity pada commit terkunci + `entri/littlecity.patch`). **Jangan mengedit bundle langsung**:
+  ubah `mesin/entri/*`, jalankan `bash kota-kecil/mesin/siapkan.sh`, cek tipe (`npx tsc --noEmit -p kota-video/tsconfig.json` di `.littlecity`),
+  lalu commit bundle barunya. Pakai nama `KOTA_` untuk objek kota di halaman (`KOTA` milik bundle).
+
+## 12. Struktur proyek dan penutup
 ```
 kota-kecil/
-  mesin/                 bundle + sumber entri + siapkan.sh (bersama untuk semua proyek)
+  mesin/                 bundle + entri + siapkan.sh (bersama untuk semua proyek)
   <judul-proyek>/
-    index.html           salinan uji-kamera: memuat ../mesin/kota-kecil.js
-    vo-script.md         seed, watak, tabel 10 adegan (waktu hari + cuaca, naskah)
+    index.html           salinan uji-kamera, memuat ../mesin/kota-kecil.js
+    vo-script.md         seed, watak, tabel 10 adegan (tempat, waktu hari, naskah)
     assets/audio/        vo1..vo10.mp3, voN.json, efek, musik-latar.mp3
-  waktu-render.md        catatan waktu render semua proyek Kota Kecil
+  waktu-render.md        catatan waktu render semua proyek versi littlecity
 ```
-
----
-
-## C. Render — DAFTAR PERIKSA WAJIB (versi Kota Kecil)
-Kerjakan setiap butir. **Jika ada yang tidak bisa dijalankan, BERHENTI dan minta persetujuan user**, lalu sebutkan di laporan butir mana yang terpenuhi.
-
-- [ ] **C1 · Skala render `--escala 0.5`.** Di bawah rasio piksel 1,5, littlecity otomatis memakai super-sampling 2×, jadi 0,5 × 2 = tepat 1080×1920 dengan tepi halus.
-  (`0.667` justru menggambar 1,33×: 0,78 vs 0,57 dtk/frame.) Untuk draf cepat boleh `?ss=1` (garis bergerigi) atau `?tinta=half` (garis kabur), **jangan untuk hasil akhir**.
-- [ ] **C2 · 24 fps** (`--fps 24`), kecuali TikTok/Reels meminta 30.
-- [ ] **C3 · Kota secukupnya.** Kota susunan sendiri hanya sebesar yang terlihat. Kota generator tidak perlu dipangkas, karena chunk di luar pandangan sudah dibuang mesin.
-- [ ] **C4 · Frame diam dipakai ulang** hanya untuk layar hitam penuh dan kartu judul.
-- [ ] **C5 · Musik latar** terpasang di `AUDIO_PLAN.music`.
-- [ ] **C6 · Waktu render dicatat** di `kota-kecil/waktu-render.md` dan dibandingkan dengan baris sebelumnya di laporan akhir.
-- [ ] **C7 · Render paralel** hanya bila lolos uji 48 frame di mesin ber-GPU. Di container 4 inti tanpa GPU tidak dipakai; laporkan alasannya.
-- [ ] **C8 · Pemeriksaan akhir**: jumlah frame, durasi sama dengan `DURATION`, resolusi 1080×1920, track audio, tanpa peringatan `menutup`, lembar kontak dari MP4 akhir, kredit littlecity terlihat.
-
-Perintah:
-```sh
-cd kota-kecil/<proyek>
-node ../../.claude/skills/sulap-motion/scripts/snap.mjs cek 0.5 2 4 --jpg            # cek visual
-python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --escala 0.5 --out <nama>.mp4   # di latar belakang
-python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --out <nama>.mp4 --padu-ulang     # audio saja
-```
-Patokan kecepatan (container 4 inti tanpa GPU, `--escala 0.5`): ±0,57 dtk/frame, jadi video 60 detik (1.440 frame) ±14 menit.
-
----
-
-## D. Yang belum ada (langkah berikutnya)
-1. Rowan versi littlecity: ciri dan warna tetap, wajah dengan ekspresi dasar, dan mulut yang bergerak hanya saat dialog (`UCAP`).
-2. Sutradara tokoh: menaruh, memindah, memutar, dan mengganti pose tokoh per waktu, termasuk warga pilihan dengan `look` tetap.
-3. Uji kabut, hujan, dan salju dengan kamera mata, plus biaya render-nya.
-Sampai butir-butir ini selesai, aturan bertanda ⏳ di atas belum bisa dipenuhi. Sampaikan ke user sebelum memulai cerita yang membutuhkannya.
+- **JANGAN push video hasil render (`*.mp4`).** Kirim lewat SendUserFile. Jangan `git add -f` MP4.
+- Commit dan push sumber (index.html, vo-script.md, aset audio) di branch kerja. Hasil uji sementara berawalan `uji-`.
+- **Jangan memutuskan sendiri**: kalau aturan di skill ini atau aturan user tidak bisa dijalankan, tanya user dulu sebelum menyimpang.
+- Setelah mengubah skill ini, salin ke `~/.claude/skills/kota-kecil` supaya sesi lain memakai versi terbaru.
+  Jangan mengubah skill `di-kota-ini` dari pekerjaan versi littlecity.

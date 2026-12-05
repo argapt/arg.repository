@@ -80,7 +80,7 @@ const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
 gsap.ticker.add(()=>{const t=tl.time();if(t!==tTerakhir)render(t);});
 function start(){tl.play(0);}
 window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start,KOTA:KOTA_};
-window.AUDIO_PLAN={vo:[],sfx:[],music:{src:'../../.claude/skills/di-kota-ini/musik/musik-latar.mp3',vol:.13,loop:false,pudar:1},loops:[]};
+window.AUDIO_PLAN={vo:[],sfx:[],music:{src:'assets/audio/musik-latar.mp3',vol:.13,loop:false,pudar:2},loops:[]};
 
 /* ================= siap: font + shader kota ================= */
 (async()=>{await document.fonts.ready;render(0);for(let i=0;i<60&&!KOTA_.siap();i++){await new Promise(r=>requestAnimationFrame(r));render(0);}
