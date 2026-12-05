@@ -18,13 +18,18 @@ import { buildScenario, scenario, scenarioResolveOptions, type TownBuilder, type
 import { CHARACTERS, CHARACTER_NAMES, type Character } from '@/townmaker/character';
 import { planTown } from '@/townmaker/index';
 import { generateTerrain } from '@/terrain/terrain';
-import { CELL_H, columnIndex } from '@/core/grid';
-import { buatBenda, buatTokoh, WAJAH, ROWAN_WARNA, type DefTokoh, type JenisBenda } from './tokoh';
+import { CELL_H, columnIndex, keyX, keyZ, type CellKey } from '@/core/grid';
+import { buatBenda, buatRuang, buatTokoh, WAJAH, ROWAN_WARNA, type DefTokoh, type JenisBenda } from './tokoh';
+import { JENIS_PERABOT, type OpsiRuang } from './interior';
 import type { TerrainBuilder } from '@/scenario/builder';
 
 type Waktu = 'day' | 'dusk' | 'night' | 'dawn' | number;
 
 export interface OpsiKota {
+  /** Buang domba dan ayam (mereka masuk ke ruang interior dan bidikan). */
+  tanpaHewan?: boolean;
+  /** Kotak sel [x0, z0, x1, z1] yang dikosongkan dari hiasan tanah: alas ruang interior. */
+  kosongkan?: [number, number, number, number][];
   canvas: HTMLCanvasElement;
   /** Ukuran CSS panggung (px). */
   W: number;
@@ -86,7 +91,16 @@ export function buatKota(o: OpsiKota) {
   const built = buildScenario(scn);
   const ropts = scenarioResolveOptions(scn);
   const shape = resolveShape(built.world, built.terrain, ropts);
-  const dressing = resolveDressing(shape, ropts);
+  const dressing0 = resolveDressing(shape, ropts);
+  // Tanpa hewan: domba dan ayam berkeliaran ke padang mana pun (juga ke dalam ruang interior); buang bila diminta.
+  // Kosongkan: kotak [x0, z0, x1, z1] (sel, inklusif) tempat ruang interior berdiri; hiasan tanah (bunga, rumput, batu) di dalamnya dibuang.
+  const diKosong = (at: { cell?: CellKey } | null | undefined) => !!o.kosongkan && !!at && typeof at === 'object' && 'cell' in at && at.cell !== undefined &&
+    o.kosongkan.some(([x0, z0, x1, z1]) => { const x = keyX(at.cell!), z = keyZ(at.cell!); return x >= x0 && x <= x1 && z >= z0 && z <= z1; });
+  const dressing = {
+    ...dressing0,
+    props: dressing0.props.filter((p) => !diKosong(p.at as { cell?: CellKey })),
+    actors: dressing0.actors.filter((a) => !(o.tanpaHewan && (a.type === 'sheep' || a.type === 'chicken')) && !diKosong(a.at as { cell?: CellKey })),
+  };
 
   // 2. Tampilan.
   const view: TownView = createTownView(o.canvas, { preserveDrawingBuffer: true, pixelRatio: o.skala ?? 1, ink: o.tinta ?? 'full', ...(o.ss ? { superSample: o.ss } : {}) });
@@ -136,6 +150,8 @@ export function buatKota(o: OpsiKota) {
     tokoh(def: DefTokoh) { return buatTokoh(view.stage, def, tanah); },
     /** Properti cerita: 'ranjang', 'mesin', 'papan', 'lampu' (warna opsional). */
     benda(jenis: JenisBenda, nama: string, warna?: string) { return buatBenda(view.stage, jenis, nama, tanah, warna); },
+    /** Ruang interior rumah boneka (lantai + 3 dinding, terbuka ke +z; arah memutar). Lihat entri/interior.ts. */
+    ruang(nama: string, opsi: OpsiRuang = {}) { return buatRuang(view.stage, nama, opsi, tanah); },
     watak: infoWatak,
     view,
     /** Kamera perspektif (satuan dunia: x,z = kolom grid, y = level×0,8). */
@@ -153,4 +169,4 @@ export function buatKota(o: OpsiKota) {
 }
 
 declare global { interface Window { KOTA: unknown } }
-window.KOTA = { buatKota, WATAK: CHARACTERS, WAJAH, ROWAN_WARNA };
+window.KOTA = { buatKota, WATAK: CHARACTERS, WAJAH, ROWAN_WARNA, PERABOT: JENIS_PERABOT };

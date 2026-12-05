@@ -51,6 +51,21 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
   bukan dari waktu malam (malam terlalu gelap untuk close-up). Contoh: `kota-kecil/the-miracle-hospital/`.
 - **Properti cerita** `KOTA_.benda(jenis, nama, warna?)` → `atur({x,z,y?,arah,miring,tampak})`: `ranjang` (atas kasur y 0,17, panjang ke +z),
   `mesin` (layar di +z), `papan` (papan protes, pegangan di y 0), `lampu` (lampu gantung), `palang` (papan palang merah), `pintu` (pintu tempel).
+- **Interior (kit sendiri; littlecity tidak punya interior, rumahnya hanya kulit luar)**: `KOTA_.ruang(nama, opsi)` → `atur({x,z,y,arah})` =
+  ruang rumah boneka (lantai + dinding belakang/kiri/kanan, terbuka ke +z tempat kamera). Opsi: `lebar` 3, `dalam` 2,4, `tinggi` 0,8,
+  `dinding`, `luar`, `lantai` (warna), `jenisLantai:'kayu'|'ubin'|'polos'`, `motif:'polos'|'garis'`, `plafon`,
+  `bukaan:[{dinding:'belakang'|'kiri'|'kanan', jenis:'jendela'|'pintu'|'lorong', pos, lebar, ambang, tinggi, warna}]`
+  (jendela = lubang sungguhan, kota di luar tampak). Perabot lewat `KOTA_.benda`: `kasur` (atas 0,15, kepala di −z), `selimut`
+  (tutup tokoh berbaring: y kasur + 0,05), `nakas` (atas 0,16), `lampu-meja`, `lampu-berdiri`, `lampu-plafon` (menyala, ber-halo malam),
+  `kursi` (dudukan 0,115, sandaran di −z), `meja-makan` (0,56 × 0,36, daun 0,21), `sofa`, `lemari`, `rak`, `meja-kerja`, `dapur`, `kulkas`, `tv`,
+  `karpet`, `tanaman`, `tirai` (y = ambang jendela), `bingkai`, `cermin`, `jam` (tempel dinding, y = pusat). Aturan pakai:
+  - Lantai ruang 0,02 di atas tanah (`LT=G+.02`) — kalau sama tinggi, rumput tembus lantai. Perabot dan tokoh diletakkan dari `LT`.
+  - `buatKota({…, tanpaHewan:true, kosongkan:[[x0,z0,x1,z1],…]})`: domba/ayam masuk ke ruang, dan bunga/rumput hias tembus lantai;
+    `kosongkan` membuang hiasan tanah di kotak sel alas ruang. Taruh ruang jauh dari `b.path` (warga berjalan di jalan).
+  - Tokoh duduk di kursi/bangku: `y:LT-.055, pose:'sit'`; duduk di tepi kasur `y:LT-.02`; berbaring di kasur `y:LT+.15`.
+  - Kamera di dalam ruang tetap di bawah tinggi dinding (0,8) atau di depan ruang (+z): kamera yang lebih tinggi melihat rumput di balik dinding.
+  - Malam di dalam ruang memakai waktu mesin apa adanya (tanpa filter, aturan 7); sumber cahaya = perabot menyala (lampu).
+  Contoh dan lembar kontak: `kota-kecil/interior/` (`lembar-interior.jpg`).
 - **Tokoh lain** `KOTA_.tokoh({rupa, nama})`: `rupa` = seed warga (penampilan acak tetap) atau `Look` lengkap
   (`{skin,hair,top,bottom,hairStyle:'short'|'bob'|'bun'|'long'|'bald',hat:'none',hatColor,dress,child:false,scale:.46/.42,girth:1}`).
   Tokoh yang muncul lagi di adegan lain (mis. pemrotes yang sama di ruang bawah tanah) memakai `Look` yang sama.

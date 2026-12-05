@@ -17,6 +17,7 @@ import { poseOf, rigMatrices, type PoseName } from '@/parts/people/pose';
 import type { InstanceHandle, LifeStage } from '@/life/api';
 import { PALETTE } from '@/style/palette';
 import { PERSON } from '@/style/people';
+import { JENIS_PERABOT, meshPerabot, meshRuang, type JenisPerabot, type OpsiRuang } from './interior';
 
 // ───────────────────────────────────────────── Rowan ──
 
@@ -316,9 +317,10 @@ export function buatTokoh(stage: LifeStage, def: DefTokoh, tanah: (x: number, z:
 
 // ───────────────────────────────────────────── benda (properti cerita) ──
 
-export type JenisBenda = 'ranjang' | 'mesin' | 'papan' | 'lampu' | 'palang' | 'pintu' | 'meja' | 'bangku';
+export type JenisBenda = 'ranjang' | 'mesin' | 'papan' | 'lampu' | 'palang' | 'pintu' | 'meja' | 'bangku' | JenisPerabot;
 
 function meshBenda(jenis: JenisBenda, ink: string, warna?: string): MeshData {
+  if ((JENIS_PERABOT as readonly string[]).includes(jenis)) return meshPerabot(jenis as JenisPerabot, ink, warna);
   const b = new MeshBuilder({ ink });
   b.setInk('benda').setPattern(PATTERN.none);
   if (jenis === 'ranjang') {
@@ -397,7 +399,16 @@ function meshBenda(jenis: JenisBenda, ink: string, warna?: string): MeshData {
 }
 
 export function buatBenda(stage: LifeStage, jenis: JenisBenda, nama: string, tanah: (x: number, z: number) => number, warna?: string) {
-  const h = stage.spawnMesh(meshBenda(jenis, `benda-${nama}`, warna), IDENT);
+  return pasangMesh(stage, meshBenda(jenis, `benda-${nama}`, warna), tanah);
+}
+
+/** Ruang rumah boneka dari kit interior (lihat interior.ts). */
+export function buatRuang(stage: LifeStage, nama: string, opsi: OpsiRuang, tanah: (x: number, z: number) => number) {
+  return pasangMesh(stage, meshRuang(opsi, `ruang-${nama}`), tanah);
+}
+
+function pasangMesh(stage: LifeStage, mesh: MeshData, tanah: (x: number, z: number) => number) {
+  const h = stage.spawnMesh(mesh, IDENT);
   let tampak = true;
   const m = new Float32Array(16);
   return {

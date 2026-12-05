@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kota Kecil — Kit interior</title>
+<!--
+  Kit interior: ruang rumah boneka + perabot (KOTA_.ruang, KOTA_.benda), satu bidikan per detik. Kota Kecil: lingkungan + warga dari littlecity.io (MIT, Derek Yao), kamera/bidikan/render
+  mengikuti alur skill di-kota-ini + sulap-motion (kontrak window.OPENER, AUDIO_PLAN, render_mp4.py).
+  ?r=169 = 16:9 · ?rs=0.667 = render cepat · ?debug=1 = panel scrub · ?clean=1 = ditahan untuk ekspor.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@800&display=block" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000;font-family:system-ui,sans-serif}
+#c{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#tak{position:absolute;left:50%;top:var(--ky);transform:translate(-50%,-50%);white-space:nowrap;font:800 var(--ks)/1 Poppins,Arial,sans-serif;color:#fff;letter-spacing:-.01em;
+  text-shadow:6px 0 #141414,-6px 0 #141414,0 6px #141414,0 -6px #141414,4.2px 4.2px #141414,-4.2px 4.2px #141414,4.2px -4.2px #141414,-4.2px -4.2px #141414,0 10px 14px rgba(0,0,0,.5)}
+#hitam{position:absolute;inset:0;background:#000;opacity:0}
+#kredit{position:absolute;right:28px;bottom:22px;font:600 22px/1 system-ui,sans-serif;color:rgba(255,255,255,.55);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#stage{--ky:88%;--ks:100px}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div id="hud"><div id="hitam"></div><div id="tak"></div><div id="kredit">town: littlecity.io</div></div></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="../mesin/kota-kecil.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const TEGAK=q.get('r')!=='169';                              // bawaan 9:16; ?r=169 → 16:9
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
+const RS=Math.min(1,Math.max(.25,+q.get('rs')||1));          // ?rs=0.667 → kanvas WebGL lebih kecil, teks DOM tetap tajam
+const SS=+q.get('ss')||0,TINTA=q.get('tinta')==='half'?'half':'full';   // ?ss=1 super-sampling mati · ?tinta=half garis setengah resolusi
+const DEBUG=q.has('debug'),CLEAN=q.has('clean');
+const cl=x=>Math.max(0,Math.min(1,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function pasStage(){const s=Math.min(innerWidth/W,innerHeight/H),st=$('#stage').style;st.width=W+'px';st.height=H+'px';st.transform=`translate(-50%,-50%) scale(${s})`;}
+pasStage();addEventListener('resize',pasStage);
+if(!TEGAK){$('#stage').style.setProperty('--ky','74%');$('#stage').style.setProperty('--ks','84px');}
+
+const G=.8,LT=G+.02;   /* lantai ruang 0,02 di atas tanah supaya tidak berebut kedalaman dengan rumput */
+/* Tiga ruang berjajar, terbuka ke selatan (+z). Pusat ruang (cx, cz), bagian dalam 3 × 2,4: dinding belakang di cz−1,2. */
+const KM=[10,10],TM=[16,10],KJ=[22,10];
+const SHOTS=[
+ {w:'day', P:[16,11,25],L:[16,G,9.8],f:50},                               // 0 tiga ruang dari atas
+ {w:'day', P:[10.1,1.55,12.9],L:[10,G+.3,9.3],f:50},                         // 1 kamar tidur lebar
+ {w:'night',P:[10.2,LT+.85,10.05],L:[10.75,LT+.18,9.1],f:30,id:'tidur'},        // 2 Rowan berbaring malam, lampu meja
+ {w:'dusk', P:[10.0,G+.42,11.0],L:[10.62,G+.3,9.6],f:30,id:'duduk'},          // 3 Rowan duduk di tepi ranjang senja
+ {w:'day', P:[15.6,1.6,13.6],L:[15.6,G+.3,9.4],f:54},                         // 4 ruang keluarga + makan lebar
+ {w:'day', P:[16.6,LT+.62,12.7],L:[16.6,LT+.26,10.0],f:44,id:'makan'},        // 5 Rowan + Ezra sarapan
+ {w:'night',P:[15.6,1.6,13.6],L:[15.6,G+.3,9.4],f:54,id:'makan'},              // 6 ruang keluarga malam
+ {w:'day', P:[22.1,1.55,12.9],L:[22,G+.3,9.3],f:50},                         // 7 ruang kerja lebar
+ {w:'day', P:[23.0,G+.55,10.25],L:[22.35,G+.26,9.1],f:32,id:'kerja'},         // 8 Rowan di meja kerja
+ {w:'day', P:[9.55,G+.36,10.3],L:[9.4,G+.42,8.0],f:40},                      // 9 dari dalam lewat jendela kamar
+ {w:'dusk', P:[21.4,G+.45,11.1],L:[21.1,G+.33,8.9],f:34,id:'pintu'},          // 10 Rowan di depan pintu
+ {w:'night',P:[22.1,1.5,12.9],L:[22,G+.3,9.3],f:50,id:'kerja'},              // 11 ruang kerja malam
+];
+const DUR=SHOTS.length;
+function bidikanDi(t){const i=Math.min(SHOTS.length-1,Math.floor(t));return [SHOTS[i],t-i];}
+const waktuDi=t=>bidikanDi(Math.max(0,t))[0].w;
+const KOTA_=window.KOTA.buatKota({canvas:$('#c'),W,H,skala:RS,ss:SS,tinta:TINTA,seed:11,tanpaHewan:true,kosongkan:[[8,8,11,11],[14,8,17,11],[20,8,23,11]],jadwalWaktu:waktuDi,pemanasan:10,
+  medan:t=>{t.rect(2,2,30,15,1);},
+  kota:b=>{[[8,4,2,1],[11,4,3,3],[14,4,2,4],[17,4,2,2],[20,4,3,5],[23,4,2,6],[6,7,2,2],[26,7,2,3],[3,13,2,4],[13,14,2,2],[19,14,2,6],[25,13,2,1],[6,11,2,5]].forEach(([x,z,f,c])=>b.house(x,z,{floors:f,w:2,color:c}));
+    b.put('tree',7,4);b.put('tree',26,4);b.put('tree',5,10);b.put('tree',27,11);}});
+
+/* ================= RUANG + PERABOT ================= */
+const RUANG=[
+ KOTA_.ruang('kamar',{dinding:'#cfe0ec',motif:'garis',lantai:'#c99a6c',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-.6},{dinding:'kanan',jenis:'pintu',pos:.3}]}),
+ KOTA_.ruang('keluarga',{dinding:'#f3dfa8',lantai:'#d8a878',bukaan:[{dinding:'belakang',jenis:'jendela',pos:-1.0,ambang:.32,tinggi:.32},{dinding:'kiri',jenis:'lorong',pos:.4},{dinding:'kanan',jenis:'jendela',pos:-.2}]}),
+ KOTA_.ruang('kerja',{dinding:'#d5e4cf',jenisLantai:'ubin',bukaan:[{dinding:'belakang',jenis:'pintu',pos:-.8,warna:'#6f8f9f'},{dinding:'kanan',jenis:'jendela',pos:-.3}]}),
+];
+const BENDA=[];const SELIMUT=KOTA_.benda('selimut','selimut-rowan','#6f8fc9');const pasang=(jenis,x,z,o={},warna)=>BENDA.push([KOTA_.benda(jenis,'p'+BENDA.length,warna),{x,z,y:LT+(o.y||0),arah:o.arah||0}]);
+/* kamar tidur (dinding belakang z 8,8; kiri x 8,5; kanan x 11,5) */
+pasang('kasur',10.7,9.17);pasang('nakas',11.15,8.88);pasang('lampu-meja',11.15,8.88,{y:.16});
+pasang('lemari',8.61,9.6,{arah:90});pasang('tirai',9.4,8.8,{y:.24});pasang('bingkai',10.7,8.8,{y:.5});
+pasang('karpet',10.0,10.25,{},'#9cc3a5');pasang('tanaman',8.75,8.95);pasang('jam',11.5,9.6,{y:.56,arah:270});
+/* ruang keluarga + makan (belakang z 8,8; kiri x 13,5; kanan x 17,5) */
+pasang('sofa',14.85,8.97);pasang('tirai',15.0,8.8,{y:.32},'#9fb8d8');pasang('karpet',14.85,9.75,{},'#d9a35b');
+pasang('dapur',16.55,8.93);pasang('kulkas',17.32,8.93);
+pasang('meja-makan',16.6,10.0);pasang('kursi',16.2,10.0,{arah:90});pasang('kursi',17.0,10.0,{arah:270});
+pasang('lampu-plafon',16.6,10.0);pasang('jam',13.5,9.3,{y:.56,arah:90});pasang('bingkai',14.85,8.8,{y:.6},'#e6a7a0');pasang('tanaman',13.75,10.9);
+/* ruang kerja (belakang z 8,8; kiri x 19,5; kanan x 23,5) */
+pasang('meja-kerja',22.35,8.93);pasang('kursi',22.35,9.28,{arah:180});pasang('rak',19.57,9.5,{arah:90});
+pasang('lampu-berdiri',23.25,9.0);pasang('bingkai',21.95,8.8,{y:.5},'#e2b23c');pasang('cermin',19.5,10.4,{y:.4,arah:90});
+pasang('tanaman',23.2,10.6);pasang('karpet',21.6,10.0,{},'#b9a0c9');
+
+const SK=.46/.42;
+const L=(o)=>Object.assign({hairStyle:'short',hat:'none',hatColor:'#222',dress:false,child:false,scale:SK,girth:1},o);
+const ROWAN=KOTA_.tokoh({rupa:'rowan',nama:'rowan'});
+const EZRA=KOTA_.tokoh({rupa:L({skin:'#f6d2b4',hair:'#d4621a',top:'#3f6fb5',bottom:'#3b3f4a',scale:SK*1.06}),nama:'ezra'});
+const sembunyi=o=>o.atur({x:0,z:0,arah:0,tampak:false});
+function mata(P,L,fov){const dx=L[0]-P[0],dy=L[1]-P[1],dz=L[2]-P[2];return {eye:P,yaw:Math.atan2(-dx,-dz)*180/Math.PI,pitch:Math.atan2(dy,Math.hypot(dx,dz))*180/Math.PI,fov};}
+function adegan(S,u,t){
+  RUANG[0].atur({x:KM[0],z:KM[1],y:LT});RUANG[1].atur({x:TM[0],z:TM[1],y:LT});RUANG[2].atur({x:KJ[0],z:KJ[1],y:LT});
+  BENDA.forEach(([o,a])=>o.atur(a));
+  const id=S.id;
+  if(id==='tidur')ROWAN.atur({x:10.7,z:9.1,y:LT+.15,arah:0,pose:'lie',fase:t,wajah:'netral'});
+  else if(id==='duduk')ROWAN.atur({x:10.7,z:9.55,y:LT-.02,arah:20,pose:'sit',fase:t,wajah:'sedih'});
+  else if(id==='makan')ROWAN.atur({x:16.2-.03,z:10.0,y:LT-.055,arah:90,pose:'sit',fase:t,wajah:'senyum'});
+  else if(id==='kerja')ROWAN.atur({x:22.35,z:9.3,y:LT-.055,arah:180,pose:'sit',fase:t,wajah:'netral'});
+  else if(id==='pintu')ROWAN.atur({x:21.15,z:9.25,y:LT,arah:20,pose:'stand',fase:t,wajah:'curiga'});
+  else sembunyi(ROWAN);
+  if(id==='tidur')SELIMUT.atur({x:10.7,z:9.4,y:LT+.2});else SELIMUT.atur({x:0,z:0,tampak:false});
+  if(id==='makan')EZRA.atur({x:17.0+.03,z:10.0,y:LT-.055,arah:270,pose:'sit',fase:t,wajah:'senyum'});else sembunyi(EZRA);
+  KOTA_.mata(mata(S.P,S.L,S.f));}
+function takarir(){}
+let tTerakhir=-1;
+function render(t){tTerakhir=t;const [S,u]=bidikanDi(t);adegan(S,u,t);KOTA_.seek(t);takarir(t);}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>{const t=tl.time();if(t!==tTerakhir)render(t);});
+function start(){tl.play(0);}
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start,KOTA:KOTA_};
+window.AUDIO_PLAN={vo:[],sfx:[],music:null,loops:[]};
+
+/* ================= siap: font + shader kota ================= */
+(async()=>{await document.fonts.ready;render(0);for(let i=0;i<60&&!KOTA_.siap();i++){await new Promise(r=>requestAnimationFrame(r));render(0);}
+  window.OPENER.ready=true;
+  if(DEBUG){const d=$('#dbg');d.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');
+    sc.oninput=()=>window.OPENER.seek(sc.value/1000*DUR);$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();
+    gsap.ticker.add(()=>{sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';});}
+  if(!CLEAN){tl.eventCallback('onComplete',()=>tl.play(0));start();}})();
+</script>
+</body>
+</html>
