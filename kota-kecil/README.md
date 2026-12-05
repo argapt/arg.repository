@@ -43,11 +43,16 @@ relatif ke `jangkar` (nama distrik). Gerak di antara P0→P1 dan L0→L1 memakai
    cek dengan `snap.mjs` di awal, tengah, dan akhir tiap bidikan (lembar kontak).
 3. Kota susunan generator berbeda per `seed`/`watak`: jangan menyalin offset kamera antarkota tanpa cek ulang.
 
-## Render (aturan render cepat di-kota-ini)
+## Render (aturan render cepat, disesuaikan untuk mesin littlecity)
+**Pakai `--escala 0.5`, bukan 0.667.** Di bawah rasio piksel 1,5 littlecity otomatis memakai super-sampling 2×:
+0.5 × 2 = tepat resolusi keluaran dengan tepi halus (0,57 dtk/frame), sedangkan 0.667 × 2 = 1,33× (0,78 dtk/frame).
+Opsi halaman: `?ss=1|1.5|2` (super-sampling; 1 membuat garis bergerigi), `?tinta=half` (garis kabur; hanya untuk draf).
+Aturan 5 (sembunyikan yang tak terlihat) sudah dikerjakan mesinnya: kota dipotong per chunk dengan frustum culling.
+Aturan 7 (pakai ulang frame diam) jarang berguna: burung, asap, dan warga selalu bergerak.
 ```sh
 cd kota-kecil/<proyek>
 node ../../.claude/skills/sulap-motion/scripts/snap.mjs cek 0.5 2 4 --jpg          # cek visual
-python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --escala 0.667 --out <nama>.mp4
+python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --escala 0.5 --out <nama>.mp4
 ```
 Halaman membaca `?rs=` (kanvas diperkecil, keluaran tetap 1080×1920). MP4 tidak di-push (`*.mp4` di `.gitignore`).
 Catat waktu render di `waktu-render.md`. Cantumkan kredit "town: littlecity.io" (sudah ada di pojok halaman).
