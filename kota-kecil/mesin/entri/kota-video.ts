@@ -18,7 +18,8 @@ import { buildScenario, scenario, scenarioResolveOptions, type TownBuilder, type
 import { CHARACTERS, CHARACTER_NAMES, type Character } from '@/townmaker/character';
 import { planTown } from '@/townmaker/index';
 import { generateTerrain } from '@/terrain/terrain';
-import { columnIndex } from '@/core/grid';
+import { CELL_H, columnIndex } from '@/core/grid';
+import { buatTokoh, WAJAH, ROWAN_WARNA, type DefTokoh } from './tokoh';
 
 type Waktu = 'day' | 'dusk' | 'night' | 'dawn' | number;
 
@@ -121,8 +122,17 @@ export function buatKota(o: OpsiKota) {
     if (w !== waktu) { waktu = w; setWaktu(signals, w); }
   };
 
+  const tanah = (x: number, z: number): number => {
+    const h = built.terrain.height[columnIndex(Math.floor(x), Math.floor(z))] ?? 1;
+    return Math.max(h, 0) * CELL_H;
+  };
+
   return {
     distrik,
+    /** Tinggi permukaan tanah di (x, z), satuan dunia. */
+    tanah,
+    /** Tokoh yang diarahkan per frame (Rowan atau warga pilihan); panggil .atur({...}) di render(t) sebelum seek(t). */
+    tokoh(def: DefTokoh) { return buatTokoh(view.stage, def, tanah); },
     watak: infoWatak,
     view,
     /** Kamera perspektif (satuan dunia: x,z = kolom grid, y = level×0,8). */
@@ -140,4 +150,4 @@ export function buatKota(o: OpsiKota) {
 }
 
 declare global { interface Window { KOTA: unknown } }
-window.KOTA = { buatKota, WATAK: CHARACTERS };
+window.KOTA = { buatKota, WATAK: CHARACTERS, WAJAH, ROWAN_WARNA };

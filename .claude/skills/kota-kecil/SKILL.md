@@ -25,12 +25,14 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
 ## 2. Rowan, tokoh utama
 - Satu tokoh tetap di semua cerita. **Setiap cerita dari sudut pandang Rowan**: Rowan narator (VO orang pertama "I/my") sekaligus tokoh di layar.
   Rowan yang menemukan keanehan dan menyadari twist; penonton hanya tahu apa yang Rowan tahu.
-- Ciri tetap (sama dengan versi kota balok, dibentuk dengan gaya figur littlecity: kepala bulat, garis tinta):
-  rambut oranye `#ee7413` berponi lancip sampai alis, jumper hijau `#2f8a4a` berhoodie dengan resleting atas terbuka dan kaos putih `#f6f5f0`,
-  celana cokelat `#7a4a24`. Jangan diubah antarcerita.
-- Kamera sering memakai sudut Rowan: POV (mata Rowan), dari balik bahu, reaksi wajah.
-- **Sampai Rowan versi littlecity tersedia** (sutradara tokoh belum ada): Rowan hadir lewat POV dan VO saja. Beri tahu user sebelum
-  memulai cerita yang membutuhkan Rowan terlihat di layar.
+- Rowan versi littlecity: figur warga littlecity dengan ciri tetap: rambut oranye `#ee7413` berponi lancip, jumper hijau `#2f8a4a`
+  berhoodie dengan bukaan V kaos putih, celana cokelat `#7a4a24`. **Wajah sederhana: mata titik, alis garis melengkung ∩, mulut garis.**
+  Jangan diubah antarcerita. Kartu karakter dan tabel ekspresi: `karakter/rowan.md`.
+- Pakai `KOTA_.tokoh({rupa:'rowan', nama:'rowan'})` lalu `ROWAN.atur({x, z, arah, pose, fase, wajah, buka})` di `render(t)` **sebelum** `KOTA_.seek(t)`.
+  Tokoh lain yang beraksi juga dibuat dengan `KOTA_.tokoh({rupa:<seed warga>, nama})`; mereka ikut berwajah dan ikut aturan mulut.
+- Ekspresi: `netral, senyum, tegang, kaget, marah, sedih, curiga, seringai, ngantuk`. Pilih per adegan sesuai naskah dan tulis di tabel BIDIKAN.
+- Kamera sering memakai sudut Rowan: POV (mata di `ROWAN.tinggiMata`), dari balik bahu, reaksi wajah (close-up dari depan).
+- Warga littlecity biasa (yang hidup sendiri) tetap berwajah polos; hanya tokoh dari `KOTA_.tokoh` yang berwajah.
 
 ## 3. Kota
 - Kota dibuat dengan `KOTA.buatKota({seed, kota:'tumbuh', watak})`. Watak: `harbour` (pelabuhan), `marble` (kota marmer), `castle` (kastil),
@@ -47,7 +49,9 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
 - Format `BIDIKAN`: `{t, waktu, jangkar, k:[P0, P1, L0, L1, fov]}`. P = posisi mata, L = titik yang dilihat, **relatif ke jangkar distrik**.
   Gerak P0→P1 dan L0→L1 memakai ease in-out. Semua dari `tl.time()`.
 - Satuan dunia: 1 = satu kolom grid (peta 48×48). y dari tanah jangkar (tanah level 1 = y 0,8).
-  **Mata orang ±1,1 di atas tanah**; sudut rendah 0,7–0,8; udara 9–16.
+  **Orang setinggi ±0,46: mata ±0,37 di atas tanah** (`ROWAN.tinggiMata`). Close-up wajah: kamera ±0,8 di depan kepala, fov 34–36;
+  seluruh badan: ±1,3 di depan, setinggi dada (0,3), fov 40; dua tokoh: ±2. Kamera "melayang" setinggi lantai satu: 1,1;
+  sudut rendah ke bangunan 0,7–0,8; udara 9–16.
 - Konvensi littlecity: yaw 0 menghadap −z (utara), 90 menghadap −x; pada yaw 0, **x besar tampak di kanan**. Pitch positif = mendongak.
   Fungsi `mata()` di proyek contoh menghitungnya dari P dan L.
 - fov 50–60 untuk 9:16 (udara 50, jalan 52, sudut rendah 56–60). Di atas 65 bangunan dekat melengkung. 9:16 sempit: mundurkan kamera
@@ -76,20 +80,24 @@ Mesin, API, dan proyek contoh ada di `kota-kecil/` (baca `kota-kecil/README.md` 
 - Hasil URL ElevenLabs kedaluwarsa ±2 jam: unduh segera. Poll `creative_get_flow_run_status` sesuai `poll_after_seconds`.
 - Efek suara lewat node sfx (`creative_add_flow_node`, `duration_seconds`) lalu `creative_run_flow_nodes`. Pangkas awal sunyi, atur level.
   Kredit terbatas: hemat, jangan mengulang generasi.
+- Tulis naskah dengan sadar bahan: wajah tokoh sederhana (9 ekspresi), jadi emosi dibawa juga oleh pose, VO, dan musik.
 - Tulis naskah dengan sadar bahan: kota littlecity punya warga yang lalu-lalang, burung, asap cerobong, perahu, lampu jendela malam, bulan,
   dan bintang. Pakai itu sebagai "bukti" visual cerita (jendela yang padam, alun-alun yang mendadak kosong, perahu yang tak pulang).
 
 ## 6. Aturan mulut (berlaku untuk SEMUA tokoh)
-- Narasi VO **tidak** menggerakkan mulut. Mulut bergerak hanya saat dialog dalam kutipan diucapkan.
+- Narasi VO **tidak** menggerakkan mulut: tokoh memakai wajah dasar (`buka:false`).
+- Mulut bergerak hanya saat dialog dalam kutipan diucapkan: `buka` bergantian buka-tutup (±8 kali per detik, dari `t`) selama jendela
+  dialog tokoh itu, misalnya `const buka = dalamUcap(t,'rowan') && Math.floor(t*8)%2===0`.
 - Jendela waktunya dibuat dengan `.claude/skills/di-kota-ini/karakter/alat/ucapan.py` (naskah.tsv + waktu per kata + daftar awal klip),
-  hasilnya `const UCAP=[...]` ditempel sebelum kode tokoh. Tanpa dialog, `UCAP` kosong. Tinjau peringatan "hanya N/M kata cocok".
-- Warga littlecity berwajah polos. **Sampai tokoh bermulut tersedia**: jangan ambil close-up wajah saat dialog. Ambil dialog dari jauh,
-  dari belakang pembicara, atau dari POV Rowan, dan jangan jadikan wajah warga sebagai momen emosi.
+  hasilnya `const UCAP=[...]` ditempel sebelum kode adegan. Tanpa dialog, `UCAP` kosong. Tinjau peringatan "hanya N/M kata cocok".
+- Wajah dasar saat bicara tetap mengikuti ekspresi adegan (mulut buka berbentuk oval sesuai ekspresi).
 
 ## 7. Waktu hari, cuaca, dan suasana
 - Waktu hari per bidikan lewat kolom `waktu` (`day`, `dusk`, `night`, `dawn`, atau fase 0..1) yang dialirkan ke `jadwalWaktu`.
   **Pergantian terjadi seketika**: letakkan di batas bidikan atau di balik layar hitam `#hitam`.
-- Lampu jendela, lampu jalan, bintang, dan bulan dinyalakan mesin sendiri saat malam. Malam (biru gelap, jendela kuning) adalah
+- Lampu jendela, lampu jalan, bintang, dan bulan dinyalakan mesin sendiri saat malam.
+  **Close-up wajah saat malam terlalu gelap untuk membaca ekspresi**: ambil reaksi wajah saat senja atau fajar, letakkan tokoh dekat
+  jendela atau lampu jalan, atau ganti dengan bidikan seluruh badan bersiluet. Malam (biru gelap, jendela kuning) adalah
   bahan utama suasana horor; senja (kertas krem-oranye) untuk ketenangan palsu.
 - Musim dan cuaca (`musim`, `cuaca`: clear, cloudy, rain, storm, fog, wind, snow) berlaku untuk seluruh video. Sebelum memakai kabut,
   hujan, atau salju: snap dulu dengan kamera mata dan ukur waktu render 48 frame.

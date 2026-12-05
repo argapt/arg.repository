@@ -59,6 +59,16 @@ python3 ../../.claude/skills/sulap-motion/scripts/render_mp4.py . --fps 24 --esc
 Halaman membaca `?rs=` (kanvas diperkecil, keluaran tetap 1080×1920). MP4 tidak di-push (`*.mp4` di `.gitignore`).
 Catat waktu render di `waktu-render.md`. Cantumkan kredit "town: littlecity.io" (sudah ada di pojok halaman).
 
-## Belum ada (langkah berikutnya)
-- Rowan versi littlecity dan mulut yang bergerak saat dialog (warga littlecity berwajah polos).
-- "Sutradara" tokoh: memindah, memutar, dan mengganti pose warga tertentu per waktu (sekarang warga hidup sendiri).
+## Tokoh yang diarahkan (Rowan dan warga pilihan)
+```js
+const ROWAN = K.tokoh({rupa:'rowan', nama:'rowan'});      // atau rupa: <seed warga littlecity>
+ROWAN.atur({x, z, arah:0, pose:'walk', fase, wajah:'kaget', buka:false});   // di render(t), sebelum K.seek(t)
+K.tanah(x, z)        // tinggi tanah; ROWAN.tinggiMata ±0,37 untuk kamera POV
+KOTA.WAJAH           // netral senyum tegang kaget marah sedih curiga seringai ngantuk
+```
+Wajah sederhana: mata titik, alis garis melengkung (∩), mulut garis. Contoh dan lembar ekspresi: `rowan-ekspresi/`.
+Kartu karakter: `.claude/skills/kota-kecil/karakter/rowan.md`.
+
+## Belum ada
+- Tokoh berjalan mengikuti rute otomatis (sekarang posisi diatur per frame dari halaman).
+- Kabut, hujan, dan salju belum diuji dengan kamera mata.
