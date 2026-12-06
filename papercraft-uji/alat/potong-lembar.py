@@ -69,8 +69,11 @@ def main():
         out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
         out[..., :3] = (42, 26, 16)
         out[..., 3] = (alpha * 255).astype(np.uint8)
+        if nama in ('mulut-buka', 'mulut-o'):          # glif berongga: isi bagian dalam dengan merah tua rongga mulut
+            dalam = ndimage.binary_fill_holes(alpha > 0.35) & (alpha <= 0.35)
+            out[dalam] = (110, 32, 26, 255)
         Image.fromarray(out).save(os.path.join(TUJUAN, nama + '.png'))
-        info[nama] = {'x': x0, 'y': y0, 'w': x1 - x0, 'h': y1 - y0}
+        info[nama] = {'x': int(x0), 'y': int(y0), 'w': int(x1 - x0), 'h': int(y1 - y0)}
     with open(os.path.join(TUJUAN, 'potongan.json'), 'w') as f:
         json.dump(info, f, indent=1)
     print(len(info), 'potongan ->', TUJUAN)
