@@ -45,3 +45,24 @@ const doll = bangunBoneka(H, spek);
 H.popup(null, null, { node: doll, height: 3.1, x, z, scale: spek.rangka.skala });
 H.onStep((t) => hidupkanBoneka(doll, t, UCAP, { siapa: 'rowan' }));
 ```
+
+## Rowan dari potongan gambar (lembar karakter kain-kertas)
+
+Versi kedua Rowan dirakit langsung dari lembar karakter bergambar, bukan dari bentuk vektor.
+
+- `karakter/aset/rowan-lembar.png`: lembar sumber (latar sudah transparan).
+- `alat/potong-lembar.py`: memotong lembar menjadi `karakter/aset/potongan/*.png` (rambut depan/belakang, kepala polos,
+  jaket, lengan atas/bawah, paha, betis, sepatu, serta mata/alis/mulut sebagai tinta gelap). Jalankan ulang bila
+  lembarnya diganti; kotak tiap potongan ada di bagian atas skrip.
+- `karakter/rowan-gambar.json`: tata letak. `pos` = pusat potongan dalam piksel lembar (y ke atas dari lantai),
+  `induk` = sendi tempat potongan digantung, `z` = urutan tumpukan (depan = positif). Sendi: leher, bahu, siku,
+  pinggul, lutut (kiri/kanan = sisi layar).
+- `karakter/boneka-gambar.js`: `bonekaGambar(H, spek)` mengubah tiap potongan menjadi kartu kertas (`imageCard`) dan
+  memberi `userData` yang sama dengan boneka vektor, jadi `hidupkanBoneka` (mulut, angguk, napas) dan `stride` (jalan,
+  lutut dan siku ikut menekuk) langsung bekerja. Gambar termuat asinkron: `await doll.userData.siap`.
+- `karakter/rowan-gambar.js`: pembungkus (`rowanGambar(H)`, `hidupkanRowanGambar`).
+- Adegan uji: buka `index.html?boneka=gambar`. Mulut tertutup = `mulut-senyum`, terbuka = `mulut-buka` (bentuk D);
+  ekspresi lain cukup mengganti `gambar` mata/alis/mulut di JSON dengan potongan lain.
+
+Batas: potongan adalah gambar datar, jadi dari samping boneka terlihat tipis seperti boneka kertas sungguhan; tampak
+belakang memakai punggung kraft polos.
