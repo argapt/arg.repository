@@ -15,6 +15,8 @@
 | 11 | **City Volunteer, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.146 | **20 mnt 9 dtk** (13:49:30 → 14:09:39, termasuk padu audio) | **0,56 dtk** |
 | 12 | **The Monday Confession, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.134 | **15 mnt 27 dtk** (06:38:39 → 06:54:06 UTC, termasuk padu audio) | **0,43 dtk** |
 | 13 | The Monday Confession, remix audio (5 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
+| 14 | **The Morgue, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.274 | **15 mnt 22 dtk** (03:59 → 04:15 UTC, termasuk padu audio) | **0,41 dtk** |
+| 15 | The Morgue, remix audio (8 efek diturunkan) | `--padu-ulang` | - | 19 dtk | - |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -28,6 +30,9 @@ Tomorrow's Newspaper (0,76 dtk), dengan setelan sama (tanpa bayangan). Dugaan: b
 
 The Monday Confession (baris 12) ±23% lebih cepat per frame daripada City Volunteer (0,43 vs 0,56 dtk) dan ±43% lebih cepat daripada
 Tomorrow's Newspaper (0,76 dtk), setelan sama. Dugaan: hampir semua bidikan di ruangan kecil (interogasi, lobi, sel) tanpa kota besar.
+
+The Morgue (baris 14) ±5% lebih cepat per frame daripada The Monday Confession (0,41 vs 0,43 dtk) dan ±27% lebih cepat daripada
+City Volunteer (0,56 dtk), setelan sama. Dugaan: kebanyakan bidikan di ruangan tertutup (kamar mayat, arsip gelap, kamar mandi); bidikan kota hanya sedikit.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
