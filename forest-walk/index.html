@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b140d">
+<title>Hutan — top-down pixel forest</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b140d; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none;
+    image-rendering: pixelated; image-rendering: crisp-edges; }
+  #stick { position: fixed; display: none; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(236,232,200,.10) 0 55%, rgba(236,232,200,.22) 56% 60%, rgba(236,232,200,.06) 61%);
+    border: 2px solid rgba(236,232,200,.35); box-sizing: border-box; pointer-events: none; transition: opacity .2s; }
+  #stick.idle { opacity: .45; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: rgba(236,232,200,.55); border: 2px solid rgba(255,255,240,.8);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4); box-sizing: border-box; }
+  #hint { position: fixed; right: 10px; top: 8px; color: rgba(236,232,200,.75); font: 12px/1.4 monospace;
+    text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #err { position: fixed; left: 8px; bottom: 8px; color: #e66; font: 12px/1.4 monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="Hutan: game top-down"></canvas>
+<div id="stick" class="idle"><div id="knob"></div></div>
+<div id="hint">WASD / panah · joystick di layar sentuh</div>
+<pre id="err"></pre>
+<script>
+  addEventListener('error', (e) => { document.getElementById('err').textContent = String(e.message || e); });
+  addEventListener('unhandledrejection', (e) => { document.getElementById('err').textContent = String(e.reason && e.reason.stack || e.reason); });
+  setTimeout(() => { const h = document.getElementById('hint'); if (h) h.style.opacity = '0'; h.style.transition = 'opacity 1s'; }, 6000);
+</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
