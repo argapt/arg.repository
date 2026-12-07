@@ -73,7 +73,33 @@ window.__bonekaSiap = !GAMBAR;
 if (GAMBAR) doll.userData.siap.then(() => { window.__bonekaSiap = true; }, (e) => { console.error(e); window.__bonekaSiap = true; });
 // boneka gambar: wajahnya di 2.65 satuan, jadi skala 1.2 menaruh wajah setinggi wajah boneka vektor (2.28 x 1.4)
 const rowan = popup(null, null, { node: doll, height: GAMBAR ? 4.4 : 3.1, x: ROWAN_AT[0], z: ROWAN_AT[1], scale: GAMBAR ? 1.2 : 1.4, sway: 0.1 });
-H.onStep((t) => hidupkanRowan(doll, t, UCAP));
+
+const JALAN = new URLSearchParams(location.search).get('adegan') === 'jalan';
+const SKALA = GAMBAR ? 1.2 : 1.4;
+// ?adegan=jalan: Rowan berjalan menyusuri jalan (0-5.4 dtk), berhenti dan menoleh ke kamera, lalu bicara sambil
+// mengangkat tangan. Posisi dihitung dari waktu saja (deterministik untuk render).
+const JALAN_DARI = -7.5, JALAN_SELESAI = 5.4, JALAN_KECEPATAN = 1.45;      // satuan dunia per detik
+const halus = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+// jarak tempuh: percepat 0.5 dtk pertama, perlambat 0.6 dtk terakhir (integral kecepatan yang dihaluskan)
+const jarak = (t) => { let d = 0; const n = 200, T = Math.min(t, JALAN_SELESAI); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * T; d += JALAN_KECEPATAN * halus(0, 0.5, u) * (1 - halus(JALAN_SELESAI - 0.6, JALAN_SELESAI, u)) * T / n; } return d; };
+const JALAN_PANJANG = jarak(JALAN_SELESAI);
+const posRowan = (t) => JALAN ? ROWAN_AT[0] + JALAN_DARI * (1 - jarak(t) / JALAN_PANJANG) : ROWAN_AT[0];
+H.onStep((t) => {
+  if (JALAN) {
+    const gait = halus(0, 0.35, t) * (1 - halus(JALAN_SELESAI - 0.5, JALAN_SELESAI + 0.1, t));
+    doll.position.x = (posRowan(t) - ROWAN_AT[0]) / SKALA;
+    doll.rotation.y = 0.55 * (1 - halus(JALAN_SELESAI - 0.3, JALAN_SELESAI + 0.6, t));   // menghadap arah jalan, lalu ke kamera
+    doll.userData.stride(jarak(t), gait);
+    hidupkanRowan(doll, t, UCAP, { diam: gait > 0.02 });
+    // saat bicara: tangan kanan (sisi layar kanan) terangkat dan bergerak kecil mengikuti kalimat
+    const angkat = halus(VO_AT - 0.3, VO_AT + 0.3, t) * (1 - halus(10.1, 10.7, t));
+    if (angkat > 0) {
+      const [, kanan] = doll.userData.arms;
+      kanan.rotation.z = angkat * (0.55 + 0.12 * Math.sin(t * 5.2));
+      kanan.rotation.x = -angkat * 0.25;
+    }
+  } else hidupkanRowan(doll, t, UCAP);
+});
 
 // ---- kamera: pandangan atas (dunia naik) -> meluncur turun ke close-up wajah -> tahan saat bicara --------------------
 const S = 1.4, HEAD_Y = (1.88 + 0.4) * S;                     // tinggi tengah wajah (skala boneka)
@@ -82,6 +108,16 @@ const lerp = (a, b, k) => a + (b - a) * k;
 H.setCameraController((t, dt, ctx) => {
   const ov = window.__camOverride;
   if (ov) { ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix(); ctx.target.set(...ov.look); ctx.camera.position.set(...ov.pos); ctx.camera.lookAt(ctx.target); ctx.setFocus(...ov.look); ctx.fitShadow(ctx.lights, ctx.target); return; }
+  if (JALAN) {   // ikuti Rowan dari depan-samping saat berjalan, lalu mendekat ke wajah saat bicara
+    const rx = posRowan(t), rz = ROWAN_AT[1], k = halus(JALAN_SELESAI - 0.2, VO_AT + 0.8, t);
+    const fy = HEAD_Y - 0.1;
+    const look = [rx + lerp(0.6, 0, k), lerp(2.3, fy, k), rz];
+    const pos = [rx + lerp(3.2, 0.5, k), lerp(3.1, fy + 0.25, k), rz + lerp(10.5, 5.6, k)];
+    ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix();
+    ctx.target.set(...look); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
+    ctx.setFocus(rx, lerp(2.3, fy, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
+    return;
+  }
   const u = glide(t), k = u * u * (3 - 2 * u);
   const [rx, rz] = ROWAN_AT;
   const tx = lerp(0, rx, k), ty = lerp(1.5, HEAD_Y - 0.1, k), tz = lerp(-3, rz, k);

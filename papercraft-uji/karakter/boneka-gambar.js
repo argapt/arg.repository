@@ -94,16 +94,23 @@ export function bonekaGambar(H, spek, { base = new URL('./', import.meta.url), p
     return g;
   });
 
-  // jalan: paha mengayun dari pinggul, lutut menekuk saat kaki di belakang; lengan berlawanan, siku sedikit menekuk
+  // jalan: kaki mengayun dari pinggul (maju-mundur), lutut menekuk saat kaki di belakang; lengan berlawanan dengan
+  // kaki, siku sedikit menekuk; badan naik-turun dua kali per siklus dan bergoyang kecil ke kiri-kanan seperti boneka.
+  // walked = jarak tempuh (satuan dunia), gait 0..1 (0 = berdiri). spek.langkah = panjang satu langkah (default 0.7).
+  const langkah = spek.langkah ?? 0.7;
   const stride = (walked, gait) => {
-    const ph = (walked / 1.2) * Math.PI, a = Math.sin(ph) * 0.45 * gait;
+    const ph = (walked / langkah) * Math.PI, sw = Math.sin(ph), a = sw * 0.42 * gait;
     legs[0].rotation.x = -a; legs[1].rotation.x = a;
+    legs[0].rotation.z = 0.04 * gait * Math.max(0, sw); legs[1].rotation.z = -0.04 * gait * Math.max(0, -sw);
     if (lutut[0]) lutut[0].rotation.x = Math.max(0, a) * 0.9;
     if (lutut[1]) lutut[1].rotation.x = Math.max(0, -a) * 0.9;
-    arms[0].rotation.x = a * 0.7; arms[1].rotation.x = -a * 0.7;
-    if (siku[0]) siku[0].rotation.x = -0.25 * gait;
-    if (siku[1]) siku[1].rotation.x = -0.25 * gait;
-    body.position.y = Math.abs(Math.sin(ph)) * 0.05 * gait;
+    arms[0].rotation.x = a * 1.1; arms[1].rotation.x = -a * 1.1;
+    arms[0].rotation.z = -0.06 * gait; arms[1].rotation.z = 0.06 * gait;
+    if (siku[0]) siku[0].rotation.x = -0.3 * gait;
+    if (siku[1]) siku[1].rotation.x = -0.3 * gait;
+    body.position.y = Math.abs(Math.cos(ph)) * 0.06 * gait;
+    body.rotation.z = sw * 0.035 * gait;
+    head.rotation.z = -sw * 0.03 * gait;
   };
   g.userData = { head, body, arms, legs, mouth, stride, kartu, siap, sendi };
   return g;
