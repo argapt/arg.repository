@@ -111,11 +111,11 @@ H.setCameraController((t, dt, ctx) => {
   if (JALAN) {   // ikuti Rowan dari depan-samping saat berjalan, lalu mendekat ke wajah saat bicara
     const rx = posRowan(t), rz = ROWAN_AT[1], k = halus(JALAN_SELESAI - 0.2, VO_AT + 0.8, t);
     const fy = HEAD_Y - 0.1;
-    const look = [rx + lerp(0.8, 0, k), lerp(2.55, fy - 0.35, k), rz];
-    const pos = [rx + lerp(1.6, 0.4, k), lerp(3.3, fy, k), rz + lerp(12.5, 7.4, k)];
+    const look = [rx + lerp(0.7, 0, k), lerp(2.3, fy - 0.35, k), rz];
+    const pos = [rx + lerp(1.4, 0.4, k), lerp(3.2, fy, k), rz + lerp(8.8, 7.4, k)];   // baris rumah depan di z 13.5: kamera tetap di depannya
     ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix();
     ctx.target.set(...look); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
-    ctx.setFocus(rx, lerp(2.55, fy - 0.35, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
+    ctx.setFocus(rx, lerp(2.3, fy - 0.35, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
     return;
   }
   const u = glide(t), k = u * u * (3 - 2 * u);
