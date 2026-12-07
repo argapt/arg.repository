@@ -6,7 +6,7 @@ import { boxHouse } from 'papercraft/examples/built-ground.js';
 import { glideSchedule } from 'papercraft/lib/paper-motion.js';
 import { createHarness } from './harness.js';
 import { rowanDoll, mulutBuka, hidupkanRowan } from './karakter/rowan-kertas.js';
-import { rowanGambar } from './karakter/rowan-gambar.js';
+import { rowanGambar, rowanGambar2 } from './karakter/rowan-gambar.js';
 
 // ---- palet kota malam -----------------------------------------------------------------------------------------------
 const C = {
@@ -66,9 +66,9 @@ H.lamp(ROWAN_AT[0] + 1.5, 3.2, ROWAN_AT[1] + 3, 0.7, 9);    // lampu kecil yang 
 
 // ---- Rowan: boneka kertas 3D (rambut oranye acak, jumper hoodie hijau terbuka, kaos putih, celana cokelat) ----------
 
-// ?boneka=gambar memakai Rowan dari potongan lembar karakter (karakter/rowan-gambar.json) alih-alih boneka vektor
-const GAMBAR = new URLSearchParams(location.search).get('boneka') === 'gambar';
-const doll = GAMBAR ? rowanGambar(H) : rowanDoll(H);
+// ?boneka=gambar / gambar2 memakai Rowan dari potongan lembar karakter (rowan-gambar.json / rowan-gambar-2.json)
+const BONEKA = new URLSearchParams(location.search).get('boneka'), GAMBAR = BONEKA === 'gambar' || BONEKA === 'gambar2';
+const doll = BONEKA === 'gambar2' ? rowanGambar2(H) : GAMBAR ? rowanGambar(H) : rowanDoll(H);
 window.__bonekaSiap = !GAMBAR;
 if (GAMBAR) doll.userData.siap.then(() => { window.__bonekaSiap = true; }, (e) => { console.error(e); window.__bonekaSiap = true; });
 // boneka gambar: wajahnya di 2.65 satuan, jadi skala 1.2 menaruh wajah setinggi wajah boneka vektor (2.28 x 1.4)

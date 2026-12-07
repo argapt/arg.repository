@@ -64,5 +64,13 @@ Versi kedua Rowan dirakit langsung dari lembar karakter bergambar, bukan dari be
 - Adegan uji: buka `index.html?boneka=gambar`. Mulut tertutup = `mulut-senyum`, terbuka = `mulut-buka` (bentuk D);
   ekspresi lain cukup mengganti `gambar` mata/alis/mulut di JSON dengan potongan lain.
 
+### Lembar 2 (kertas lipat)
+
+- `karakter/aset/rowan-lembar-2.png` (potongan) dan `karakter/aset/rowan-rakit-2.png` (contoh rakitan).
+- `python3 alat/potong-lembar.py 2` -> `karakter/aset/potongan-2/`: rambut depan/belakang, kepala berleher, jaket,
+  lengan baju, tangan, kaki utuh (celana + sepatu, jadi tanpa sendi lutut).
+- `karakter/rowan-gambar-2.json`: badan dari lembar 2, mata/alis/mulut tetap dari lembar 1.
+- Pakai `rowanGambar2(H)` dari `karakter/rowan-gambar.js`, atau buka `index.html?boneka=gambar2`.
+
 Batas: potongan adalah gambar datar, jadi dari samping boneka terlihat tipis seperti boneka kertas sungguhan; tampak
 belakang memakai punggung kraft polos.
