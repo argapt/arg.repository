@@ -4,28 +4,28 @@
  "sumber": "aset/rowan-lembar-2.png",
  "rakitan": "aset/rowan-rakit-2.png",
  "catatan": "Badan dari lembar 2 (aset/potongan-2), mata/alis/mulut dari lembar 1 (aset/potongan). pos = pusat potongan dalam piksel lembar (y ke atas). kiri/kanan = sisi layar. Kaki satu potongan utuh (celana + sepatu), jadi tanpa sendi lutut.",
- "pxPerUnit": 355,
+ "pxPerUnit": 377,
  "dasar": 4,
  "tebal": 0.03,
  "sendi": {
   "leher": {
    "titik": [
     0,
-    860
+    920
    ],
    "z": 0.1
   },
   "bahuKiri": {
    "titik": [
     -182,
-    765
+    825
    ],
    "z": -0.04
   },
   "bahuKanan": {
    "titik": [
     182,
-    765
+    825
    ],
    "z": -0.04
   },
@@ -51,7 +51,7 @@
    "gambar": "aset/potongan-2/jaket.png",
    "pos": [
     0,
-    648
+    708
    ],
    "induk": "badan",
    "z": 0.04
@@ -62,7 +62,7 @@
    "gambar": "aset/potongan-2/lengan-kiri.png",
    "pos": [
     -192,
-    650
+    710
    ],
    "induk": "bahuKiri",
    "putar": -6
@@ -73,7 +73,7 @@
    "gambar": "aset/potongan-2/tangan-kiri.png",
    "pos": [
     -214,
-    478
+    538
    ],
    "induk": "bahuKiri",
    "z": 0.04
@@ -84,7 +84,7 @@
    "gambar": "aset/potongan-2/lengan-kanan.png",
    "pos": [
     192,
-    650
+    710
    ],
    "induk": "bahuKanan",
    "putar": 6
@@ -95,7 +95,7 @@
    "gambar": "aset/potongan-2/tangan-kanan.png",
    "pos": [
     214,
-    478
+    538
    ],
    "induk": "bahuKanan",
    "z": 0.04
@@ -126,7 +126,7 @@
    "gambar": "aset/potongan-2/rambut-belakang.png",
    "pos": [
     0,
-    1092
+    1152
    ],
    "induk": "leher",
    "skala": 1.13,
@@ -138,7 +138,7 @@
    "gambar": "aset/potongan-2/kepala.png",
    "pos": [
     0,
-    1018
+    1078
    ],
    "induk": "leher",
    "skala": 1.05
@@ -149,7 +149,7 @@
    "gambar": "aset/potongan/alis-lengkung.png",
    "pos": [
     -62,
-    1068
+    1128
    ],
    "induk": "leher",
    "skala": 1.4,
@@ -164,7 +164,7 @@
    "gambar": "aset/potongan/alis-lengkung.png",
    "pos": [
     66,
-    1068
+    1128
    ],
    "induk": "leher",
    "skala": 1.4,
@@ -179,7 +179,7 @@
    "gambar": "aset/potongan/mata-bulat.png",
    "pos": [
     -62,
-    1013
+    1073
    ],
    "induk": "leher",
    "skala": 1.6,
@@ -194,7 +194,7 @@
    "gambar": "aset/potongan/mata-bulat.png",
    "pos": [
     66,
-    1013
+    1073
    ],
    "induk": "leher",
    "skala": 1.6,
@@ -209,7 +209,7 @@
    "gambar": "aset/potongan/mulut-senyum.png",
    "pos": [
     2,
-    943
+    1003
    ],
    "induk": "leher",
    "skala": 1.5,
@@ -225,7 +225,7 @@
    "gambar": "aset/potongan-2/rambut-depan.png",
    "pos": [
     0,
-    1122
+    1182
    ],
    "induk": "leher",
    "skala": 1.13,
@@ -237,7 +237,7 @@
    "gambar": "aset/potongan/mulut-buka.png",
    "pos": [
     2,
-    943
+    1003
    ],
    "induk": "leher",
    "skala": 1.3,
