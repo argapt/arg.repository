@@ -88,7 +88,7 @@ H.onStep((t) => {
   if (JALAN) {
     const gait = halus(0, 0.35, t) * (1 - halus(JALAN_SELESAI - 0.5, JALAN_SELESAI + 0.1, t));
     doll.position.x = (posRowan(t) - ROWAN_AT[0]) / SKALA;
-    doll.rotation.y = 0.55 * (1 - halus(JALAN_SELESAI - 0.3, JALAN_SELESAI + 0.6, t));   // menghadap arah jalan, lalu ke kamera
+    doll.rotation.y = 0.85 * (1 - halus(JALAN_SELESAI - 0.3, JALAN_SELESAI + 0.6, t));   // menghadap arah jalan, lalu ke kamera
     doll.userData.stride(jarak(t), gait);
     hidupkanRowan(doll, t, UCAP, { diam: gait > 0.02 });
     // saat bicara: tangan kanan (sisi layar kanan) terangkat dan bergerak kecil mengikuti kalimat
@@ -111,11 +111,11 @@ H.setCameraController((t, dt, ctx) => {
   if (JALAN) {   // ikuti Rowan dari depan-samping saat berjalan, lalu mendekat ke wajah saat bicara
     const rx = posRowan(t), rz = ROWAN_AT[1], k = halus(JALAN_SELESAI - 0.2, VO_AT + 0.8, t);
     const fy = HEAD_Y - 0.1;
-    const look = [rx + lerp(0.6, 0, k), lerp(2.3, fy, k), rz];
-    const pos = [rx + lerp(3.2, 0.5, k), lerp(3.1, fy + 0.25, k), rz + lerp(10.5, 5.6, k)];
+    const look = [rx + lerp(0.8, 0, k), lerp(2.55, fy - 0.35, k), rz];
+    const pos = [rx + lerp(1.6, 0.4, k), lerp(3.3, fy, k), rz + lerp(12.5, 7.4, k)];
     ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix();
     ctx.target.set(...look); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
-    ctx.setFocus(rx, lerp(2.3, fy, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
+    ctx.setFocus(rx, lerp(2.55, fy - 0.35, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
     return;
   }
   const u = glide(t), k = u * u * (3 - 2 * u);
