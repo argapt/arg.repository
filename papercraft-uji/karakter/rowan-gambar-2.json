@@ -17,15 +17,15 @@
   },
   "bahuKiri": {
    "titik": [
-    -200,
-    760
+    -182,
+    765
    ],
    "z": -0.04
   },
   "bahuKanan": {
    "titik": [
-    200,
-    760
+    182,
+    765
    ],
    "z": -0.04
   },
@@ -61,8 +61,8 @@
    "nama": "Lengan baju kiri",
    "gambar": "aset/potongan-2/lengan-kiri.png",
    "pos": [
-    -212,
-    640
+    -192,
+    650
    ],
    "induk": "bahuKiri",
    "putar": -6
@@ -72,8 +72,8 @@
    "nama": "Tangan kiri",
    "gambar": "aset/potongan-2/tangan-kiri.png",
    "pos": [
-    -238,
-    470
+    -214,
+    478
    ],
    "induk": "bahuKiri",
    "z": 0.04
@@ -83,8 +83,8 @@
    "nama": "Lengan baju kanan",
    "gambar": "aset/potongan-2/lengan-kanan.png",
    "pos": [
-    212,
-    640
+    192,
+    650
    ],
    "induk": "bahuKanan",
    "putar": 6
@@ -94,8 +94,8 @@
    "nama": "Tangan kanan",
    "gambar": "aset/potongan-2/tangan-kanan.png",
    "pos": [
-    238,
-    470
+    214,
+    478
    ],
    "induk": "bahuKanan",
    "z": 0.04
@@ -126,10 +126,10 @@
    "gambar": "aset/potongan-2/rambut-belakang.png",
    "pos": [
     0,
-    1078
+    1092
    ],
    "induk": "leher",
-   "skala": 1.04,
+   "skala": 1.13,
    "z": -0.16
   },
   {
@@ -225,10 +225,10 @@
    "gambar": "aset/potongan-2/rambut-depan.png",
    "pos": [
     0,
-    1108
+    1122
    ],
    "induk": "leher",
-   "skala": 1.04,
+   "skala": 1.13,
    "z": 0.07
   },
   {
