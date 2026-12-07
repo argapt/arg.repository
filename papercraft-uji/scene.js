@@ -84,11 +84,15 @@ const halus = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a)
 const jarak = (t) => { let d = 0; const n = 200, T = Math.min(t, JALAN_SELESAI); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * T; d += JALAN_KECEPATAN * halus(0, 0.5, u) * (1 - halus(JALAN_SELESAI - 0.6, JALAN_SELESAI, u)) * T / n; } return d; };
 const JALAN_PANJANG = jarak(JALAN_SELESAI);
 const posRowan = (t) => JALAN ? ROWAN_AT[0] + JALAN_DARI * (1 - jarak(t) / JALAN_PANJANG) : ROWAN_AT[0];
+// berjalan menyerong mendekati kamera: mulai 2.8 satuan lebih jauh, berhenti di ROWAN_AT
+const JALAN_DARI_Z = -2.8;
+const posRowanZ = (t) => JALAN ? ROWAN_AT[1] + JALAN_DARI_Z * (1 - jarak(t) / JALAN_PANJANG) : ROWAN_AT[1];
 H.onStep((t) => {
   if (JALAN) {
     const gait = halus(0, 0.35, t) * (1 - halus(JALAN_SELESAI - 0.5, JALAN_SELESAI + 0.1, t));
     doll.position.x = (posRowan(t) - ROWAN_AT[0]) / SKALA;
-    doll.rotation.y = 0.85 * (1 - halus(JALAN_SELESAI - 0.3, JALAN_SELESAI + 0.6, t));   // menghadap arah jalan, lalu ke kamera
+    doll.position.z = (posRowanZ(t) - ROWAN_AT[1]) / SKALA;
+    doll.rotation.y = 0.75 * (1 - halus(JALAN_SELESAI - 0.3, JALAN_SELESAI + 0.6, t));   // menghadap arah jalan, lalu ke kamera
     doll.userData.stride(jarak(t), gait);
     hidupkanRowan(doll, t, UCAP, { diam: gait > 0.02 });
     // saat bicara: tangan kanan (sisi layar kanan) terangkat dan bergerak kecil mengikuti kalimat
@@ -109,13 +113,13 @@ H.setCameraController((t, dt, ctx) => {
   const ov = window.__camOverride;
   if (ov) { ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix(); ctx.target.set(...ov.look); ctx.camera.position.set(...ov.pos); ctx.camera.lookAt(ctx.target); ctx.setFocus(...ov.look); ctx.fitShadow(ctx.lights, ctx.target); return; }
   if (JALAN) {   // ikuti Rowan dari depan-samping saat berjalan, lalu mendekat ke wajah saat bicara
-    const rx = posRowan(t), rz = ROWAN_AT[1], k = halus(JALAN_SELESAI - 0.2, VO_AT + 0.8, t);
+    const rx = posRowan(t), rz = posRowanZ(t), k = halus(JALAN_SELESAI - 0.2, VO_AT + 0.8, t);
     const fy = HEAD_Y - 0.1;
-    const look = [rx + lerp(0.7, 0, k), lerp(2.3, fy - 0.35, k), rz];
-    const pos = [rx + lerp(1.4, 0.4, k), lerp(3.2, fy, k), rz + lerp(8.8, 7.4, k)];   // baris rumah depan di z 13.5: kamera tetap di depannya
+    const look = [rx + lerp(0.7, 0, k), lerp(2.45, fy - 0.35, k), rz];
+    const pos = [rx + lerp(1.4, 0.4, k), lerp(3.2, fy, k), Math.min(11, rz + lerp(9.4, 7.4, k))];   // baris rumah depan di z 13.5: kamera tetap di depannya
     ctx.camera.near = 0.3; ctx.camera.updateProjectionMatrix();
     ctx.target.set(...look); ctx.camera.position.set(...pos); ctx.camera.lookAt(ctx.target);
-    ctx.setFocus(rx, lerp(2.3, fy - 0.35, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
+    ctx.setFocus(rx, lerp(2.45, fy - 0.35, k), rz + 0.2); ctx.fitShadow(ctx.lights, ctx.target);
     return;
   }
   const u = glide(t), k = u * u * (3 - 2 * u);
