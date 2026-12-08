@@ -17,6 +17,8 @@
 | 13 | The Monday Confession, remix audio (5 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
 | 14 | **The Morgue, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.274 | **15 mnt 22 dtk** (03:59 → 04:15 UTC, termasuk padu audio) | **0,41 dtk** |
 | 15 | The Morgue, remix audio (8 efek diturunkan) | `--padu-ulang` | - | 19 dtk | - |
+| 16 | **The Last Broadcast, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.496 | **20 mnt 1 dtk** (05:58 → 06:18 UTC, termasuk padu audio) | **0,48 dtk** |
+| 17 | The Last Broadcast, remix audio (4 efek diturunkan) | `--padu-ulang` | - | 23 dtk | - |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -33,6 +35,9 @@ Tomorrow's Newspaper (0,76 dtk), setelan sama. Dugaan: hampir semua bidikan di r
 
 The Morgue (baris 14) ±5% lebih cepat per frame daripada The Monday Confession (0,41 vs 0,43 dtk) dan ±27% lebih cepat daripada
 City Volunteer (0,56 dtk), setelan sama. Dugaan: kebanyakan bidikan di ruangan tertutup (kamar mayat, arsip gelap, kamar mandi); bidikan kota hanya sedikit.
+
+The Last Broadcast (baris 16) ±17% lebih lambat per frame daripada The Morgue (0,48 vs 0,41 dtk), setelan sama. Dugaan: lebih banyak
+lampu titik yang aktif bersamaan (studio 4, bunker 3 + lilin, api rumah sakit) dan bidikan kota/peristiwa berkabut yang lebih luas.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
