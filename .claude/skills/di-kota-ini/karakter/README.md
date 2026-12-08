@@ -1,6 +1,7 @@
 # Karakter yang dipakai berulang
 
 - `rowan.js` — definisi Rowan (gaya 11) + helper `mulut()` dan aturan dialog.
+- `wajah.js` — 12 ekspresi tambahan (sedih, menangis, marah, takut, ngeri, curiga, bingung, lega, tertawa, lelah, sinis, kosong); sisipkan sebelum `rowan.js`.
 - `rowan.md` — kartu karakter (ciri, sudut pandang, suara, aturan mulut).
 - `alat/ucapan.py` — membuat `const UCAP=[...]` (jendela waktu dialog) dari naskah VO + hasil Scribe.
 

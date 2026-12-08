@@ -19,8 +19,9 @@ m = 'window.AUDIO_PLAN = window.AUDIO_PLAN ||'
 k = rest.index('/* AUDIO_PLAN The Night Watchman')
 rest = rest[:k] + rd(os.path.join(D, 'audio.js')) + '\n' + rest[rest.index(m):]
 vow = [[[w['text'], w['start'], w['end']] for w in json.load(open(os.path.join(P, f'assets/audio/vo{i}.json')))['words'] if w.get('type', 'word') == 'word'] for i in range(1, 16)]
-ucap = rd(os.path.join(D, 'ucap.js')).strip() + '\n' + rd(os.path.join(ROOT, '.claude/skills/di-kota-ini/karakter/wajah.js'))
+ucap = rd(os.path.join(D, 'ucap.js')).strip()
+wajahx = rd(os.path.join(ROOT, '.claude/skills/di-kota-ini/karakter/wajah.js'))
 rowan = rd(os.path.join(ROOT, '.claude/skills/di-kota-ini/karakter/rowan.js'))
-out = join([head, 'const VOW=' + json.dumps(vow, ensure_ascii=False, separators=(',', ':')) + ';', ucap, rowan, lampu, rd(os.path.join(D, 'tengah.js')), rd(os.path.join(D, 'ekor.js')), rest])
+out = join([head, 'const VOW=' + json.dumps(vow, ensure_ascii=False, separators=(',', ':')) + ';', ucap, wajahx, rowan, lampu, rd(os.path.join(D, 'tengah.js')), rd(os.path.join(D, 'ekor.js')), rest])
 open(os.path.join(P, 'index.html'), 'w', encoding='utf-8').write(out)
 print('index.html', len(out))

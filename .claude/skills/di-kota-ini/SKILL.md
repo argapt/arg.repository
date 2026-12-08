@@ -39,6 +39,15 @@ Rowan yang menemukan keanehan dan menyadari plot twist; penonton hanya tahu apa 
 - Buat jendela waktunya dengan `karakter/alat/ucapan.py` (naskah.tsv + hasil Scribe + daftar `A[i]`), tempel hasilnya `const UCAP=[...]` sebelum `rowan.js`. Tanpa dialog, `UCAP` kosong dan mulut tidak pernah bergerak.
 - Tinjau peringatan "hanya N/M kata cocok" dari alat itu: naskah dan Scribe harus selaras.
 
+## 4a. Ekspresi wajah (21)
+- Bawaan (kepala contoh): `senyum` `netral` `bicara` `napas` `melongo` `teriak` `kaget` `tegang` `seringai`.
+- Tambahan (`karakter/wajah.js`, WAJIB disisipkan sesudah `const UCAP` dan sebelum `rowan.js`; `rakit.py` terbaru di `the-last-broadcast/` sudah melakukannya):
+  `sedih` (kabar buruk) · `menangis` (duka, air mata) · `marah` (konfrontasi) · `takut` (ketegangan, keringat) · `ngeri` (momen twist: mata putih berpupil titik, mulut menganga) ·
+  `curiga` (menyelidiki) · `bingung` · `lega` (ketenangan palsu) · `tertawa` (warga ceria) · `lelah` (penyintas, tokoh tua) · `sinis` (senyum miring) · `kosong` (mata putih tanpa pupil: kesurupan / "bukan dirinya").
+- Pakai sebagai wajah dasar: `taruh(tk,…,'takut')`, `eks(tk,'ngeri')`, atau `mulut(tk,t,'lain','sedih')`. Variasikan ekspresi per bidikan; jangan hanya `tegang`/`kaget`.
+- Poni Rowan menutupi sebagian alis: untuk Rowan utamakan ekspresi yang terbaca dari mata dan mulut (takut, ngeri, sedih, menangis, lega, tertawa, lelah, kosong).
+- Pratinjau semua ekspresi: `python3 uji-wajah/sumber/rakit.py`, lalu snap `uji-wajah/index.html?clean=1&r=169` (`&tk=b` = tokoh berambut klimis).
+
 ## 5. Takarir dan tampilan
 - Teks di layar: **satu kata mengikuti VO**, waktu dari Scribe per kata. Buang `[tag]` audio, kosongkan takarir di akhir tiap klip.
 - Angka dan kata kunci boleh dipetakan (`PETA`), misalnya Forty-eight menjadi 48.
