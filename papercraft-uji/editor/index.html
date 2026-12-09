@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor karakter kertas</title>
+<link rel="icon" href="data:,">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "../" } }</script>
+<style>
+  :root { --bg: #1d1a17; --panel: #26221e; --panel2: #2f2a25; --line: #3d362f; --text: #eee4d2; --muted: #a89c86; --accent: #f0a04b; --sel: #39a7ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.aktif { background: var(--accent); color: #1d1a17; border-color: var(--accent); }
+  button.utama { background: var(--accent); color: #1d1a17; border-color: var(--accent); font-weight: 600; }
+  input[type=number], input[type=text], select { background: #1a1714; border: 1px solid var(--line); border-radius: 5px; padding: 3px 6px; min-width: 0; }
+  input[type=number] { width: 100%; }
+  input[type=color] { width: 30px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: none; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  #app { display: grid; grid-template-rows: 46px 1fr; height: 100%; }
+  header { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header h1 { font: 600 15px Georgia, serif; margin: 0 10px 0 0; color: var(--accent); white-space: nowrap; }
+  header .isi { flex: 1; }
+  #status { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+  #status.galat { color: #ff7a6a; }
+  main { display: grid; grid-template-columns: 270px 1fr 390px; min-height: 0; }
+  aside { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 10px; }
+  aside.kanan { border-right: 0; border-left: 1px solid var(--line); }
+  section { margin-bottom: 14px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 7px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .baris { display: flex; gap: 6px; align-items: center; margin-bottom: 5px; }
+  .baris > label { color: var(--muted); min-width: 64px; }
+  .grid3 { display: grid; grid-template-columns: 64px 1fr 1fr 1fr; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .grid3 > label, .grid2 > label { color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 64px 1fr 64px 1fr; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .tombol { display: flex; flex-wrap: wrap; gap: 5px; }
+  .palet .warna { display: grid; grid-template-columns: 30px 1fr 22px; gap: 6px; align-items: center; margin-bottom: 4px; }
+  .palet .warna span { cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .palet .warna button { padding: 0 4px; color: var(--muted); }
+  #daftar { list-style: none; margin: 0 0 6px; padding: 0; }
+  #daftar li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 5px; cursor: pointer; }
+  #daftar li:hover { background: var(--panel2); }
+  #daftar li.pilih { background: #3b2f22; outline: 1px solid var(--accent); }
+  #daftar li .nama { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #daftar li .induk { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 0 5px; }
+  #daftar li.tersembunyi .nama { opacity: .4; text-decoration: line-through; }
+  #daftar li .mata { border: 0; background: none; padding: 0 2px; color: var(--muted); }
+  .tengah { display: grid; grid-template-rows: 38px 1fr 44px; min-width: 0; min-height: 0; }
+  .alat { display: flex; align-items: center; gap: 5px; padding: 0 10px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; white-space: nowrap; }
+  .alat.bawah { border-bottom: 0; border-top: 1px solid var(--line); }
+  .alat .pemisah { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  .alat label { color: var(--muted); }
+  .layar { position: relative; min-height: 0; }
+  .bantu { position: absolute; left: 10px; bottom: 8px; color: #fff; font-size: 11.5px; background: #0007; padding: 3px 8px; border-radius: 6px; pointer-events: none; }
+  .baris select { flex: 1; min-width: 0; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; background: #2a2622; }
+  #svgwrap { background: #f3ead8; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  #kanvas2d { width: 100%; aspect-ratio: 1; display: block; touch-action: none; user-select: none; }
+  .petunjuk { color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
+  .kosong { color: var(--muted); font-style: italic; }
+  #lembarOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 10px; z-index: 10; }
+  #lembarOverlay img { max-width: 94vw; max-height: 82vh; border-radius: 6px; }
+  .cek { display: flex; align-items: center; gap: 5px; color: var(--text) !important; min-width: 0 !important; }
+  kbd { background: #1a1714; border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Editor karakter kertas</h1>
+    <input type="text" id="namaKarakter" title="Nama karakter" style="width:150px">
+    <button id="bUndo" title="Batal (Ctrl+Z)">↶ Batal</button>
+    <button id="bRedo" title="Ulang (Ctrl+Shift+Z)">↷ Ulang</button>
+    <span class="isi"></span>
+    <span id="status">Memuat…</span>
+    <button id="bMuat" title="Buka file JSON karakter">Buka JSON</button>
+    <button id="bUnduh" title="Unduh JSON karakter">Unduh JSON</button>
+    <button id="bSimpan" class="utama" title="Tulis ke papercraft-uji/karakter/ (perlu alat/server-editor.py)">Simpan ke proyek</button>
+    <input type="file" id="fileJson" accept=".json,application/json" hidden>
+  </header>
+  <main>
+    <aside>
+      <section>
+        <h2>Bagian <span class="tombol"><button id="bTambahBagian" title="Bagian baru">＋</button><button id="bDuplikatBagian" title="Duplikat bagian">⧉</button><button id="bHapusBagian" title="Hapus bagian">🗑</button><button id="bNaik" title="Pindah ke atas">↑</button><button id="bTurun" title="Pindah ke bawah">↓</button></span></h2>
+        <ul id="daftar"></ul>
+      </section>
+      <section class="palet">
+        <h2>Palet warna</h2>
+        <div id="palet"></div>
+        <div class="baris"><input type="text" id="namaWarnaBaru" placeholder="nama warna baru" style="flex:1"><input type="color" id="warnaBaru" value="#c86432"><button id="bTambahWarna">＋</button></div>
+        <p class="petunjuk">Klik ganda nama untuk mengganti nama. Bentuk memakai warna palet, jadi mengganti satu warna mengubah semua bagian yang memakainya.</p>
+      </section>
+      <section>
+        <h2>Rangka</h2>
+        <div id="rangka"></div>
+      </section>
+      <section>
+        <h2>Berkas</h2>
+        <div class="tombol"><button id="bReset" title="Muat ulang karakter/rowan.json dari proyek">Muat Rowan dari proyek</button></div>
+      </section>
+    </aside>
+    <div class="tengah">
+      <div class="alat">
+        <label>Kamera</label>
+        <button data-kamera="depan">Depan</button><button data-kamera="tigaperempat">3/4</button><button data-kamera="samping">Samping</button><button data-kamera="belakang">Belakang</button><button data-kamera="wajah">Wajah</button><button data-kamera="atas">Atas</button>
+        <span class="pemisah"></span>
+        <label for="mood">Cahaya</label>
+        <select id="mood"><option value="day">siang</option><option value="golden">sore</option><option value="dusk">senja</option><option value="night">malam</option></select>
+        <span class="pemisah"></span>
+        <button id="bLembar" title="Lembar karakter: depan, 3/4, samping, belakang, wajah">Lembar PNG</button>
+      </div>
+      <div class="layar"><iframe id="pratinjau" src="preview.html" title="Pratinjau 3D"></iframe><span class="bantu">Seret = putar · roda = zoom · <kbd>Shift</kbd>+seret = naik/turun</span></div>
+      <div class="alat bawah">
+        <label>Mulut</label>
+        <button data-mulut="diam" class="aktif">Diam</button>
+        <button data-mulut="manual">Manual</button>
+        <input type="range" id="bukaMulut" min="0" max="1" step="0.01" value="0.7" style="width:90px">
+        <button data-mulut="ucap">Dialog</button>
+        <button id="bPutar" title="Putar audio dialog dan gerakkan mulut">▶ Putar</button>
+        <button id="bMuatAudio" title="Muat audio (mp3/wav) dan waktu kata (JSON ElevenLabs)">Muat dialog…</button>
+        <input type="file" id="fileAudio" accept="audio/*" hidden><input type="file" id="fileKata" accept=".json,application/json" hidden>
+        <audio id="audio" src="../audio/dialog.mp3" preload="auto"></audio>
+        <span class="pemisah"></span>
+        <label class="cek"><input type="checkbox" id="cekJalan"> Jalan</label>
+      </div>
+    </div>
+    <aside class="kanan" id="panelKanan"></aside>
+  </main>
+</div>
+<div id="lembarOverlay"><img id="lembarImg" alt="Lembar karakter"><div class="tombol"><button id="bUnduhLembar" class="utama">Unduh PNG</button><button id="bTutupLembar">Tutup</button></div></div>
+<script type="module" src="./editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+{
+ "nama": "Rowan (potongan gambar)",
+ "jenis": "gambar",
+ "sumber": "aset/rowan-lembar.png",
+ "catatan": "pos = pusat potongan dalam piksel lembar (y ke atas dari lantai). kiri/kanan = sisi layar. Ekspresi lain ada di aset/potongan (mata-senyum, mata-pejam-*, alis-marah-*, alis-sedih-*, mulut-o, ...).",
+ "pxPerUnit": 210,
+ "dasar": 18,
+ "tebal": 0.03,
+ "sendi": {
+  "leher": {
+   "titik": [
+    0,
+    510
+   ],
+   "z": 0.1
+  },
+  "bahuKiri": {
+   "titik": [
+    -100,
+    462
+   ],
+   "z": -0.04
+  },
+  "sikuKiri": {
+   "titik": [
+    -110,
+    405
+   ],
+   "induk": "bahuKiri",
+   "z": 0.04
+  },
+  "bahuKanan": {
+   "titik": [
+    100,
+    462
+   ],
+   "z": -0.04
+  },
+  "sikuKanan": {
+   "titik": [
+    110,
+    405
+   ],
+   "induk": "bahuKanan",
+   "z": 0.04
+  },
+  "pinggulKiri": {
+   "titik": [
+    -46,
+    305
+   ],
+   "z": -0.03
+  },
+  "lututKiri": {
+   "titik": [
+    -48,
+    208
+   ],
+   "induk": "pinggulKiri",
+   "z": 0.04
+  },
+  "pinggulKanan": {
+   "titik": [
+    46,
+    305
+   ],
+   "z": -0.03
+  },
+  "lututKanan": {
+   "titik": [
+    48,
+    208
+   ],
+   "induk": "pinggulKanan",
+   "z": 0.04
+  }
+ },
+ "bagian": [
+  {
+   "id": "jaket",
+   "nama": "Jaket",
+   "gambar": "aset/potongan/jaket.png",
+   "pos": [
+    0,
+    405
+   ],
+   "induk": "badan",
+   "skala": 0.82,
+   "z": 0.04
+  },
+  {
+   "id": "lenganAtasKiri",
+   "nama": "Lengan atas kiri",
+   "gambar": "aset/potongan/lengan-atas-kiri.png",
+   "pos": [
+    -100,
+    425
+   ],
+   "induk": "bahuKiri",
+   "skala": 0.82
+  },
+  {
+   "id": "lenganBawahKiri",
+   "nama": "Lengan bawah kiri",
+   "gambar": "aset/potongan/lengan-bawah-kiri.png",
+   "pos": [
+    -112,
+    335
+   ],
+   "induk": "sikuKiri",
+   "skala": 0.82
+  },
+  {
+   "id": "lenganAtasKanan",
+   "nama": "Lengan atas kanan",
+   "gambar": "aset/potongan/lengan-atas-kanan.png",
+   "pos": [
+    100,
+    425
+   ],
+   "induk": "bahuKanan",
+   "skala": 0.82
+  },
+  {
+   "id": "lenganBawahKanan",
+   "nama": "Lengan bawah kanan",
+   "gambar": "aset/potongan/lengan-bawah-kanan.png",
+   "pos": [
+    112,
+    335
+   ],
+   "induk": "sikuKanan",
+   "skala": 0.82
+  },
+  {
+   "id": "pahaKiri",
+   "nama": "Paha kiri",
+   "gambar": "aset/potongan/paha-kiri.png",
+   "pos": [
+    -46,
+    262
+   ],
+   "induk": "pinggulKiri",
+   "skala": 0.86
+  },
+  {
+   "id": "betisKiri",
+   "nama": "Betis kiri",
+   "gambar": "aset/potongan/betis-kiri.png",
+   "pos": [
+    -48,
+    160
+   ],
+   "induk": "lututKiri",
+   "skala": 0.86
+  },
+  {
+   "id": "sepatuKiri",
+   "nama": "Sepatu kiri",
+   "gambar": "aset/potongan/sepatu-kiri.png",
+   "pos": [
+    -54,
+    61
+   ],
+   "induk": "lututKiri",
+   "skala": 0.9,
+   "z": 0.04
+  },
+  {
+   "id": "pahaKanan",
+   "nama": "Paha kanan",
+   "gambar": "aset/potongan/paha-kanan.png",
+   "pos": [
+    46,
+    262
+   ],
+   "induk": "pinggulKanan",
+   "skala": 0.86
+  },
+  {
+   "id": "betisKanan",
+   "nama": "Betis kanan",
+   "gambar": "aset/potongan/betis-kanan.png",
+   "pos": [
+    48,
+    160
+   ],
+   "induk": "lututKanan",
+   "skala": 0.86
+  },
+  {
+   "id": "sepatuKanan",
+   "nama": "Sepatu kanan",
+   "gambar": "aset/potongan/sepatu-kanan.png",
+   "pos": [
+    54,
+    62
+   ],
+   "induk": "lututKanan",
+   "skala": 0.9,
+   "z": 0.04
+  },
+  {
+   "id": "rambutBelakang",
+   "nama": "Rambut belakang",
+   "gambar": "aset/potongan/rambut-belakang.png",
+   "pos": [
+    0,
+    655
+   ],
+   "induk": "leher",
+   "skala": 1.08,
+   "z": -0.16
+  },
+  {
+   "id": "kepala",
+   "nama": "Kepala",
+   "gambar": "aset/potongan/kepala.png",
+   "pos": [
+    0,
+    598
+   ],
+   "induk": "leher",
+   "skala": 1.08
+  },
+  {
+   "id": "alisKiri",
+   "nama": "Alis kiri",
+   "gambar": "aset/potongan/alis-lengkung.png",
+   "pos": [
+    -40,
+    622
+   ],
+   "induk": "leher",
+   "skala": 0.8,
+   "z": 0.03,
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0
+  },
+  {
+   "id": "alisKanan",
+   "nama": "Alis kanan",
+   "gambar": "aset/potongan/alis-lengkung.png",
+   "pos": [
+    40,
+    622
+   ],
+   "induk": "leher",
+   "skala": 0.8,
+   "z": 0.03,
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0
+  },
+  {
+   "id": "mataKiri",
+   "nama": "Mata kiri",
+   "gambar": "aset/potongan/mata-bulat.png",
+   "pos": [
+    -40,
+    594
+   ],
+   "induk": "leher",
+   "z": 0.03,
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0
+  },
+  {
+   "id": "mataKanan",
+   "nama": "Mata kanan",
+   "gambar": "aset/potongan/mata-bulat.png",
+   "pos": [
+    40,
+    594
+   ],
+   "induk": "leher",
+   "z": 0.03,
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0
+  },
+  {
+   "id": "mulut",
+   "nama": "Mulut (tutup)",
+   "gambar": "aset/potongan/mulut-senyum.png",
+   "pos": [
+    0,
+    552
+   ],
+   "induk": "leher",
+   "skala": 0.9,
+   "z": 0.03,
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0,
+   "peran": "mulutTutup"
+  },
+  {
+   "id": "rambutDepan",
+   "nama": "Rambut depan",
+   "gambar": "aset/potongan/rambut-depan.png",
+   "pos": [
+    0,
+    678
+   ],
+   "induk": "leher",
+   "skala": 1.05,
+   "z": 0.07
+  },
+  {
+   "id": "mulutBuka",
+   "nama": "Mulut (buka)",
+   "gambar": "aset/potongan/mulut-buka.png",
+   "pos": [
+    0,
+    552
+   ],
+   "induk": "leher",
+   "skala": 0.85,
+   "peran": "mulutBuka",
+   "tebal": 0.012,
+   "bayangan": false,
+   "serat": 0
+  }
+ ]
+}

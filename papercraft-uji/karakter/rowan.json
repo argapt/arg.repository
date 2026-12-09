@@ -1,0 +1,149 @@
+{
+  "nama": "Rowan",
+  "versi": 1,
+  "catatan": "Tokoh utama serial Di kota ini, versi boneka kertas. Rambut oranye acak, jumper hoodie hijau terbuka, kaos putih, celana cokelat.",
+  "palet": {
+    "kulit": "#f1d3b0",
+    "rambut": "#ee7413",
+    "jumper": "#3f8a4a",
+    "jumperSisi": "#357a40",
+    "jumperGaris": "#2c6a36",
+    "kaos": "#f4f1ea",
+    "tali": "#d8d2c4",
+    "celana": "#7a5232",
+    "sepatu": "#2e2420",
+    "solSepatu": "#f0ece4",
+    "mata": "#2a1608",
+    "putih": "#ffffff",
+    "alis": "#b8582a",
+    "pipi": "#e8a88a",
+    "hidung": "#d9a888",
+    "mulut": "#8a3a22",
+    "mulutDalam": "#5a1a14",
+    "lidah": "#d8606a"
+  },
+  "rangka": {
+    "skala": 1.4,
+    "kepala": [0, 1.88, 0],
+    "bahu": { "x": 0.51, "y": 1.98, "z": 0 },
+    "pinggul": { "x": 0.165, "y": 0.95, "z": -0.16 },
+    "mulut": [0, 0.2, 0.158]
+  },
+  "bagian": [
+    {
+      "id": "jumper", "nama": "jumper (depan)", "induk": "badan", "x": 0, "y": 0.78, "z": 0, "w": 0.85, "h": 1.3,
+      "gaya": "lapis", "belakang": { "polos": "$jumper~-0.06" }, "seed": 401,
+      "bentuk": [
+        { "t": "rect", "x": -0.4, "y": 0, "w": 0.8, "h": 1.28, "r": 0.2, "c": "$jumper" },
+        { "t": "poly", "pts": [[-0.14, 1.28], [0.14, 1.28], [0.1, 0.05], [-0.1, 0.05]], "c": "$kaos" },
+        { "t": "rect", "x": -0.16, "y": 0.05, "w": 0.03, "h": 1.2, "c": "$jumperGaris", "cetak": true, "cermin": true },
+        { "t": "rect", "x": -0.4, "y": 0, "w": 0.8, "h": 0.1, "r": 0.04, "c": "$jumperGaris", "cetak": true },
+        { "t": "rect", "x": -0.08, "y": 0.8, "w": 0.02, "h": 0.35, "c": "$tali", "cetak": true, "cermin": true },
+        { "t": "rect", "x": -0.36, "y": 0.22, "w": 0.16, "h": 0.2, "r": 0.04, "c": "$jumperGaris", "cetak": true, "cermin": true }
+      ]
+    },
+    {
+      "id": "jumperSamping", "nama": "jumper (samping)", "induk": "badan", "x": 0, "y": 0.8, "profil": true, "zDepan": 0, "w": 0.5, "h": 1.3,
+      "gaya": "lapis", "seed": 402,
+      "bentuk": [
+        { "t": "rect", "x": -0.22, "y": 0, "w": 0.44, "h": 1.24, "r": 0.18, "c": "$jumperSisi" },
+        { "t": "rect", "x": -0.02, "y": 0.05, "w": 0.04, "h": 1.1, "c": "$jumperGaris", "cetak": true }
+      ]
+    },
+    {
+      "id": "tudung", "nama": "tudung hoodie", "induk": "badan", "x": 0, "y": 1.71, "z": -0.45, "w": 0.9, "h": 0.55,
+      "gaya": "lapis", "seed": 403,
+      "bentuk": [
+        { "t": "ell", "x": 0, "y": 0.25, "rx": 0.42, "ry": 0.28, "c": "$jumper~-0.08" },
+        { "t": "ell", "x": 0, "y": 0.25, "rx": 0.3, "ry": 0.18, "c": "$jumperGaris", "cetak": true }
+      ]
+    },
+    {
+      "id": "kaki", "nama": "kaki (depan)", "induk": "kaki", "x": 0, "y": -0.97, "z": 0, "w": 0.32, "h": 1.0,
+      "gaya": "lapis", "seed": 410,
+      "bentuk": [
+        { "t": "rect", "x": -0.11, "y": 0.18, "w": 0.22, "h": 0.8, "r": 0.05, "c": "$celana" },
+        { "t": "rect", "x": -0.13, "y": 0, "w": 0.26, "h": 0.22, "r": 0.07, "c": "$sepatu" },
+        { "t": "rect", "x": -0.13, "y": 0.02, "w": 0.26, "h": 0.04, "c": "$solSepatu", "cetak": true }
+      ]
+    },
+    {
+      "id": "kakiSamping", "nama": "kaki (samping)", "induk": "kaki", "x": 0, "y": -0.97, "profil": true, "zDepan": 0, "w": 0.45, "h": 1.0,
+      "gaya": "lapis", "seed": 420,
+      "bentuk": [
+        { "t": "rect", "x": -0.1, "y": 0.18, "w": 0.2, "h": 0.8, "r": 0.05, "c": "$celana~-0.08" },
+        { "t": "rect", "x": -0.1, "y": 0, "w": 0.3, "h": 0.22, "r": 0.08, "c": "$sepatu" }
+      ]
+    },
+    {
+      "id": "wajah", "nama": "wajah", "induk": "kepala", "x": 0, "y": 0, "z": 0.09, "w": 0.8, "h": 0.8,
+      "gaya": "lapis", "belakang": { "polos": "$rambut" }, "seed": 404,
+      "bentuk": [
+        { "t": "ell", "x": 0, "y": 0.38, "rx": 0.37, "ry": 0.39, "c": "$kulit" },
+        { "t": "ell", "x": -0.13, "y": 0.4, "rx": 0.075, "ry": 0.085, "c": "$putih", "cetak": true, "cermin": true },
+        { "t": "ell", "x": -0.12, "y": 0.39, "rx": 0.045, "ry": 0.06, "c": "$mata", "cetak": true },
+        { "t": "ell", "x": 0.14, "y": 0.39, "rx": 0.045, "ry": 0.06, "c": "$mata", "cetak": true },
+        { "t": "ell", "x": -0.105, "y": 0.41, "rx": 0.014, "ry": 0.016, "c": "$putih", "cetak": true },
+        { "t": "ell", "x": 0.155, "y": 0.41, "rx": 0.014, "ry": 0.016, "c": "$putih", "cetak": true },
+        { "t": "rect", "x": -0.22, "y": 0.52, "w": 0.15, "h": 0.025, "r": 0.01, "c": "$alis", "cetak": true, "cermin": true },
+        { "t": "ell", "x": -0.24, "y": 0.26, "rx": 0.06, "ry": 0.035, "c": "$pipi", "cetak": true, "cermin": true },
+        { "t": "ell", "x": 0, "y": 0.3, "rx": 0.025, "ry": 0.02, "c": "$hidung", "cetak": true }
+      ]
+    },
+    {
+      "id": "kepalaSamping", "nama": "kepala (samping)", "induk": "kepala", "x": 0, "y": -0.02, "profil": true, "zDepan": 0.09, "w": 0.75, "h": 0.8,
+      "gaya": "lapis", "seed": 405,
+      "bentuk": [
+        { "t": "ell", "x": 0, "y": 0.38, "rx": 0.34, "ry": 0.38, "c": "$kulit~-0.04" },
+        { "t": "ell", "x": -0.12, "y": 0.46, "rx": 0.26, "ry": 0.33, "c": "$rambut" },
+        { "t": "ell", "x": 0.22, "y": 0.38, "rx": 0.03, "ry": 0.045, "c": "$mata", "cetak": true }
+      ]
+    },
+    {
+      "id": "rambut", "nama": "rambut (poni)", "induk": "kepala", "x": 0, "y": 0, "z": 0.17, "w": 1.1, "h": 1.2,
+      "gaya": "gradasi", "seed": 406,
+      "bentuk": [
+        { "t": "poly", "c": "$rambut", "pts": [[-0.44, 0.3], [-0.5, 0.52], [-0.47, 0.72], [-0.38, 0.86], [-0.33, 1.0], [-0.22, 0.95], [-0.12, 1.08], [-0.02, 1.0], [0.08, 1.12], [0.16, 1.0], [0.28, 1.04], [0.33, 0.92], [0.46, 0.8], [0.5, 0.6], [0.45, 0.3], [0.4, 0.5], [0.34, 0.62], [0.27, 0.66], [0.2, 0.58], [0.12, 0.7], [0.04, 0.6], [-0.05, 0.71], [-0.13, 0.6], [-0.21, 0.69], [-0.29, 0.59], [-0.36, 0.66], [-0.4, 0.48]] }
+      ]
+    },
+    {
+      "id": "rambutBelakang", "nama": "rambut (belakang)", "induk": "kepala", "x": 0, "y": 0, "z": -0.32, "w": 1.1, "h": 1.2,
+      "gaya": "gradasi", "seed": 407,
+      "bentuk": [
+        { "t": "poly", "c": "$rambut~-0.06", "pts": [[-0.47, 0.1], [-0.52, 0.5], [-0.45, 0.82], [-0.3, 1.0], [-0.15, 1.06], [0.05, 1.12], [0.2, 1.04], [0.38, 0.95], [0.5, 0.7], [0.5, 0.3], [0.38, 0.05], [0, 0.0]] }
+      ]
+    },
+    {
+      "id": "mulutTutup", "nama": "mulut (tutup)", "induk": "kepala", "peran": "mulutTutup", "x": 0, "y": 0.17, "z": 0.158, "w": 0.2, "h": 0.05,
+      "gaya": "lapis", "seed": 408,
+      "bentuk": [
+        { "t": "rect", "x": -0.08, "y": 0, "w": 0.16, "h": 0.03, "r": 0.015, "c": "$mulut" }
+      ]
+    },
+    {
+      "id": "mulutBuka", "nama": "mulut (buka)", "induk": "mulut", "peran": "mulutBuka", "x": 0, "y": -0.06, "z": 0, "w": 0.18, "h": 0.14,
+      "gaya": "lapis", "seed": 409,
+      "bentuk": [
+        { "t": "ell", "x": 0, "y": 0.06, "rx": 0.075, "ry": 0.06, "c": "$mulutDalam" },
+        { "t": "ell", "x": 0, "y": 0.025, "rx": 0.045, "ry": 0.022, "c": "$lidah", "cetak": true },
+        { "t": "rect", "x": -0.045, "y": 0.1, "w": 0.09, "h": 0.018, "c": "$putih", "cetak": true }
+      ]
+    },
+    {
+      "id": "lengan", "nama": "lengan (depan)", "induk": "lengan", "x": 0, "y": -0.8, "z": 0, "w": 0.3, "h": 0.85,
+      "gaya": "lapis", "seed": 430,
+      "bentuk": [
+        { "t": "rect", "x": -0.1, "y": 0.14, "w": 0.2, "h": 0.66, "r": 0.09, "c": "$jumper" },
+        { "t": "ell", "x": 0, "y": 0.08, "rx": 0.09, "ry": 0.08, "c": "$kulit" }
+      ]
+    },
+    {
+      "id": "lenganSamping", "nama": "lengan (samping)", "induk": "lengan", "x": 0, "y": -0.8, "profil": true, "zDepan": 0, "w": 0.3, "h": 0.85,
+      "gaya": "lapis", "seed": 440,
+      "bentuk": [
+        { "t": "rect", "x": -0.1, "y": 0.14, "w": 0.2, "h": 0.66, "r": 0.09, "c": "$jumperSisi" },
+        { "t": "ell", "x": 0, "y": 0.08, "rx": 0.09, "ry": 0.08, "c": "$kulit" }
+      ]
+    }
+  ]
+}
