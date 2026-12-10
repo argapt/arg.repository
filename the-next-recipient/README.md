@@ -6,7 +6,7 @@ Edit di `sumber/`, lalu `python3 the-next-recipient/sumber/rakit.py`.
 Durasi ±118 detik karena memakai narasi user apa adanya. Rowan tetap narator; di layar Rowan adalah salah satu dari enam pasien
 (ranjang 3). Mara adalah perawat jaga, Dr. Adrian adalah "resipien" di ruang bawah tanah.
 
-Lokasi: gedung Mercy Hill Hospital (malam), bangsal enam ranjang (monitor EKG, tirai, papan klip berisi pesan "WHO IS HE?"),
+Lokasi: gedung Miracle Hospital (malam), bangsal enam ranjang (monitor EKG, tirai, papan klip berisi pesan "WHO IS HE?"),
 ruang arsip (koran "DR. ADRIAN DIES AT 41", enam map "TREATED BY DR. ADRIAN", rekam medis TERMINAL → cap RECOVERED, surat kematian DECEASED),
 kenangan 2014 (bangsal terang, Adrian muda berjas putih), lorong bawah tanah (lampu berkedip, pintu RESTRICTED), ruang mesin
 (Adrian di ranjang miring "RECIPIENT 01", puluhan mesin, selang dengan denyut ungu, kartu identitas, pengeras suara, ranjang kosong "RECIPIENT 02").
