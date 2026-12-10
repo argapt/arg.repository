@@ -20,6 +20,7 @@
 | 16 | **The Last Broadcast, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.496 | **20 mnt 1 dtk** (05:58 → 06:18 UTC, termasuk padu audio) | **0,48 dtk** |
 | 17 | The Last Broadcast, remix audio (4 efek diturunkan) | `--padu-ulang` | - | 23 dtk | - |
 | 18 | **The Next Recipient, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 42 dtk** (04:50 → 05:13 UTC, termasuk padu audio) | **0,48 dtk** |
+| 19 | **The Next Recipient, render ulang penuh** (nama Miracle Hospital) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 46 dtk** (09:10 → 09:33 UTC, termasuk padu audio) | **0,48 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -42,6 +43,8 @@ lampu titik yang aktif bersamaan (studio 4, bunker 3 + lilin, api rumah sakit) d
 
 The Next Recipient (baris 18) sama cepat per frame dengan The Last Broadcast (0,48 vs 0,48 dtk), setelan sama; total 2 mnt 41 dtk lebih lama
 karena 340 frame lebih banyak (118 vs 104 dtk). Dugaan: bangsal dengan 6 tokoh dan ruang mesin (22 mesin, 12 selang, 4 lampu titik) seberat studio dan bunker.
+
+Render ulang The Next Recipient (baris 19) praktis sama dengan baris 18 (22 mnt 46 dtk vs 22 mnt 42 dtk, selisih 4 dtk): hanya teks papan dan kartu yang berubah.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
