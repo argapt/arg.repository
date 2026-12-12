@@ -50,3 +50,21 @@ texWajah=function(nama,kumis){if(!EKS_TAMBAH.includes(nama))return _texWajahAsli
     g.lineWidth=Y(.028);g.beginPath();g.moveTo(X(.46),Y(MY+.01));g.lineTo(X(.54),Y(MY+.01));g.stroke();}
   if(kumis){const ky=MY-.078,kr=.022;g.fillStyle=kumis;g.beginPath();g.ellipse(X(.462),Y(ky),X(.05),Y(kr),-.15,0,7);g.ellipse(X(.538),Y(ky),X(.05),Y(kr),.15,0,7);g.fill();}});};
 EKS.push(...EKS_TAMBAH);
+
+/* ================= MULUT TERPISAH (bicara tanpa mengubah ekspresi) =================
+   Saat dialog, mata dan alis tetap milik ekspresi dasar; hanya area mulut yang diganti bentuk mulut terbuka
+   (3 tingkat: kecil, sedang, lebar) yang berganti ±7,5 kali per detik. Dipakai oleh mulut() di rowan.js. */
+const WAJAH_BICARA={};
+function texWajahBicara(dasar,kumis,lv){const asal=wajah(dasar,kumis).image;
+  return kanvasTeks(512,448,(g,w,h)=>{g.drawImage(asal,0,0,w,h);const X=v=>v*w,Y=v=>v*h,MY=.66,hit='#141414';
+    g.clearRect(X(.335),Y(MY-.11),X(.33),Y(.33));                        // hapus mulut dasar saja (mata & alis di atas Y .55 tetap)
+    const [mw,mh]=[[.042,.026],[.052,.05],[.06,.075]][lv-1],cy=MY+.02;
+    g.fillStyle='#2a0608';g.strokeStyle=hit;g.lineWidth=Y(.022);g.beginPath();g.ellipse(X(.5),Y(cy),X(mw),Y(mh),0,0,7);g.fill();
+    if(lv>1){g.save();g.clip();g.fillStyle='#d4232b';g.beginPath();g.ellipse(X(.5),Y(cy+mh*.9),X(mw*.8),Y(mh*.55),0,0,7);g.fill();
+      g.fillStyle='#f6f3ec';g.fillRect(X(.5-mw*.7),Y(cy-mh),X(mw*1.4),Y(mh*.28));g.restore();}
+    g.beginPath();g.ellipse(X(.5),Y(cy),X(mw),Y(mh),0,0,7);g.stroke();
+    if(kumis){g.fillStyle=kumis;const ky=MY-.078;g.beginPath();g.ellipse(X(.462),Y(ky),X(.05),Y(.022),-.15,0,7);g.ellipse(X(.538),Y(ky),X(.05),Y(.022),.15,0,7);g.fill();}});}
+const wajahBicara=(dasar,kumis='',lv)=>{const k=dasar+'|'+kumis+'|'+lv;return WAJAH_BICARA[k]||(WAJAH_BICARA[k]=texWajahBicara(dasar,kumis,lv));};
+/* lv 0 = mulut tertutup (wajah dasar), 1..3 = terbuka; pola acak tetap per tokoh */
+function bicaraMulut(tk,t,dasar='netral'){const v=hash(Math.floor(t*7.5)*1.7+tk.id*13.1),lv=v<.28?0:v<.52?1:v<.78?2:3;
+  if(!lv){eks(tk,dasar);return;}const nm=dasar+'#'+lv;if(tk.ek!==nm){tk.ek=nm;tk.muka.material.map=wajahBicara(dasar,tk.o.kumis||'',lv);}}

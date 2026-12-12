@@ -101,3 +101,20 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
 - Setelah render, volume efek yang menutup VO (peringatan `menutup`) diturunkan, lalu remix `--padu-ulang`. Contoh yang lolos: cetak .15, sting .1–.15, massa .2, pintu .3, gemuruh .25.
 - **Catat waktu render** (jam mulai, selesai, jumlah frame, dtk/frame) sebagai baris baru di `waktu-render.md`, dan di laporan akhir bandingkan dengan render sebelumnya.
 - Render ditulis dengan `--out nama.mp4` relatif ke folder proyek: jangan mengulang nama folder (sebelumnya terbuat folder bersarang).
+
+## 10. Aturan baru sesudah The Empty Grave (`the-empty-grave/`)
+- **Bicara = mulut saja.** `mulut()` di `rowan.js` sekarang memanggil `bicaraMulut()` (di `wajah.js`): mata, alis, keringat, air mata
+  tetap dari ekspresi dasar; hanya area mulut yang diganti mulut terbuka 3 tingkat. Jadi pilih ekspresi dasar yang cocok
+  (`mulut(ARTHUR,t,'lain','takut')`) dan jangan memanggil `bicara()` lama.
+- **Jalan dan lari** pakai `karakter/gerak.js` (sisipkan sesudah `rowan.js` di `rakit.py`):
+  `tempuh(tk, P3, x0,z0, x1,z1, t0, t, 'jalan'|'lari'|'mengendap'|'santai', ek)` — kecepatan nyata (jalan 4,2, lari 11 satuan/dtk),
+  fase kaki mengikuti jarak (telapak tidak meluncur), tokoh menghadap arah gerak, berhenti di tujuan. Lari: langkah panjang,
+  siku ditekuk, badan condong ke depan. Untuk pose di tempat: `gerakPose(tk, mode, fase)`. Kamera bidikan lari harus ikut bergerak.
+- **Lingkungan dari Polyfork dulu.** Semua bangunan dan properti (perabot, ranjang, lemari, meja, kursi, rak, lemari arsip, pintu sel,
+  peti mati, penyangga/easel, bingkai foto kosong, sekop, api unggun, lentera, nisan, pagar, pohon, ubin jalan/lantai/dinding)
+  dicari dulu di katalog Polyfork (`catalog.json` dari repo lucas-martinic/polyfork-catalog, 4.118 model gratis; GLB di
+  `https://polyfork.dev/cdn/<id>.glb`). Buatan manual hanya untuk yang tidak ada: teks/dokumen cerita, foto wajah tokoh,
+  lubang tanah, kerumunan jauh (instanced), efek api/cahaya. Hanya mesh gratis (CC BY 4.0) yang boleh di-commit; cantumkan kredit
+  di README. Versi HD dan modul `.mjs` jangan di-commit.
+- Pola rakit dengan model: lihat `the-empty-grave/sumber/rakit.py` (GLB disisipkan base64, `window.PF_SIAP`), skala 1 m = 3 satuan,
+  `pf(id, grup, x, z, ry, skala)`. Cek ukuran (bounding box) dan arah depan model dengan snap sebelum menyusun bidikan.
