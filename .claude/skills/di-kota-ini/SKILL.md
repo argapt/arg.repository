@@ -122,3 +122,8 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
   pasangan satu adegan dengan `find_matching`, isi kit dengan `get_kit`, detail/ukuran dengan `get_asset`. Unduh GLB dari URL `glb`.
   Catatan Polyfork: model tampak ±1/3 lebih gelap di bawah ACES tone mapping exposure 1 (kepala proyek contoh memakai ACES);
   naikkan `ex` di MODE adegan berisi model Polyfork bila tampak kusam, uji dengan snap.
+- **Waktu & cuaca**: `lingkungan/cuaca.js` (sisipkan sesudah tengah.js; panggil `cuacaReset()` di awal `render(t)`).
+  MODE baru `hujan`, `salju`, `badai` (+ siang/sore/senja/malam bawaan). Fungsi: `hujan(t,pusat,k)`, `salju(t,pusat,k)`, `debu(t,pusat,k)`,
+  `petir(t,[detik])` (kilat layar + cahaya), `basah(grup,k)`, `lapisSalju(grup,k)`, `goyang(obj,t,k)` (angin),
+  `suasanaAntara('sore','malam',u)` (transisi dalam satu bidikan). Kabut: angka kabut di `cahaya()` per bidikan (mis. [10,90] badai).
+  Suara hujan/guntur/angin dibuat dengan ElevenLabs sfx bila cerita memakainya.
