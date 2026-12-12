@@ -127,3 +127,25 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
   `petir(t,[detik])` (kilat layar + cahaya), `basah(grup,k)`, `lapisSalju(grup,k)`, `goyang(obj,t,k)` (angin),
   `suasanaAntara('sore','malam',u)` (transisi dalam satu bidikan). Kabut: angka kabut di `cahaya()` per bidikan (mis. [10,90] badai).
   Suara hujan/guntur/angin dibuat dengan ElevenLabs sfx bila cerita memakainya.
+
+## 11. Kota/desa utuh dari kit Polyfork (supaya lingkungan tidak hampa)
+Untuk adegan kota, desa, atau jalan ramai, **jangan menyusun bangunan satu per satu**. Bangun ulang tempat utuh dari kit Polyfork:
+1. Pilih kit yang cocok dengan cerita (`list_kits`; contoh teruji: Frontier Town, 589 penempatan). Ambil dengan `get_kit`:
+   URL zip hanya berlaku 15 menit, jadi unduh segera ke folder baru yang kosong (bukan ke repo), lalu ekstrak.
+2. Di `rakit.py`: `from kit_tanam import tanam` (dari `lingkungan/`), lalu sisipkan `tanam('<folder kit>')` sebelum GLTFLoader.
+   Hasilnya `KIT_DATA` (GLB base64 tanpa tokoh kit), `KIT_LAYOUT`, `KIT_ORANG` (titik orang), `KIT_LAMPU`.
+   Salin GLB yang dipakai ke `assets/` proyek bila ingin bisa dirakit ulang tanpa kit (GLB gratis CC BY 4.0; `.mjs` jangan di-commit).
+3. Sisipkan `lingkungan/kota-kit.js` sesudah tengah.js. `const KOTAK=kotaKit(asal,{redup:{'street-tile|spoil':.72}})` membangun
+   seluruh tata letak kit di grup `KOTAK.grup` (skala ×3, tersembunyi bawaan seperti `grp`). Semua bagian statis **digabung per material**
+   (589 objek menjadi beberapa draw call), jadi waktu render tidak naik banyak. `terrain.glb` dipakai apa adanya (matriksnya sudah di file).
+   Jangan beri nama `KK` (itu pembuat keyframe kamera).
+4. **Tokoh bawaan kit (koboi, sheriff, warga Polyfork) tidak dipakai.** Titiknya (`KOTAK.titik`, meter kit `[x,y,z,ryDerajat]`) diisi
+   warga kita: `isiWarga(KOTAK, daftarTokoh, t, ek, lewat, titik)`. Saring titik yang ada di dalam ruangan atau tertutup;
+   `lewat` = indeks tokoh yang sedang dipakai adegan.
+5. Lampu kit: `KOTAK.lampu` (paling banyak `maksLampu`, bawaan 4). Terlalu banyak PointLight bisa membuat shader gagal.
+   Nyalakan saat senja/malam: `KOTAK.lampu.forEach(L=>L.intensity=1.6)`.
+6. Supaya terasa ramai di layar: taruh warga dan properti (gerobak, kuda, peti) **dekat kamera** di bidikan dekat, beri 2–4 pejalan
+   `tempuh()` di latar, dan pilih sudut yang menampilkan jalan utama. Susun ulang bidikan mengikuti denah kit
+   (misalnya letak gereja/bank di kit bisa berbeda dari naskah). Cek semua bidikan dengan snap dan lembar kontak.
+7. Catatan teruji: ubin jalan kit tampak pucat dan bergaris di bawah ACES (gelapkan lewat `redup`); skala `s` di LAYOUT bisa
+   angka atau `[x,y,z]` (sudah ditangani). Ukuran HTML naik ±16 MB untuk satu kit (wajar).
