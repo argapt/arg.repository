@@ -21,6 +21,7 @@
 | 17 | The Last Broadcast, remix audio (4 efek diturunkan) | `--padu-ulang` | - | 23 dtk | - |
 | 18 | **The Next Recipient, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 42 dtk** (04:50 → 05:13 UTC, termasuk padu audio) | **0,48 dtk** |
 | 19 | **The Next Recipient, render ulang penuh** (nama Miracle Hospital) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 46 dtk** (09:10 → 09:33 UTC, termasuk padu audio) | **0,48 dtk** |
+| 20 | **The Empty Grave, penuh** (model Polyfork disisipkan, 33 GLB) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.590 | **23 mnt 41 dtk** (09:58 → 10:22 UTC, termasuk padu audio) | **0,55 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -45,6 +46,8 @@ The Next Recipient (baris 18) sama cepat per frame dengan The Last Broadcast (0,
 karena 340 frame lebih banyak (118 vs 104 dtk). Dugaan: bangsal dengan 6 tokoh dan ruang mesin (22 mesin, 12 selang, 4 lampu titik) seberat studio dan bunker.
 
 Render ulang The Next Recipient (baris 19) praktis sama dengan baris 18 (22 mnt 46 dtk vs 22 mnt 42 dtk, selisih 4 dtk): hanya teks papan dan kartu yang berubah.
+
+The Empty Grave (baris 20) 0,55 dtk/frame, ±14% lebih lambat per frame daripada The Next Recipient (0,48): model Polyfork (gedung frontier, ±80 nisan, ±260 pelayat instanced) lebih berat daripada balok buatan sendiri, sesuai uji Polyfork sebelumnya (0,56). Total tetap mirip (23 mnt 41 dtk vs 22 mnt 42 dtk) karena frame lebih sedikit (2.590 vs 2.836). Peringatan sfx-laci menutup VO diperbaiki (vol .2→.1) lewat --padu-ulang.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
