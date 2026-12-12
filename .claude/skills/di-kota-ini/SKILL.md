@@ -118,3 +118,7 @@ Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-c
   di README. Versi HD dan modul `.mjs` jangan di-commit.
 - Pola rakit dengan model: lihat `the-empty-grave/sumber/rakit.py` (GLB disisipkan base64, `window.PF_SIAP`), skala 1 m = 3 satuan,
   `pf(id, grup, x, z, ry, skala)`. Cek ukuran (bounding box) dan arah depan model dengan snap sebelum menyusun bidikan.
+- **Konektor MCP Polyfork** (bila tersambung): cari model dengan `search_assets` (q, `compact: true`, ukuran nyata `size_m`),
+  pasangan satu adegan dengan `find_matching`, isi kit dengan `get_kit`, detail/ukuran dengan `get_asset`. Unduh GLB dari URL `glb`.
+  Catatan Polyfork: model tampak ±1/3 lebih gelap di bawah ACES tone mapping exposure 1 (kepala proyek contoh memakai ACES);
+  naikkan `ex` di MODE adegan berisi model Polyfork bila tampak kusam, uji dengan snap.
