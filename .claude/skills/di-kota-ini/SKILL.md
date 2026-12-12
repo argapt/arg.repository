@@ -1,0 +1,103 @@
+---
+name: di-kota-ini
+description: Aturan kerja membuat video cerita bergaya 11 "Di kota ini" (In this town, kota balok 3D ala Roblox) di atas skill sulap-motion — horor/misteri dengan plot twist, voice over bahasa Inggris, takarir satu kata, tokoh utama bernama Rowan (rambut oranye berponi lancip, jaket jumper hijau berhoodie, celana cokelat) dan semua cerita dari sudut pandang Rowan, aturan mulut hanya bergerak saat dialog, dan aturan render cepat. Pakai setiap kali user meminta video "di kota ini", "in this town", cerita kota balok/Roblox, atau menyebut Rowan, tokoh utama, narator kota balok, atau serial horor kota ini, walaupun kata "skill" tidak disebut.
+---
+
+# Di kota ini (gaya 11) — aturan kerja
+
+Skill ini melengkapi `sulap-motion` (muat skill itu juga: kontrak `window.OPENER`, `AUDIO_PLAN`, render, snap).
+Proyek contoh yang sudah jadi dan teruji: `the-night-watchman/` (index.html, vo-script.md, assets/audio). **Mulai proyek baru dengan menyalin
+`the-night-watchman/index.html` lalu mengganti adegan, bukan dari nol.**
+
+## 1. Alur kerja
+1. **Tawarkan 3 ide** dari sudut pandang Rowan (hook, apa yang Rowan lihat atau temukan, plot twist satu kalimat). User memilih satu.
+2. **Tulis naskah VO** (bagian 3), tabel 10 adegan di `vo-script.md`: adegan, cahaya, naskah.
+3. **Buat suara** dengan ElevenLabs (bagian 3), lalu transkripsi tiap klip dengan Scribe untuk waktu per kata.
+4. **Rakit `index.html`** dari proyek contoh: konstanta waktu dari durasi VO, tabel kamera `BIDIKAN`, takarir, HUD, `AUDIO_PLAN`.
+5. **Cek visual dengan `snap.mjs`** (dari dalam folder proyek) sebelum render penuh. Susun lembar kontak dan nilai dengan mata.
+6. **Render sesuai aturan render cepat** (bagian 6), kirim MP4 ke user, commit dan push.
+
+## 2. Rowan, tokoh utama
+Satu tokoh tetap di semua cerita. **Setiap cerita dari sudut pandang Rowan**: Rowan narator (VO orang pertama "I/my") sekaligus tokoh yang terlihat di layar.
+Rowan yang menemukan keanehan dan menyadari plot twist; penonton hanya tahu apa yang Rowan tahu. Kamera sering memakai sudut Rowan (POV, dari balik bahu, reaksi wajah).
+- Rambut oranye `#ee7413` (gaya `rowan`: poni lancip sampai alis, tanpa duri lain; dibuat di `karakter/rowan.js`), jaket jumper hijau berhoodie (resleting atas dibuka, kaos putih di dalam), celana cokelat. Jangan diubah antarcerita.
+- Kode: `karakter/rowan.js` (membuat `ROWAN` dan helper `mulut()`). Sisipkan tepat sesudah fungsi `bicara()` di `index.html`.
+- Kartu karakter: `karakter/rowan.md`.
+
+## 3. Aturan VO
+- Bahasa Inggris, ±60 detik (±150 kata, ±800 karakter), 10 adegan. **Satu paragraf = satu klip = satu adegan** (`assets/audio/vo1.mp3` … `vo10.mp3`).
+- Suara default: **Town Story Narrator** (`PIQKGLU4IzkvudZ9Jh44`, suara rancangan "A", pria agak nasal), model `eleven_v4`, `generations_count` 1. Jangan mengkloning suara kreator lain.
+- Narator selalu Rowan (orang pertama: "I", "my", "me"). Nada: tenang, datar, bercerita; kejutan di adegan 8–10. Struktur: aturan kota, ketenangan palsu, tanda aneh, bukti, twist, ancaman penutup.
+- **Dialog dalam tanda kutip lurus `"..."`, dan pembicara disebut di kalimat yang sama sebelum kutipan**: `I said, "..."` (Rowan) atau `he said, "..."` / `the watchman said, "..."` (tokoh lain). Tag paksa: `{rowan}"..."` atau `{lain}"..."`.
+- Jumlah kata di klip dan angka (misalnya Forty-eight) ditulis seperti diucapkan, supaya Scribe cocok dengan takarir.
+- Hasil URL ElevenLabs kedaluwarsa ±2 jam: unduh segera. Poll `creative_get_flow_run_status` sesuai `poll_after_seconds`.
+- Efek suara dibuat lewat node sfx (`creative_add_flow_node`, `duration_seconds`) lalu `creative_run_flow_nodes`. Pangkas awal sunyi dan atur level (kentongan +7 dB dengan gema, loop malam +16 dB, 10 detik). Kredit gratis terbatas: hemat, jangan mengulang generasi.
+
+## 4. Aturan mulut (berlaku untuk SEMUA tokoh)
+- Narasi VO **tidak** menggerakkan mulut. Wajah dasar saja (`netral`, `senyum`, `tegang`, `seringai`, ...). Jangan memanggil `bicara()` langsung.
+- Mulut bergerak hanya saat dialog dalam kutipan diucapkan: pakai `mulut(tokoh, t, 'rowan'|'lain', wajahDasar)`.
+- Buat jendela waktunya dengan `karakter/alat/ucapan.py` (naskah.tsv + hasil Scribe + daftar `A[i]`), tempel hasilnya `const UCAP=[...]` sebelum `rowan.js`. Tanpa dialog, `UCAP` kosong dan mulut tidak pernah bergerak.
+- Tinjau peringatan "hanya N/M kata cocok" dari alat itu: naskah dan Scribe harus selaras.
+
+## 4a. Ekspresi wajah (21)
+- Bawaan (kepala contoh): `senyum` `netral` `bicara` `napas` `melongo` `teriak` `kaget` `tegang` `seringai`.
+- Tambahan (`karakter/wajah.js`, WAJIB disisipkan sesudah `const UCAP` dan sebelum `rowan.js`; `rakit.py` terbaru di `the-last-broadcast/` sudah melakukannya):
+  `sedih` (kabar buruk) · `menangis` (duka, air mata) · `marah` (konfrontasi) · `takut` (ketegangan, keringat) · `ngeri` (momen twist: mata putih berpupil titik, mulut menganga) ·
+  `curiga` (menyelidiki) · `bingung` · `lega` (ketenangan palsu) · `tertawa` (warga ceria) · `lelah` (penyintas, tokoh tua) · `sinis` (senyum miring) · `kosong` (mata putih tanpa pupil: kesurupan / "bukan dirinya").
+- Pakai sebagai wajah dasar: `taruh(tk,…,'takut')`, `eks(tk,'ngeri')`, atau `mulut(tk,t,'lain','sedih')`. Variasikan ekspresi per bidikan; jangan hanya `tegang`/`kaget`.
+- Poni Rowan menutupi sebagian alis: untuk Rowan utamakan ekspresi yang terbaca dari mata dan mulut (takut, ngeri, sedih, menangis, lega, tertawa, lelah, kosong).
+- Pratinjau semua ekspresi: `python3 uji-wajah/sumber/rakit.py`, lalu snap `uji-wajah/index.html?clean=1&r=169` (`&tk=b` = tokoh berambut klimis).
+
+## 5. Takarir dan tampilan
+- Teks di layar: **satu kata mengikuti VO**, waktu dari Scribe per kata. Buang `[tag]` audio, kosongkan takarir di akhir tiap klip.
+- Angka dan kata kunci boleh dipetakan (`PETA`), misalnya Forty-eight menjadi 48.
+- Tulisan "TOK" kuning di setiap pukulan kentongan. HUD hitung (misalnya "46 LIGHTS ON") dengan penurunan merah "-1".
+- Cahaya per adegan lewat `suasana('siang'|'sore'|'senja'|'malam')`. Lampu jendela menyala atau padam lewat `lampu()`, layar hitam lewat overlay `#hitam`.
+- Default 9:16 (`?r=169` untuk 16:9). Semua gerak dihitung dari `tl.time()` (deterministik).
+
+## 6. Render — DAFTAR PERIKSA WAJIB
+Sebelum render penuh, kerjakan setiap butir berikut (rincian di `aturan-render-cepat.md`). **Jika ada butir yang tidak bisa dijalankan, BERHENTI dan minta persetujuan user dulu. Jangan memutuskan sendiri untuk melewatinya, dan sebutkan di laporan butir mana yang terpenuhi.**
+- [ ] Aturan 1, 720p: `render_mp4.py . --escala 0.667` (kanvas WebGL diperkecil, keluaran tetap 1080×1920). Halaman harus membaca `?rs=` (sudah ada di `the-night-watchman/index.html`; proyek baru yang disalin darinya otomatis punya).
+- [ ] Aturan 2, 24 fps (`--fps 24`, kecuali TikTok/Reels diminta 30).
+- [ ] Aturan 4, bayangan hanya di adegan yang butuh.
+- [ ] Aturan 5, matikan lampu titik dan objek yang tidak terlihat per adegan.
+- [ ] Aturan 7, frame diam dipakai ulang.
+- [ ] Musik latar (bagian 10) terpasang di `AUDIO_PLAN.music`.
+- [ ] Waktu render dicatat dan dibandingkan (bagian 10, `waktu-render.md`).
+- [ ] Aturan 8, render paralel: HANYA bila mesin mendukung (di container 4 inti tanpa GPU terukur tidak lebih cepat, jadi jangan dipakai; uji 48 frame dulu bila ragu, dan laporkan alasannya).
+- Render paralel (hanya bila lolos uji): `render_mp4.py . --fps 24 --escala 0.667 --dari A --sampai B --tanpa-audio --out parte-N.mp4` untuk N rentang yang sama panjang (jalankan di latar belakang), sambung dengan `ffmpeg -f concat -safe 0 -i daftar.txt -c copy`, lalu padukan audio: `render_mp4.py . --fps 24 --out nama.mp4 --padu-ulang`.
+- Container tanpa GPU ±2,7 dtk per frame di 1080p. Mac M1 jauh lebih cepat: sambungkan lewat Remote Control bila user mau.
+- Perubahan audio saja: `--padu-ulang` (detik, tanpa render frame).
+- Jalankan render lama di latar belakang (sleep di foreground diblokir). Segmen 10 detik tersimpan di `.render-*/`, jadi bisa dilanjutkan.
+- Peringatan sting/efek menutup VO (selisih < 6 dB): turunkan `vol` efek di AUDIO_PLAN, remix dengan `--padu-ulang`.
+- Setelah selesai: cek jumlah frame, durasi, track audio, tanpa peringatan; kirim lewat SendUserFile.
+
+## 7. Jebakan kamera (pelajaran dari proyek contoh)
+- Pada pandangan menghadap +z, x lebih kecil tampak di kanan layar.
+- 9:16 jauh lebih sempit: framing lebar dari 16:9 terpotong; naikkan fov atau mundurkan kamera.
+- Hindari kamera dari belakang kepala tokoh; arahkan dari depan. Pastikan tokoh lain tidak menutupi jendela atau wajah.
+- Cek setiap bidikan dengan snap, terutama close-up wajah (jangan terlalu dekat) dan adegan di dalam kamar.
+- Nama konstanta di kode contoh bisa bertabrakan (`WB` adalah array warna batu); pakai nama baru yang unik.
+
+## 8. Penutup tiap pekerjaan
+- **JANGAN push video hasil render (`*.mp4`) ke GitHub.** `.gitignore` repo sudah mengabaikan `*.mp4`; kirim video ke user lewat SendUserFile saja. Jangan `git add -f` MP4.
+- Commit dan push sumber (index.html, sumber/, vo-script.md, aset audio) di branch kerja. Hasil uji sementara berawalan `uji-`.
+- **Jangan memutuskan sendiri**: kalau aturan di skill ini atau aturan user tidak bisa dijalankan, tanya user dulu sebelum menyimpang.
+- Setelah mengubah skill, salin ke `~/.claude/skills/di-kota-ini` supaya sesi lain memakai versi terbaru.
+
+## 9. Pelajaran dari The Extra Plate (`the-extra-plate/`)
+- Struktur proyek: `sumber/` (konstanta.js, ucap.js, tengah.js, ekor.js, audio.js) + `sumber/rakit.py` yang merakit `index.html` dari kepala `the-night-watchman/index.html`. Edit di `sumber/`, lalu `python3 the-extra-plate/sumber/rakit.py`. `rakit.py` memotong AUDIO_PLAN bawaan contoh.
+- Waktu per kata datang dari hasil poll `creative_get_flow_run_status` (tidak perlu Scribe, hemat kredit). Simpan sebagai `voN.json` `{'words':[...]}`.
+- Ruang makan: lantai LY=.35, dudukan kursi SEAT=1.85, permukaan meja TOP=2.95 (nilai lebih tinggi membuat tokoh tenggelam). Tokoh tinggi 5,3; `duduk(tk,alas)` meletakkan kaki di alas-1,5·skala.
+- Satu ruang dipakai ulang untuk rumah Rowan dan tiga rumah tetangga lewat slot jendela di dinding depan (x -2.6..2.6, y 2.4..6.4 pada z=+7); warna dinding diganti per rumah. Beri nama grup unik (`RMAKAN`, bukan `RUANG`).
+- 9:16: maksimal 2–3 tokoh duduk dalam satu bingkai. `tBata` adalah fungsi, sedangkan `tBeton`, `tKayu`, `tPapan`, `tRumput`, `tTrotoar`, `tDaun` adalah tekstur.
+- `UCAP` harus `const` dan dideklarasikan SEBELUM `rowan.js`.
+- Cek semua bidikan dengan lembar kontak sebelum render penuh.
+
+## 10. Musik latar dan catatan waktu render (aturan user, berlaku untuk SEMUA video di kota ini)
+- **Setiap video memakai musik latar yang sama**: `musik/musik-latar.mp3` (lagu "In this town - Dreamcore Roblox Nostalgia", file dari user, 182 dtk, disimpan di git atas permintaan user). Salin ke `assets/audio/musik-latar.mp3` proyek baru.
+- Pasang di AUDIO_PLAN: `music:{src:'assets/audio/musik-latar.mp3',vol:.13,loop:false,pudar:2}`. Volume .13 sudah diuji bersama VO; kalau lebih panjang dari 182 dtk pakai `loop:true`.
+- Jangan mengunduh musik dari YouTube (403 dan melanggar ToS); user yang menyediakan file.
+- Setelah render, volume efek yang menutup VO (peringatan `menutup`) diturunkan, lalu remix `--padu-ulang`. Contoh yang lolos: cetak .15, sting .1–.15, massa .2, pintu .3, gemuruh .25.
+- **Catat waktu render** (jam mulai, selesai, jumlah frame, dtk/frame) sebagai baris baru di `waktu-render.md`, dan di laporan akhir bandingkan dengan render sebelumnya.
+- Render ditulis dengan `--out nama.mp4` relatif ke folder proyek: jangan mengulang nama folder (sebelumnya terbuat folder bersarang).

@@ -1,0 +1,50 @@
+# Catatan waktu render (container 4 inti, tanpa GPU)
+
+| # | Video / proses | Setelan | Frame | Waktu | Per frame |
+|---|---|---|---|---|---|
+| 1 | Night Watchman, uji 8 detik | 1080p, 30 fps, 1 proses | 240 | 11 mnt 06 dtk | 2,8 dtk |
+| 2 | Night Watchman, penuh | 1080p, 30 fps, 1 proses | 1.906 | 84,8 mnt | 2,67 dtk |
+| 3 | The Extra Plate, penuh | 1080p, 24 fps, 4 proses paralel | 1.636 | 71,8 mnt | 2,63 dtk (gabungan) |
+| 4 | Uji 720p (`--escala 0.667`) | 24 fps | 48 | 86 dtk | 1,8 dtk |
+| 5 | Pembanding 1080p | 24 fps | 48 | 132 dtk | 2,75 dtk |
+| 6 | Uji bayangan hidup / mati | 720p | 48 | 82 / 70 dtk | 1,7 / 1,45 dtk |
+| 7 | **Tomorrow's Newspaper, penuh** | 720p→1080×1920, 24 fps, 1 proses, bayangan per bidikan, + musik latar | 1.736 | **21 mnt 54 dtk** (05:49:15 → 06:11:09, termasuk padu audio ±30 dtk) | **0,76 dtk** |
+| 8 | Tomorrow's Newspaper, remix audio | `--padu-ulang` | - | ±30 dtk | - |
+| 9 | **The Miracle Hospital, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 1.647 | **17 mnt 34 dtk** (10:02:52 → 10:20:26, termasuk padu audio) | **0,64 dtk** |
+| 10 | The Miracle Hospital, remix audio (4 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
+| 11 | **City Volunteer, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.146 | **20 mnt 9 dtk** (13:49:30 → 14:09:39, termasuk padu audio) | **0,56 dtk** |
+| 12 | **The Monday Confession, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.134 | **15 mnt 27 dtk** (06:38:39 → 06:54:06 UTC, termasuk padu audio) | **0,43 dtk** |
+| 13 | The Monday Confession, remix audio (5 efek diturunkan) | `--padu-ulang` | - | ±30 dtk | - |
+| 14 | **The Morgue, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.274 | **15 mnt 22 dtk** (03:59 → 04:15 UTC, termasuk padu audio) | **0,41 dtk** |
+| 15 | The Morgue, remix audio (8 efek diturunkan) | `--padu-ulang` | - | 19 dtk | - |
+| 16 | **The Last Broadcast, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.496 | **20 mnt 1 dtk** (05:58 → 06:18 UTC, termasuk padu audio) | **0,48 dtk** |
+| 17 | The Last Broadcast, remix audio (4 efek diturunkan) | `--padu-ulang` | - | 23 dtk | - |
+| 18 | **The Next Recipient, penuh** | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 42 dtk** (04:50 → 05:13 UTC, termasuk padu audio) | **0,48 dtk** |
+| 19 | **The Next Recipient, render ulang penuh** (nama Miracle Hospital) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.836 | **22 mnt 46 dtk** (09:10 → 09:33 UTC, termasuk padu audio) | **0,48 dtk** |
+
+Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
+daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
++ banyak bidikan malam dengan sedikit objek. Musik latar tidak menambah waktu render frame (hanya pada padu audio).
+
+The Miracle Hospital (baris 9) ±16% lebih cepat per frame daripada Tomorrow's Newspaper (0,64 vs 0,76 dtk), dengan setelan yang sama
+kecuali bayangan dimatikan di semua bidikan.
+
+City Volunteer (baris 11) ±12% lebih cepat per frame daripada The Miracle Hospital (0,56 vs 0,64 dtk) dan ±26% lebih cepat daripada
+Tomorrow's Newspaper (0,76 dtk), dengan setelan sama (tanpa bayangan). Dugaan: banyak bidikan dalam ruangan kecil dan ruang gelap dengan sedikit objek.
+
+The Monday Confession (baris 12) ±23% lebih cepat per frame daripada City Volunteer (0,43 vs 0,56 dtk) dan ±43% lebih cepat daripada
+Tomorrow's Newspaper (0,76 dtk), setelan sama. Dugaan: hampir semua bidikan di ruangan kecil (interogasi, lobi, sel) tanpa kota besar.
+
+The Morgue (baris 14) ±5% lebih cepat per frame daripada The Monday Confession (0,41 vs 0,43 dtk) dan ±27% lebih cepat daripada
+City Volunteer (0,56 dtk), setelan sama. Dugaan: kebanyakan bidikan di ruangan tertutup (kamar mayat, arsip gelap, kamar mandi); bidikan kota hanya sedikit.
+
+The Last Broadcast (baris 16) ±17% lebih lambat per frame daripada The Morgue (0,48 vs 0,41 dtk), setelan sama. Dugaan: lebih banyak
+lampu titik yang aktif bersamaan (studio 4, bunker 3 + lilin, api rumah sakit) dan bidikan kota/peristiwa berkabut yang lebih luas.
+
+The Next Recipient (baris 18) sama cepat per frame dengan The Last Broadcast (0,48 vs 0,48 dtk), setelan sama; total 2 mnt 41 dtk lebih lama
+karena 340 frame lebih banyak (118 vs 104 dtk). Dugaan: bangsal dengan 6 tokoh dan ruang mesin (22 mesin, 12 selang, 4 lampu titik) seberat studio dan bunker.
+
+Render ulang The Next Recipient (baris 19) praktis sama dengan baris 18 (22 mnt 46 dtk vs 22 mnt 42 dtk, selisih 4 dtk): hanya teks papan dan kartu yang berubah.
+
+**Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
+di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
