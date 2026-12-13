@@ -24,6 +24,7 @@
 | 20 | **The Empty Grave, penuh** (model Polyfork disisipkan, 33 GLB) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, + musik latar | 2.590 | **23 mnt 41 dtk** (09:58 → 10:22 UTC, termasuk padu audio) | **0,55 dtk** |
 | 21 | Uji kota modern, SEBELUM optimasi (48 frame, jalan distrik kota, ±1,9 juta segitiga, 1 gumpalan sekota) | 720p→1080×1920, 24 fps, 1 proses, tanpa bayangan, tanpa audio | 48 | **51 dtk** (00:48:49 → 00:49:40 UTC; muat halaman ±14 dtk) | **±0,79 dtk** |
 | 22 | Uji kota modern, SESUDAH optimasi (gabung per petak 64 m + benda kecil > 80 m disembunyikan) | sama dengan baris 21 | 48 | **43 dtk** (00:50:42 → 00:51:25 UTC; muat halaman ±13 dtk) | **±0,64 dtk** |
+| 23 | **The Price of Nothing, penuh** (kota modern + rumah sakit, 11 properti Polyfork, ±30 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan di bidikan bertokoh, + musik latar | 2.072 | **25 mnt 19 dtk** (07:42:23 → 08:07:42 UTC, termasuk padu audio) | **0,73 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -55,6 +56,10 @@ Uji kota modern (baris 21–22, hanya 48 frame, tidak di-commit): kota besar ±1
 ±44% lebih lambat daripada The Empty Grave (0,55). Optimasi per petak + saring benda kecil menurunkannya ke ±0,64 dtk/frame
 (±19% lebih cepat dari sebelum optimasi, ±16% lebih lambat dari The Empty Grave), gambar praktis sama. Video 60 dtk (±1.440 frame)
 di kota ini diperkirakan ±16 mnt render frame. Muat halaman ±13 dtk sekali per render (model 20 MB).
+
+The Price of Nothing (baris 23) 0,73 dtk/frame: ±14% lebih lambat per frame daripada uji kota modern sesudah optimasi (0,64, baris 22) dan ±33% lebih lambat
+daripada The Empty Grave (0,55, baris 20). Penyebab: bayangan matahari aktif di hampir semua bidikan (uji kota tanpa bayangan) dan lebih banyak tokoh.
+Total 25 mnt 19 dtk vs 23 mnt 41 dtk (The Empty Grave): +1 mnt 38 dtk walau frame lebih sedikit (2.072 vs 2.590). Tanpa peringatan audio.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
