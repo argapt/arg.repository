@@ -159,6 +159,8 @@ menara 60 m, apartemen, taman air mancur), kompleks perumahan (rumah Rowan, tama
   `kota-modern/sumber/kota-modern.js`. `const KMOD=kotaModern([6000,0,0])` (jauh dari dunia contoh; di x 2000 bukit contoh masih terlihat).
 - Keramaian: `isiWargaDekat(KMOD, daftar, t, x, z)` menaruh tokoh kita di titik orang terdekat dari sasaran bidikan (215 titik).
   Lampu jalan saat senja/malam: `KMOD.nyalakan(x, z, k)` memindahkan 6 lampu ke tiang terdekat.
+- **Render:** panggil `KMOD.saring(cam)` tiap frame sesudah `kamera()` (benda kecil > 80 m disembunyikan; kota digabung per petak 64 m
+  sehingga petak di luar pandangan tidak digambar). Teruji: ±0,64 dtk/frame (tanpa optimasi ±0,79), lihat waktu-render.md baris 21–22.
 - Contoh teruji (warga tambahan, 10 bidikan pamer kota): `kota-modern/sumber/contoh-adegan.js`; lembar contoh `kota-modern/contoh/lembar-kota.jpg`.
 - Mengubah kota: edit `kota-modern/sumber/susun.py` (generator berbenih tetap), unduh ulang kedua kit lewat `get_kit`, jalankan ulang.
 - Catatan teruji: warna bidang buatan sendiri harus `convertSRGBToLinear()` (kalau tidak tampak pucat); bidang rumput/beton di bawah ubin

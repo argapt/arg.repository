@@ -25,3 +25,4 @@ const BIDIKAN=[
  {t:27,mode:'sore',loc:'K2',c:CO,k:KMK([-80,2.2,-1.4],[-79,2.2,-1.4],[60,14,0],[60,14,0],46),f:t=>{ramai(t,-70,0);}},
  {t:30,mode:'siang',loc:'K2',hitam:true,c:CO,k:KMK([0,5,18],[0,5,18],[0,3,0],[0,3,0],50),f:t=>{}},
 ];
+/* di render(t) contoh, sesudah kamera: S.f(t,u);kamera(S.k,u,t);cam.updateMatrixWorld();if(GKOTA2.visible)KMOD.saring(cam); */

@@ -5,7 +5,7 @@
    Grup tersembunyi bawaan (visible=false) seperti grp(): tampilkan per bidikan, atau beri op.tampak=true.
    Pakai:
      const KOTAK=kotaKit([400,0,0],{redup:{'street-tile|spoil':.72}});  // KOTAK.grup, KOTAK.lampu[] (jangan beri nama KK: sudah dipakai kepala)
-     // di update(t): KOTAK.nyalakan(xKamera,zKamera,senja?1.6:0)  (meter kit);  isiWarga(KOTAK,daftarTokoh,t);
+     // di update(t): KOTAK.nyalakan(xKamera,zKamera,senja?1.6:0)  (meter kit);  sesudah kamera(): KOTAK.saring(cam);  isiWarga(KOTAK,daftarTokoh,t);
 */
 function gabungStatis(daftar){const kel={};const _m=new THREE.Matrix4(),_n=new THREE.Matrix3(),v=new THREE.Vector3();
   daftar.forEach(([scn,M,tint])=>{scn.updateMatrixWorld(true);scn.traverse(o=>{if(!o.isMesh)return;const mt=o.material,k=[mt.transparent,mt.opacity,mt.side,mt.roughness].join('|');
@@ -22,12 +22,21 @@ function gabungStatis(daftar){const kel={};const _m=new THREE.Matrix4(),_n=new T
 function kotaKit(asal,op={}){const sk=op.skala||3,redup=op.redup||{},D=Math.PI/180;
   const grup=new THREE.Group();grup.position.set(...asal);grup.visible=op.tampak!==undefined?op.tampak:false;scene.add(grup);const isi=new THREE.Group();isi.scale.setScalar(sk);grup.add(isi);const M={};
   window.PF_SIAP=Promise.all([window.PF_SIAP,...Object.entries(KIT_DATA).map(([k,b])=>new Promise((ok,no)=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-    new THREE.GLTFLoader().parse(u.buffer,'',g=>{M[k]=g.scene;ok();},no);}))]).then(()=>{const d=[];
+    new THREE.GLTFLoader().parse(u.buffer,'',g=>{M[k]=g.scene;ok();},no);}))]).then(()=>{const kel={};
+    /* OPTIMASI RENDER: gabung per petak (op.petak meter, bawaan 64) supaya petak di luar pandangan kamera tidak digambar (frustum culling),
+       dan pisahkan benda kecil (ukuran < 9 m, bukan ubin datar) supaya saring(kamera) bisa menyembunyikannya bila jauh. */
+    const PT=op.petak||64,kecil={};for(const k in M){const b=new THREE.Box3().setFromObject(M[k]),v=b.getSize(new THREE.Vector3());kecil[k]=k!=='terrain'&&Math.max(v.x,v.z)<9&&v.y>=.3;}
     KIT_LAYOUT.forEach(p=>{const t=p.part==='_terrain';const key=t?'terrain':p.part;if(!M[key]||(op.buang&&op.buang.test(p.part)))return;
       /* terrain.glb sudah membawa matriks node sendiri: pakai identitas */
       const mx=t?new THREE.Matrix4():new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y||0,p.z),new THREE.Quaternion().setFromEuler(new THREE.Euler((p.rx||0)*D,(p.ry||0)*D,(p.rz||0)*D,'XYZ')),(Array.isArray(p.s)?new THREE.Vector3(...p.s):new THREE.Vector3().setScalar(p.s||1)));/* s bisa angka atau [x,y,z] */
-      let tint=1;for(const r in redup)if(new RegExp(r).test(p.part))tint=redup[r];d.push([M[key],mx,tint]);});
-    gabungStatis(d).forEach(o=>isi.add(o));window.KOTA_DRAW=isi.children.length;});
+      let tint=1;for(const r in redup)if(new RegExp(r).test(p.part))tint=redup[r];
+      const g=t?'T':Math.floor(p.x/PT)+','+Math.floor(p.z/PT)+(kecil[key]?',k':'');(kel[g]||(kel[g]=[])).push([M[key],mx,tint]);});
+    for(const g in kel)gabungStatis(kel[g]).forEach(o=>{o.userData.kecil=g.endsWith(',k');o.geometry.computeBoundingSphere();isi.add(o);if(o.userData.kecil)KECIL.push(o);});
+    window.KOTA_DRAW=isi.children.length;});
+  const KECIL=[],_c=new THREE.Vector3();
+  /* panggil tiap frame sesudah kamera diatur: benda kecil lebih jauh dari r meter (bawaan op.radiusKecil 80) tidak digambar */
+  const saring=(kam,r=op.radiusKecil||80)=>{KECIL.forEach(o=>{_c.copy(o.geometry.boundingSphere.center).multiplyScalar(sk).add(grup.position);
+    o.visible=_c.distanceTo(kam.position)-o.geometry.boundingSphere.radius*sk<r*sk;});};
   /* lampu titik dibatasi (maksLampu, bawaan 4): terlalu banyak PointLight membuat shader gagal dan bingkai hitam.
      nyalakan(x,z,k): pindahkan lampu ke tiang lampu kit terdekat dari titik (meter kit) lalu nyalakan; k=0 memadamkan. */
   const _L=op.lampu===false?[]:KIT_LAMPU,_n=Math.min(op.maksLampu||4,_L.length);
@@ -35,7 +44,7 @@ function kotaKit(asal,op={}){const sk=op.skala||3,redup=op.redup||{},D=Math.PI/1
   const nyalakan=(x,z,k=1.6)=>{const d=_L.slice().sort((a,b)=>Math.hypot(a[0]-x,a[2]-z)-Math.hypot(b[0]-x,b[2]-z));
     lampu.forEach((L,i)=>{const p=d[i];L.intensity=p?k:0;if(p)L.position.set(p[0]*sk,(p[1]+(op.tinggiLampu||3.05))*sk,p[2]*sk);});};
   nyalakan(0,0,0);
-  return {grup,isi,lampu,nyalakan,asal,sk,titik:KIT_ORANG.slice()};}
+  return {grup,isi,lampu,nyalakan,saring,asal,sk,titik:KIT_ORANG.slice()};}
 
 /* Warga kita di titik orang kit. titik: KK.titik (boleh disaring/ditambah, meter kit [x,y,z,ryDerajat]).
    ek: fungsi(i)->nama wajah atau string; lewat: indeks yang dilewati (tokoh sedang dipakai di adegan). */
