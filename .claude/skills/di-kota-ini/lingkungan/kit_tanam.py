@@ -19,7 +19,7 @@ import base64, json, os, re, sys
 def tokoh_kit(q):
     return q['part'].endswith('-character') or 'anim' in q
 
-LAMPU = re.compile(r'lamp|lantern|torch|sconce')
+LAMPU = re.compile(r'lamp|lantern|torch|sconce|street-light')
 
 def tanam(kit_dir, buang=()):
     lay = json.load(open(os.path.join(kit_dir, 'LAYOUT.json')))

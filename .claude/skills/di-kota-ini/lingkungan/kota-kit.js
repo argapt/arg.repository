@@ -5,7 +5,7 @@
    Grup tersembunyi bawaan (visible=false) seperti grp(): tampilkan per bidikan, atau beri op.tampak=true.
    Pakai:
      const KOTAK=kotaKit([400,0,0],{redup:{'street-tile|spoil':.72}});  // KOTAK.grup, KOTAK.lampu[] (jangan beri nama KK: sudah dipakai kepala)
-     // di update(t): KOTAK.lampu.forEach(L=>L.intensity=senja?1.4:0);  isiWarga(KOTAK,daftarTokoh,t);
+     // di update(t): KOTAK.nyalakan(xKamera,zKamera,senja?1.6:0)  (meter kit);  isiWarga(KOTAK,daftarTokoh,t);
 */
 function gabungStatis(daftar){const kel={};const _m=new THREE.Matrix4(),_n=new THREE.Matrix3(),v=new THREE.Vector3();
   daftar.forEach(([scn,M,tint])=>{scn.updateMatrixWorld(true);scn.traverse(o=>{if(!o.isMesh)return;const mt=o.material,k=[mt.transparent,mt.opacity,mt.side,mt.roughness].join('|');
@@ -28,14 +28,24 @@ function kotaKit(asal,op={}){const sk=op.skala||3,redup=op.redup||{},D=Math.PI/1
       const mx=t?new THREE.Matrix4():new THREE.Matrix4().compose(new THREE.Vector3(p.x,p.y||0,p.z),new THREE.Quaternion().setFromEuler(new THREE.Euler((p.rx||0)*D,(p.ry||0)*D,(p.rz||0)*D,'XYZ')),(Array.isArray(p.s)?new THREE.Vector3(...p.s):new THREE.Vector3().setScalar(p.s||1)));/* s bisa angka atau [x,y,z] */
       let tint=1;for(const r in redup)if(new RegExp(r).test(p.part))tint=redup[r];d.push([M[key],mx,tint]);});
     gabungStatis(d).forEach(o=>isi.add(o));window.KOTA_DRAW=isi.children.length;});
-  /* lampu titik dibatasi (maksLampu, bawaan 4): terlalu banyak PointLight membuat shader gagal dan bingkai hitam */
+  /* lampu titik dibatasi (maksLampu, bawaan 4): terlalu banyak PointLight membuat shader gagal dan bingkai hitam.
+     nyalakan(x,z,k): pindahkan lampu ke tiang lampu kit terdekat dari titik (meter kit) lalu nyalakan; k=0 memadamkan. */
   const _L=op.lampu===false?[]:KIT_LAMPU,_n=Math.min(op.maksLampu||4,_L.length);
-  const lampu=_L.filter((_,i)=>_n&&i%Math.ceil(_L.length/_n)===0).slice(0,_n).map(([x,y,z])=>{const L=new THREE.PointLight(new THREE.Color(op.warnaLampu||'#ffb060'),0,40,1.5);
-    L.position.set(x*sk,(y+(op.tinggiLampu||3.05))*sk,z*sk);grup.add(L);return L;});
-  return {grup,isi,lampu,asal,sk,titik:KIT_ORANG.slice()};}
+  const lampu=Array.from({length:_n},()=>{const L=new THREE.PointLight(new THREE.Color(op.warnaLampu||'#ffb060'),0,40,1.5);grup.add(L);return L;});
+  const nyalakan=(x,z,k=1.6)=>{const d=_L.slice().sort((a,b)=>Math.hypot(a[0]-x,a[2]-z)-Math.hypot(b[0]-x,b[2]-z));
+    lampu.forEach((L,i)=>{const p=d[i];L.intensity=p?k:0;if(p)L.position.set(p[0]*sk,(p[1]+(op.tinggiLampu||3.05))*sk,p[2]*sk);});};
+  nyalakan(0,0,0);
+  return {grup,isi,lampu,nyalakan,asal,sk,titik:KIT_ORANG.slice()};}
 
 /* Warga kita di titik orang kit. titik: KK.titik (boleh disaring/ditambah, meter kit [x,y,z,ryDerajat]).
    ek: fungsi(i)->nama wajah atau string; lewat: indeks yang dilewati (tokoh sedang dipakai di adegan). */
 function isiWarga(KK,daftar,t,ek='netral',lewat=[],titik=KK.titik){const [ax,ay,az]=KK.asal,s=KK.sk;
   titik.forEach(([x,y,z,r],i)=>{const tk=daftar[i];if(!tk||lewat.includes(i))return;
     taruh(tk,ax+x*s,ay+y*s,az+z*s,r*Math.PI/180,typeof ek==='function'?ek(i):ek);if(typeof napas==='function')napas(tk,t,i);});}
+/* indeks titik orang dalam radius r (meter kit) dari (x,z): berikan ke `lewat` supaya warga tidak menghalangi kamera */
+const titikDekat=(KK,x,z,r=3)=>KK.titik.map((p,i)=>Math.hypot(p[0]-x,p[2]-z)<r?i:-1).filter(i=>i>=0);
+/* isi warga di titik orang TERDEKAT dari (x,z) meter kit (biasanya posisi kamera/sasaran bidikan): kota besar punya
+   ratusan titik, tokoh kita terbatas, jadi taruh mereka di tempat yang terlihat kamera. lewat = indeks daftar yang dilewati. */
+function isiWargaDekat(KK,daftar,t,x,z,ek='netral',lewat=[],rmin=0){const urut=KK.titik.map((p,i)=>[Math.hypot(p[0]-x,p[2]-z),i]).filter(a=>a[0]>=rmin).sort((a,b)=>a[0]-b[0]);
+  const [ax,ay,az]=KK.asal,s=KK.sk;daftar.forEach((tk,j)=>{if(lewat.includes(j)||!urut[j])return;const [px,py,pz,r]=KK.titik[urut[j][1]];
+    taruh(tk,ax+px*s,ay+py*s,az+pz*s,r*Math.PI/180,typeof ek==='function'?ek(j):ek);if(typeof napas==='function')napas(tk,t,j);});}
