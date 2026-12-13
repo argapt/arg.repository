@@ -103,5 +103,19 @@
    9.5
   ],
   "ket": "rumah dua lantai, menghadap utara ke jalan z=0"
+ },
+ "rumahSakit": {
+  "x": -24,
+  "z": 79,
+  "ket": "rumah sakit; taman depan (rumput, bedeng bunga, pagar azalea) di z 57..72",
+  "pintu": [
+   -24,
+   73
+  ]
+ },
+ "tamanRS": {
+  "x": -24,
+  "z": 64,
+  "ket": "taman depan rumah sakit: bedeng sayur/bunga, bangku, pohon"
  }
 }

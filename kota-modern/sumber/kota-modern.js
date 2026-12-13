@@ -14,6 +14,7 @@ function kotaModern(asal,op={}){const K=kotaKit(asal,Object.assign({maksLampu:6}
   const B=KOTA_DATA.batas,[k0,k1]=KOTA_DATA.kota;
   K.rumput=datar(1800,1800,0,0,-.16,'#6FA45C');                                   // rumput (perumahan + luar kota)
   K.beton=datar(k1-k0,B[3]-B[1],(k0+k1)/2,(B[1]+B[3])/2,-.13,'#8e8c86');          // pelataran beton distrik kota
+  (KOTA_DATA.rumput||[]).forEach(([x0,z0,x1,z1])=>datar(x1-x0,z1-z0,(x0+x1)/2,(z0+z1)/2,-.1,'#6FA45C'));   // petak rumput di distrik kota (taman rumah sakit)
   const tr=gabungKotak(KOTA_DATA.trotoar.map(([x0,z0,x1,z1])=>{const b=new THREE.BoxGeometry(x1-x0,.14,z1-z0);b.translate((x0+x1)/2,.04,(z0+z1)/2);return b;}));
   K.trotoar=new THREE.Mesh(tr,mat('#cfccc4'));K.trotoar.receiveShadow=true;K.isi.add(K.trotoar);
   return K;}

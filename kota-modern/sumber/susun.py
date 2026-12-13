@@ -8,17 +8,23 @@ Denah (meter, +x timur, +z selatan): jalan 8 m tiap 48 m (x -240..192, z -96..96
   perumahan      x <  -48 : rumah dengan halaman depan, jalan masuk, pagar belakang, pohon
   cincin luar    di balik jalan terluar ada deretan gedung/rumah lagi dan sabuk pohon, supaya latar tidak kosong
 Hasil (kota-modern/): model/*.glb + model/LAYOUT.json (format kit), kota.json (trotoar, zona), tempat.json (titik penting).
-Pakai: python3 -I kota-modern/sumber/susun.py <folder kit NYC> <folder kit Neighborhood>
+Pakai: python3 -I kota-modern/sumber/susun.py <folder kit NYC> <folder kit Neighborhood> <folder GLB tambahan>
+Folder GLB tambahan (aset Polyfork lepas, nama file = part): toy-town-hospital (toy-town-hospital-81dd0c),
+  station-garden-bed (station-garden-bed-d369e3), flower-bed (flower-bed-708e73), azalea-hedge-planter-run (azalea-hedge-planter-run-cb5c3c);
+  unduh dari https://polyfork.dev/cdn/<id>.glb
 Folder kit = ekstrak zip get_kit (URL berlaku 15 menit; unduh ke folder sementara, bukan repo)."""
 import json, os, random, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ukur import ukur
-NYC, NB = sys.argv[1], sys.argv[2]
+NYC, NB, EXT = sys.argv[1], sys.argv[2], sys.argv[3]
 P = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = random.Random(11)
 XS = list(range(-240, 193, 48)); ZS = list(range(-96, 97, 48)); X_KOTA = -48
 lay, asal, ukr = [], {}, {}
-def kit_of(part): return NYC if os.path.exists(os.path.join(NYC, part + '.glb')) else NB
+def kit_of(part):
+    for d in (NYC, EXT):
+        if os.path.exists(os.path.join(d, part + '.glb')): return d
+    return NB
 def ukuran(part):
     if part not in ukr:
         b = ukur(os.path.join(kit_of(part), part + '.glb')); ukr[part] = (b[3] - b[0], b[5] - b[2], b[4] - b[1])
@@ -198,6 +204,22 @@ for i, x0 in enumerate(XS[:-1]):
 # rumah Rowan = rumah pertama yang dipaksa di blok (-144,0) baris utara
 rr = next(q for q in lay if q['part'] == 'two-storey-family-house' and -144 < q['x'] < -96 and 0 < q['z'] < 24)
 TEMPAT['rumahRowan'] = {'x': rr['x'], 'z': rr['z'], 'pintu': [rr['x'], rr['z'] - 5.5], 'ket': 'rumah dua lantai, menghadap utara ke jalan z=0'}
+# rumah sakit (Toy Town Hospital) di blok (-48..0, 48..96): gedung di belakang menghadap utara ke jalan z=48, taman di depannya
+# (dipasang SESUDAH blok terisi lalu isinya dikosongkan, supaya urutan acak R dan sisa kota tetap sama seperti sebelum rumah sakit ditambahkan)
+RS_KOTAK = (-40, 56, -8, 88)
+dlm = lambda x, z: RS_KOTAK[0] < x < RS_KOTAK[2] and RS_KOTAK[1] < z < RS_KOTAK[3]
+lay[:] = [q for q in lay if not dlm(q['x'], q['z'])]
+SIBUK[:] = [k for k in SIBUK if not dlm((k[0] + k[2]) / 2, (k[1] + k[3]) / 2)]
+gedung('rumahSakit', 'toy-town-hospital', -24, 79, 180, 'rumah sakit; taman depan (rumput, bedeng bunga, pagar azalea) di z 57..72', [-24, 73])
+TEMPAT['tamanRS'] = {'x': -24, 'z': 64, 'ket': 'taman depan rumah sakit: bedeng sayur/bunga, bangku, pohon'}
+RUMPUT = [[-40, 56, -8, 72.5], [-40, 72.5, -31.5, 88], [-16.5, 72.5, -8, 88]]
+SIBUK.append((-40, 56, -8, 88))
+for x in (-36, -32, -16, -12): taruh('azalea-hedge-planter-run', x, 56.8, 0, catat=False)            # pagar tanaman di tepi trotoar (celah jalan masuk di tengah)
+for x, z in [(-33, 61), (-33, 66), (-15, 61), (-15, 66)]: taruh('station-garden-bed', x, z, 0, catat=False)
+for x, z in [(-26.5, 62), (-21.5, 62), (-26.5, 67), (-21.5, 67)]: taruh('flower-bed', x, z, 0, catat=False)
+for x, z, ry in [(-28.5, 70, 180), (-19.5, 70, 180)]: taruh('prop-bench', x, z, ry, catat=False)
+for x, z in [(-38, 70), (-10, 70), (-36, 84), (-12, 84), (-38, 77), (-10, 77)]: taruh('broad-canopy-shade-tree', x, z, (0, 90, 180)[int(x - z) % 3], catat=False)
+for x, z, ry in [(-31, 63.5, 90), (-17, 63.5, -90), (-24, 64.5, 0), (-28, 68, 180), (-20, 59, 0)]: orang(x, z, ry)
 # ---------- E. cincin luar: deretan di balik jalan terluar ----------
 for x0 in XS[:-1]:
     if x0 >= X_KOTA:
@@ -250,7 +272,7 @@ for f in os.listdir(os.path.join(P, 'model')): os.remove(os.path.join(P, 'model'
 pakai = sorted({q['part'] for q in lay if 'anim' not in q})
 for p in pakai: shutil.copy(os.path.join(asal[p], p + '.glb'), os.path.join(P, 'model', p + '.glb'))
 json.dump(lay, open(os.path.join(P, 'model', 'LAYOUT.json'), 'w'), separators=(',', ':'))
-json.dump({'trotoar': TROTOAR, 'kota': [X_KOTA - 4, XS[-1] + 60], 'batas': [XS[0] - 60, ZS[0] - 60, XS[-1] + 60, ZS[-1] + 60],
+json.dump({'trotoar': TROTOAR, 'rumput': RUMPUT, 'kota': [X_KOTA - 4, XS[-1] + 60], 'batas': [XS[0] - 60, ZS[0] - 60, XS[-1] + 60, ZS[-1] + 60],
            'jalanX': ZS, 'jalanZ': XS}, open(os.path.join(P, 'kota.json'), 'w'), separators=(',', ':'))
 json.dump(TEMPAT, open(os.path.join(P, 'tempat.json'), 'w'), indent=1, ensure_ascii=False)
 mb = sum(os.path.getsize(os.path.join(P, 'model', p + '.glb')) for p in pakai) / 1e6

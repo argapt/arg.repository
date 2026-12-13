@@ -162,6 +162,10 @@ menara 60 m, apartemen, taman air mancur), kompleks perumahan (rumah Rowan, tama
 - **Render:** panggil `KMOD.saring(cam)` tiap frame sesudah `kamera()` (benda kecil > 80 m disembunyikan; kota digabung per petak 64 m
   sehingga petak di luar pandangan tidak digambar). Teruji: ±0,64 dtk/frame (tanpa optimasi ±0,79), lihat waktu-render.md baris 21–22.
 - Contoh teruji (warga tambahan, 10 bidikan pamer kota): `kota-modern/sumber/contoh-adegan.js`; lembar contoh `kota-modern/contoh/lembar-kota.jpg`.
-- Mengubah kota: edit `kota-modern/sumber/susun.py` (generator berbenih tetap), unduh ulang kedua kit lewat `get_kit`, jalankan ulang.
+- Mengubah kota: edit `kota-modern/sumber/susun.py` (generator berbenih tetap), unduh ulang kedua kit lewat `get_kit` + GLB tambahan (folder ke-3, daftar di docstring), jalankan ulang.
+  Bangunan baru di satu blok: pasang SESUDAH blok terisi lalu kosongkan isinya (lihat rumah sakit), supaya urutan acak dan sisa kota tidak berubah.
+- Rumah sakit (Toy Town Hospital) di (-24, 79) menghadap utara ke jalan z=48; taman depan (rumput, bedeng, pagar azalea, bangku) z 57..72 (`rumahSakit`, `tamanRS`).
+- Contoh cerita lengkap di kota ini: `the-price-of-nothing/` (toko roti di toko pojok (-12,12), diner (2,34), rumah si pria = pondok (-161,15)).
+  Malam di kota ini terlalu terang dengan exposure bawaan: beri bidikan malam `ex:.6` (render() memakai `S.ex||MODE[mode].ex`) dan lampu jalan ±.6.
 - Catatan teruji: warna bidang buatan sendiri harus `convertSRGBToLinear()` (kalau tidak tampak pucat); bidang rumput/beton di bawah ubin
   jalan (y -0.16/-0.13 m), kalau sejajar, jalan tertutup rumput. Kamera jangan menembus mobil parkir, tiang lampu, atau pohon: cek dengan snap.
