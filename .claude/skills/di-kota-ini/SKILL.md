@@ -149,3 +149,17 @@ Untuk adegan kota, desa, atau jalan ramai, **jangan menyusun bangunan satu per s
    (misalnya letak gereja/bank di kit bisa berbeda dari naskah). Cek semua bidikan dengan snap dan lembar kontak.
 7. Catatan teruji: ubin jalan kit tampak pucat dan bergaris di bawah ACES (gelapkan lewat `redup`); skala `s` di LAYOUT bisa
    angka atau `[x,y,z]` (sudah ditangani). Ukuran HTML naik ±16 MB untuk satu kit (wajar).
+
+## 12. KOTA MODERN Rowan (kota tetap, dipakai ulang): `kota-modern/`
+Kota besar berpetak (±430×190 m tanpa cincin luar, ±290 bangunan) dari kit NYC + Neighborhood Pathways, supaya latar tiap bidikan penuh:
+pusat kota (susunan asli kit NYC: gereja, pemadam, bioskop, subway, diner), distrik umum (sekolah, bank, toserba, stasiun,
+menara 60 m, apartemen, taman air mancur), kompleks perumahan (rumah Rowan, taman bermain), cincin gedung/rumah dan sabuk pohon di luar.
+- Titik penting: `kota-modern/tempat.json` (meter; x3 di adegan). Rumah Rowan: two-storey-family-house di (-131, 15), menghadap utara ke jalan z=0.
+- Rakit: `tanam('kota-modern/model')` + `const TEMPAT=` (tempat.json) + `const KOTA_DATA=` (kota.json), lalu `kota-kit.js`,
+  `kota-modern/sumber/kota-modern.js`. `const KMOD=kotaModern([6000,0,0])` (jauh dari dunia contoh; di x 2000 bukit contoh masih terlihat).
+- Keramaian: `isiWargaDekat(KMOD, daftar, t, x, z)` menaruh tokoh kita di titik orang terdekat dari sasaran bidikan (215 titik).
+  Lampu jalan saat senja/malam: `KMOD.nyalakan(x, z, k)` memindahkan 6 lampu ke tiang terdekat.
+- Contoh teruji (warga tambahan, 10 bidikan pamer kota): `kota-modern/sumber/contoh-adegan.js`; lembar contoh `kota-modern/contoh/lembar-kota.jpg`.
+- Mengubah kota: edit `kota-modern/sumber/susun.py` (generator berbenih tetap), unduh ulang kedua kit lewat `get_kit`, jalankan ulang.
+- Catatan teruji: warna bidang buatan sendiri harus `convertSRGBToLinear()` (kalau tidak tampak pucat); bidang rumput/beton di bawah ubin
+  jalan (y -0.16/-0.13 m), kalau sejajar, jalan tertutup rumput. Kamera jangan menembus mobil parkir, tiang lampu, atau pohon: cek dengan snap.
