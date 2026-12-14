@@ -169,3 +169,16 @@ menara 60 m, apartemen, taman air mancur), kompleks perumahan (rumah Rowan, tama
   Malam di kota ini terlalu terang dengan exposure bawaan: beri bidikan malam `ex:.6` (render() memakai `S.ex||MODE[mode].ex`) dan lampu jalan ±.6.
 - Catatan teruji: warna bidang buatan sendiri harus `convertSRGBToLinear()` (kalau tidak tampak pucat); bidang rumput/beton di bawah ubin
   jalan (y -0.16/-0.13 m), kalau sejajar, jalan tertutup rumput. Kamera jangan menembus mobil parkir, tiang lampu, atau pohon: cek dengan snap.
+
+## 13. Tempo gerak (aturan user): kamera & tokoh TIDAK boleh sama lambat di semua bidikan
+Alat ada di `karakter/gerak.js` (bagian TEMPO). Pilih tempo menurut isi adegan, jangan biarkan semua bidikan melayang linear.
+- **Gaya kamera** = argumen ke-6 `KMK/KOK` (`KB` meneruskannya): `pelan` (rata, renungan/sepi), `dorong` (mulai-berhenti halus, umum),
+  `cepat` (bergerak di 35% awal lalu diam: pengungkapan, reaksi), `sentak` (dorong kilat: kaget, tersadar), `akhir` (diam lalu menjauh makin cepat: penutup),
+  `diam` (nyaris diam + goyang genggam: dialog, aksi tangan), `tegang` (geser + goyang genggam: bisik, curiga).
+  Objek untuk mengatur: `{g:'cepat',a:.1,b:.4,skala:.5,tangan:.02,ikut:ROWAN,y:1.3}`; `ikut` membuat kamera menoleh mengikuti tokoh yang berjalan.
+- **Jalan sesuai suasana** (`tempuh`/`JL` mode, kini berakselerasi di awal): `santai`, `jalan`, `ragu`, `lesu`, `bergegas`, `lari`, `riang` (anak melompat), `mengendap`.
+  Hitung lama tempuh (jarak ÷ kec) agar tokoh sampai sebelum bidikan habis, dan pastikan titik akhir masih dalam bingkai 9:16 yang sempit.
+- **Napas sesuai perasaan**: `napasG(tk,t,s,'tenang'|'cemas'|'lelah'|'riang')`.
+- **Gerakan tangan berkurva**, bukan linear: `tempo(t,t0,dur,'out'|'io'|'pantul')` untuk serah/ambil/menoleh;
+  `hantam(t,hz)` untuk palu/cangkul (naik pelan, hantam cepat). Gelengan boleh mereda (`geleng(tk,t,k)` dengan k menurun).
+- Contoh penerapan per bidikan: `the-price-of-nothing/sumber/ekor.js`.

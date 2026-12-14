@@ -6,7 +6,7 @@ MODE.pagi={l:['#7e8a98','#d6d2c6'],kb:'#c2c4c0',hs:'#dfe6ee',hg:'#5a564c',hi:.74
 MODE.ramai={l:['#5f86b4','#d8c8a8'],kb:'#c8c0b0',hs:'#f0ece4',hg:'#6a5e4c',hi:.8,sc:'#ffe8c8',si:1.15,ar:[-10,14,12],ex:1};
 ['mendung','pagi','ramai'].forEach(k=>MODE[k].tex=texLangit(MODE[k].l[0],MODE[k].l[1],false));
 const PI=Math.PI;
-const KB=b=>(p0,p1,l0,l1,fov)=>[p0,p1,l0,l1].map(p=>p.map((v,j)=>v+b[j])).concat([fov]);
+const KB=b=>(p0,p1,l0,l1,fov,g)=>[p0,p1,l0,l1].map(p=>p.map((v,j)=>v+b[j])).concat([fov,g]);
 const BASIC=c=>new THREE.MeshBasicMaterial({color:C(c),toneMapped:false});
 const BTK=(w1,l,kerah)=>Object.assign({j:'polos',w1,lengan:l},kerah?{kerah}:{});
 const kasi=(tk,i,x,s)=>{tk.lengan[i].rotation.x=x;if(s!==undefined)tk.lengan[i].siku.rotation.x=s;};
