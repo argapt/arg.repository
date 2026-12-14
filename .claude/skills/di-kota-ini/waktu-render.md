@@ -26,6 +26,7 @@
 | 22 | Uji kota modern, SESUDAH optimasi (gabung per petak 64 m + benda kecil > 80 m disembunyikan) | sama dengan baris 21 | 48 | **43 dtk** (00:50:42 → 00:51:25 UTC; muat halaman ±13 dtk) | **±0,64 dtk** |
 | 23 | **The Price of Nothing, penuh** (kota modern + rumah sakit, 11 properti Polyfork, ±30 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan di bidikan bertokoh, + musik latar | 2.072 | **25 mnt 19 dtk** (07:42:23 → 08:07:42 UTC, termasuk padu audio) | **0,73 dtk** |
 | 24 | **Pasar Mimpi, penuh** (kota modern + 6 lapak botol bercahaya, kamar terpisah, kabut sprite, 0 model Polyfork, ±25 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan di bidikan bertokoh siang/sore, + musik latar | 2.736 | **30 mnt 15 dtk** (04:50:19 → 05:20:34 UTC, termasuk padu audio) | **0,66 dtk** |
+| 25 | **Pasar Mimpi, render ulang** (kamera dimundurkan 1,2–1,8× di bidikan bertokoh) | sama dengan baris 24 | 2.736 | **32 mnt 16 dtk** (06:41:45 → 07:14:01 UTC, termasuk padu audio) | **0,71 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -65,6 +66,9 @@ Total 25 mnt 19 dtk vs 23 mnt 41 dtk (The Empty Grave): +1 mnt 38 dtk walau fram
 Pasar Mimpi (baris 24) 0,66 dtk/frame: ±10% lebih cepat per frame daripada The Price of Nothing (0,73, baris 23), setara uji kota modern sesudah optimasi (0,64, baris 22).
 Penyebab: bidikan malam/pasar/ungu/kamar tanpa bayangan matahari, kamar tidur menyembunyikan seluruh kota, dan tanpa model Polyfork.
 Total 30 mnt 15 dtk vs 25 mnt 19 dtk: +4 mnt 56 dtk karena frame ±32% lebih banyak (2.736 vs 2.072, video 114 dtk). Tanpa peringatan audio, puncak -1,3 dBTP.
+
+Pasar Mimpi render ulang (baris 25) 0,71 dtk/frame: ±7% lebih lambat daripada render pertama (0,66, baris 24), +2 mnt 1 dtk total untuk frame yang sama.
+Penyebab: kamera lebih jauh memperlihatkan lebih banyak kota (bangunan, mobil, warga, lampu) di setiap bingkai. Masih ±3% lebih cepat per frame daripada The Price of Nothing (0,73). Tanpa peringatan audio.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
