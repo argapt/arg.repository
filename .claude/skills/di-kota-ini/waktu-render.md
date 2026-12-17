@@ -27,6 +27,7 @@
 | 23 | **The Price of Nothing, penuh** (kota modern + rumah sakit, 11 properti Polyfork, ±30 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan di bidikan bertokoh, + musik latar | 2.072 | **25 mnt 19 dtk** (07:42:23 → 08:07:42 UTC, termasuk padu audio) | **0,73 dtk** |
 | 24 | **Pasar Mimpi, penuh** (kota modern + 6 lapak botol bercahaya, kamar terpisah, kabut sprite, 0 model Polyfork, ±25 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan di bidikan bertokoh siang/sore, + musik latar | 2.736 | **30 mnt 15 dtk** (04:50:19 → 05:20:34 UTC, termasuk padu audio) | **0,66 dtk** |
 | 25 | **Pasar Mimpi, render ulang** (kamera dimundurkan 1,2–1,8× di bidikan bertokoh) | sama dengan baris 24 | 2.736 | **32 mnt 16 dtk** (06:41:45 → 07:14:01 UTC, termasuk padu audio) | **0,71 dtk** |
+| 26 | **Pintu Tambahan, penuh** (kota modern + 10 pintu tambahan, bengkel terpisah, portal render-ke-tekstur kota seberang, 45 sprite awan buram, ±15 tokoh) | 720p→1080×1920, 24 fps, 1 proses, bayangan hanya di bidikan siang, + musik latar | 3.131 | **29 mnt 33 dtk** (08:40:23 → 09:09:56 UTC, termasuk padu audio) | **0,57 dtk** |
 
 Tomorrow's Newspaper ±3,5× lebih cepat per frame daripada render 1080p (baris 2–3) dan ±2,4× lebih cepat
 daripada uji 720p (baris 4). Penyebab pasti belum diukur; dugaan: 720p + bayangan hanya di bidikan yang butuh
@@ -69,6 +70,10 @@ Total 30 mnt 15 dtk vs 25 mnt 19 dtk: +4 mnt 56 dtk karena frame ±32% lebih ban
 
 Pasar Mimpi render ulang (baris 25) 0,71 dtk/frame: ±7% lebih lambat daripada render pertama (0,66, baris 24), +2 mnt 1 dtk total untuk frame yang sama.
 Penyebab: kamera lebih jauh memperlihatkan lebih banyak kota (bangunan, mobil, warga, lampu) di setiap bingkai. Masih ±3% lebih cepat per frame daripada The Price of Nothing (0,73). Tanpa peringatan audio.
+
+Pintu Tambahan (baris 26) 0,57 dtk/frame: ±20% lebih cepat per frame daripada Pasar Mimpi render ulang (0,71, baris 25) dan ±14% lebih cepat daripada Pasar Mimpi pertama (0,66, baris 24).
+Penyebab: ±40% bidikan di bengkel tertutup (seluruh kota disembunyikan), bayangan hanya di bidikan siang, dan sedikit lampu titik; portal cermin (render kedua 400×864) hanya di satu bidikan.
+Total 29 mnt 33 dtk vs 32 mnt 16 dtk (baris 25): 2 mnt 43 dtk lebih singkat walau frame ±14% lebih banyak (3.131 vs 2.736, video 130 dtk). Tanpa peringatan audio, puncak -1,3 dBTP.
 
 **Aturan: setiap video baru WAJIB mencatat waktu render (mulai, selesai, frame, dtk/frame) sebagai baris baru
 di tabel ini dan membandingkannya dengan baris sebelumnya di laporan akhir.**
