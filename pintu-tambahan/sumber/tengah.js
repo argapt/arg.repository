@@ -150,16 +150,16 @@ window.PF_SIAP=Promise.all(Object.entries(PF_DATA).map(([k,b])=>new Promise((ok,
   new THREE.GLTFLoader().parse(u.buffer,'',g=>{PF_MODEL[k]=g.scene;ok();},no);}))).then(()=>{
   PFQ.forEach(([k,par,x,y,z,ry,s,cb])=>{const o=PF_MODEL[k].clone();o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);par.add(o);if(cb)cb(o);});});
 
-/* ---------- AWAN: gumpalan low-poly putih di langit perumahan (meter, grup GC), warna mengikuti suasana, hanyut pelan ---------- */
-const M_AWAN=new THREE.MeshStandardMaterial({color:C('#ffffff'),emissive:C('#ffffff'),emissiveIntensity:.45,roughness:1,flatShading:true,fog:false});
-const G_AWAN=new THREE.IcosahedronGeometry(1,1);
+/* ---------- AWAN: bentuk acak lembut (kanvas diburamkan) sebagai sprite jauh di langit, warna mengikuti suasana, hanyut pelan ---------- */
+const T_AWAN=[0,1,2,3,4].map(v=>kanvasTeks(512,256,(g,w,h)=>{g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,w,h);g.filter='blur(16px)';
+  const n=7+Math.floor(hash(v*7.7)*6);for(let k=0;k<n;k++){const x=70+hash(v*13+k*3.3)*(w-140),y=h*.55+(hash(v*5+k*9.1)-.5)*h*.35,rx=30+hash(v+k*2.9)*70,ry=rx*(.45+hash(k*4.1+v)*.35);
+    g.fillStyle='rgba(255,255,255,'+(.55+hash(v*3+k)*.4)+')';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();}
+  g.filter='blur(6px)';g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.78,w,h*.22);g.globalCompositeOperation='source-over';g.filter='none';}));
+const M_AWAN=T_AWAN.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,opacity:.85,depthWrite:false,fog:false,toneMapped:false}));
 const AWAN=new THREE.Group();GC.add(AWAN);const AWAN_L=[];
-for(let i=0;i<90;i++){const a=hash(i*3.1)*PI*2,r=35+hash(i*5.7)*190,g=new THREE.Group();
-  g.position.set(-120+r*Math.cos(a),24+hash(i*7.3)*22,r*Math.sin(a));g.rotation.y=hash(i*2.2)*PI;const s=3+hash(i*9.9)*4;g.scale.set(s,s*.55,s);
-  const n=4+Math.floor(hash(i*4.4)*4);for(let k=0;k<n;k++){const m=new THREE.Mesh(G_AWAN,M_AWAN),u=k/(n-1)-.5,b=.8+hash(i*11+k)*.7;
-    m.position.set(u*n*.95,(1-Math.abs(u)*1.6)*.45+hash(i+k*1.7)*.2,(hash(i*3+k)-.5)*.9);m.scale.set(b*1.2,b,b);g.add(m);}
-  AWAN.add(g);AWAN_L.push([g,g.position.x]);}
-const WARNA_AWAN={siang:['#ffffff','#ffffff',.45],pagi:['#fff2e6','#ffe0c8',.45],ajaib:['#c8a8d8','#8a6aa8',.35],senja:['#f0b8a8','#a07088',.35],
-  seberang:['#e8ece4','#c8d0c4',.4],malam:['#5a6488','#2a3050',.25],mendung:['#c8ccd0','#9aa0a8',.35]};
-function awan(t,mode){const w=WARNA_AWAN[mode];AWAN.visible=!!w;if(!w)return;M_AWAN.color.set(w[0]);M_AWAN.emissive.set(w[1]);M_AWAN.emissiveIntensity=w[2];
+for(let i=0;i<100;i++){const a=hash(i*3.1)*PI*2,r=110+hash(i*5.7)*170,sp=new THREE.Sprite(M_AWAN[i%5]);
+  sp.position.set(-120+r*Math.cos(a),28+hash(i*7.3)*40,r*Math.sin(a));const w=45+hash(i*9.9)*60;sp.scale.set(w,w*(.35+hash(i*2.2)*.2),1);
+  AWAN.add(sp);AWAN_L.push([sp,sp.position.x]);}
+const WARNA_AWAN={siang:["#ffffff",.95],pagi:['#fff0e0',.8],ajaib:['#c8a0d8',.55],senja:['#f4b8a8',.6],seberang:['#e4e8e0',.6],malam:['#46507a',.45],mendung:['#c0c4c8',.7]};
+function awan(t,mode){const w=WARNA_AWAN[mode];AWAN.visible=!!w;if(!w)return;M_AWAN.forEach(m=>{m.color.set(w[0]);m.opacity=w[1];});
   AWAN_L.forEach(([g,x0],i)=>g.position.x=x0+t*(.25+hash(i)*.2));}
