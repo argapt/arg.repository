@@ -4625,13 +4625,13 @@ window.PF_SIAP=Promise.all(Object.entries(PF_DATA).map(([k,b])=>new Promise((ok,
   PFQ.forEach(([k,par,x,y,z,ry,s,cb])=>{const o=PF_MODEL[k].clone();o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);par.add(o);if(cb)cb(o);});});
 
 /* ---------- AWAN: bentuk acak lembut (kanvas diburamkan) sebagai sprite jauh di langit, warna mengikuti suasana, hanyut pelan ---------- */
-const T_AWAN=[0,1,2,3,4].map(v=>kanvasTeks(512,256,(g,w,h)=>{g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,w,h);g.filter='blur(16px)';
+const T_AWAN=[0,1,2,3,4].map(v=>kanvasTeks(512,256,(g,w,h)=>{g.globalCompositeOperation='source-over';g.filter='none';g.clearRect(0,0,w,h);g.filter='blur(30px)';
   const n=7+Math.floor(hash(v*7.7)*6);for(let k=0;k<n;k++){const x=70+hash(v*13+k*3.3)*(w-140),y=h*.55+(hash(v*5+k*9.1)-.5)*h*.35,rx=30+hash(v+k*2.9)*70,ry=rx*(.45+hash(k*4.1+v)*.35);
-    g.fillStyle='rgba(255,255,255,'+(.55+hash(v*3+k)*.4)+')';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();}
+    g.fillStyle='rgba(255,255,255,'+(.35+hash(v*3+k)*.3)+')';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();}
   g.filter='blur(6px)';g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.78,w,h*.22);g.globalCompositeOperation='source-over';g.filter='none';}));
 const M_AWAN=T_AWAN.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,opacity:.85,depthWrite:false,fog:false,toneMapped:false}));
 const AWAN=new THREE.Group();GC.add(AWAN);const AWAN_L=[];
-for(let i=0;i<100;i++){const a=hash(i*3.1)*PI*2,r=110+hash(i*5.7)*170,sp=new THREE.Sprite(M_AWAN[i%5]);
+for(let i=0;i<45;i++){const a=hash(i*3.1)*PI*2,r=110+hash(i*5.7)*170,sp=new THREE.Sprite(M_AWAN[i%5]);
   sp.position.set(-120+r*Math.cos(a),28+hash(i*7.3)*40,r*Math.sin(a));const w=45+hash(i*9.9)*60;sp.scale.set(w,w*(.35+hash(i*2.2)*.2),1);
   AWAN.add(sp);AWAN_L.push([sp,sp.position.x]);}
 const WARNA_AWAN={siang:["#ffffff",.95],pagi:['#fff0e0',.8],ajaib:['#c8a0d8',.55],senja:['#f4b8a8',.6],seberang:['#e4e8e0',.6],malam:['#46507a',.45],mendung:['#c0c4c8',.7]};
