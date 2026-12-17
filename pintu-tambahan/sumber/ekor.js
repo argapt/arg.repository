@@ -19,7 +19,7 @@ const bukaDunia=(P,tk,t,t0,ek,warga=true)=>{const k=tempo(t,t0,1.0,'out');pintuS
   if(warga){const wx=P.x+1.25*P.s,wz=P.z-.75*P.s;O(tk,wx,wz,hadap(wx,wz,P.x+3.4*P.s,P.z-6*P.s),k<.5?'melongo':ek);napasG(tk,t,1,'riang');kasi(tk,0,-1.2*(1-k)-.4,-.3);}};
 /* portal cermin: kamera kedua di kota seberang, dirender ke tekstur di pintu polos */
 const PCAM_P=[-124.5*3+KMO[0],1.7*3,-2.5*3],PCAM_L=[-130*3+KMO[0],2.2*3,11*3];
-function renderCermin(S,t){suasana('seberang');cahaya(...CO(-128,6,30));GC.visible=GKOTA2.visible=true;BKL.visible=false;semuaPintu(0,0);
+function renderCermin(S,t){suasana('seberang');cahaya(...CO(-128,6,30));GC.visible=GKOTA2.visible=true;BKL.visible=false;semuaPintu(0,0);awan(t,'seberang');
   CERMIN_CAM.position.set(...PCAM_P);CERMIN_CAM.lookAt(...PCAM_L);CERMIN_CAM.updateMatrixWorld();KMOD.saring(CERMIN_CAM);renderer.toneMappingExposure=MODE.seberang.ex;
   renderer.setRenderTarget(CERMIN_RT);renderer.render(scene,CERMIN_CAM);renderer.setRenderTarget(null);
   suasana(S.mode);cahaya(...S.c);GC.visible=GKOTA2.visible=false;BKL.visible=true;renderer.toneMappingExposure=S.ex||MODE[S.mode].ex;}
@@ -139,7 +139,7 @@ function render(t){tTerakhir=t;POOL.forEach(tk=>{tk.T.visible=false;tk.L.rotatio
   ANAK.T.scale.setScalar(.68);
   GKOTA2.visible=!S.kamar;GC.visible=!S.kamar;BKL.visible=!!S.kamar;lampu(null,t);KMOD.nyalakan(0,0,0);
   renderer.toneMappingExposure=S.ex||MODE[S.mode].ex;
-  S.f(t,u);
+  awan(t,S.mode);S.f(t,u);
   if(S.cermin){const lp=LPX.intensity;renderCermin(S,t);LPX.intensity=lp;}
   kamera(S.k,u,t);cam.updateMatrixWorld();if(!S.kamar)KMOD.saring(cam);
   renderFrame(t);takarir(t);HITAM.style.opacity=S.hitam?1:0;}

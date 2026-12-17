@@ -149,3 +149,17 @@ const PF_MODEL={};
 window.PF_SIAP=Promise.all(Object.entries(PF_DATA).map(([k,b])=>new Promise((ok,no)=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));
   new THREE.GLTFLoader().parse(u.buffer,'',g=>{PF_MODEL[k]=g.scene;ok();},no);}))).then(()=>{
   PFQ.forEach(([k,par,x,y,z,ry,s,cb])=>{const o=PF_MODEL[k].clone();o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(s);par.add(o);if(cb)cb(o);});});
+
+/* ---------- AWAN: gumpalan low-poly putih di langit perumahan (meter, grup GC), warna mengikuti suasana, hanyut pelan ---------- */
+const M_AWAN=new THREE.MeshStandardMaterial({color:C('#ffffff'),emissive:C('#ffffff'),emissiveIntensity:.45,roughness:1,flatShading:true,fog:false});
+const G_AWAN=new THREE.IcosahedronGeometry(1,1);
+const AWAN=new THREE.Group();GC.add(AWAN);const AWAN_L=[];
+for(let i=0;i<90;i++){const a=hash(i*3.1)*PI*2,r=35+hash(i*5.7)*190,g=new THREE.Group();
+  g.position.set(-120+r*Math.cos(a),24+hash(i*7.3)*22,r*Math.sin(a));g.rotation.y=hash(i*2.2)*PI;const s=3+hash(i*9.9)*4;g.scale.set(s,s*.55,s);
+  const n=4+Math.floor(hash(i*4.4)*4);for(let k=0;k<n;k++){const m=new THREE.Mesh(G_AWAN,M_AWAN),u=k/(n-1)-.5,b=.8+hash(i*11+k)*.7;
+    m.position.set(u*n*.95,(1-Math.abs(u)*1.6)*.45+hash(i+k*1.7)*.2,(hash(i*3+k)-.5)*.9);m.scale.set(b*1.2,b,b);g.add(m);}
+  AWAN.add(g);AWAN_L.push([g,g.position.x]);}
+const WARNA_AWAN={siang:['#ffffff','#ffffff',.45],pagi:['#fff2e6','#ffe0c8',.45],ajaib:['#c8a8d8','#8a6aa8',.35],senja:['#f0b8a8','#a07088',.35],
+  seberang:['#e8ece4','#c8d0c4',.4],malam:['#5a6488','#2a3050',.25],mendung:['#c8ccd0','#9aa0a8',.35]};
+function awan(t,mode){const w=WARNA_AWAN[mode];AWAN.visible=!!w;if(!w)return;M_AWAN.color.set(w[0]);M_AWAN.emissive.set(w[1]);M_AWAN.emissiveIntensity=w[2];
+  AWAN_L.forEach(([g,x0],i)=>g.position.x=x0+t*(.25+hash(i)*.2));}
