@@ -14,10 +14,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-camera.position.set(2.0, 3.3, 10.6);
+camera.position.set(2.2, 3.7, 12.6);
 
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(-0.1, 2.05, 0);
+controls.target.set(-0.1, 2.4, 0);
 controls.enableDamping = true;
 controls.enablePan = false;
 controls.minDistance = 5;
@@ -127,6 +127,29 @@ function taperGeo(pts, r0, r1, seg = 28, rad = 8) {
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* a flowing, leaf-like blade of hair: S-curved edges that meet in a sharp, swept tip */
+function lockGeo(L, W, curl) {
+  const tx = curl * L, s = new THREE.Shape();
+  s.moveTo(-W / 2, 0);
+  s.bezierCurveTo(-W * 0.95, L * 0.4, tx - W * 0.4, L * 0.8, tx, L);
+  s.bezierCurveTo(tx + W * 0.2, L * 0.68, W * 1.05 + tx * 0.3, L * 0.3, W / 2, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2, curveSegments: 16 });
+  g.translate(0, 0, -0.025);
+  return g;
+}
+const _bx = new THREE.Vector3(), _bz = new THREE.Vector3(), _bm = new THREE.Matrix4();
+function addLock(parent, bases, base, tipDir, normal, L, W, curl, mat, o = 0.02) {
+  const t = tipDir.clone().normalize();
+  _bz.copy(normal).addScaledVector(t, -normal.dot(t)).normalize();
+  _bx.crossVectors(t, _bz).normalize();
+  const pv = new THREE.Group(); pv.position.copy(base); parent.add(pv);
+  const m = M(lockGeo(L, W, curl), mat, { o });
+  m.quaternion.setFromRotationMatrix(_bm.makeBasis(_bx, t, _bz.clone()));
+  pv.add(m); bases.push({ pv, ph: base.x * 3 + base.y * 2 });
+  return m;
+}
 const swayers = []; // {obj, q0, ph, amp}
 function leafGeo() {
   const s = new THREE.Shape();
@@ -165,7 +188,7 @@ const hemi = new THREE.HemisphereLight(0x9db4ff, 0x4a3524, 0.55);
 const key = new THREE.DirectionalLight(0xffe3b8, 1.25);
 key.position.set(4, 7, 6); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, near: 1, far: 24 });
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 7, bottom: -4, near: 1, far: 24 });
 key.shadow.bias = -0.0005; key.shadow.normalBias = 0.03;
 const rim = new THREE.DirectionalLight(0x7a94ff, 1.4);
 rim.position.set(-5, 4, -5);
@@ -198,7 +221,9 @@ for (const sx of [-1, 1]) {
 }
 
 /* ---------- CLOAK ---------- */
-const prof = [[0.0, 0.36], [1.13, 0.40], [1.10, 0.50], [1.04, 0.72], [0.95, 0.98], [0.80, 1.28], [0.62, 1.50], [0.40, 1.60], [0.0, 1.62]];
+const S_TALL = 1.3; // body is stretched upward for a taller silhouette
+const prof = [[0.0, 0.36], [1.13, 0.40], [1.10, 0.50], [1.04, 0.72], [0.95, 0.98], [0.80, 1.28], [0.62, 1.50], [0.40, 1.60], [0.0, 1.62]]
+  .map(([r, y]) => [r, 0.36 + (y - 0.36) * S_TALL]);
 const cloakR = (y) => {
   const pts = prof.slice(1, -1).sort((a, b) => a[1] - b[1]);
   if (y <= pts[0][1]) return pts[0][0];
@@ -208,35 +233,42 @@ const cloakR = (y) => {
   }
   return pts[pts.length - 1][0];
 };
-const polar = (a, y, off = 0) => { const r = cloakR(y) + off; return new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a)); };
+const yTopCloak = prof[prof.length - 1][1];
+const foldK = (th, y) => {
+  const t = Math.max(0, (y - 0.36) / (yTopCloak - 0.36)), amp = 0.035 + 0.11 * Math.pow(1 - t, 1.3);
+  return 1 + amp * (0.6 * Math.sin(th * 6 + y * 2.2) + 0.35 * Math.sin(th * 11 - y * 3) + 0.3 * Math.sin(th * 3 + y))
+    + 0.06 * (1 - t) * Math.sin(th * 2 + 0.6);
+};
+const polar = (a, y, off = 0) => { const r = cloakR(y) * foldK(a, y) + off; return new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a)); };
 
-const cloakGeo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 80);
-{ // ragged hem
-  const p = cloakGeo.attributes.position;
+let cloakGeo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 96, 0, Math.PI * 2);
+{ // fabric folds, flared drapes and a ragged hem
+  const p = cloakGeo.attributes.position, yTop = prof[prof.length - 1][1];
   for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i);
-    if (y < 0.52) {
-      const th = Math.atan2(p.getX(i), p.getZ(i));
-      const s = (((th / (Math.PI * 2)) * 9) % 1 + 1) % 1;
-      const tri = Math.abs(s - 0.5) * 2;
-      const jag = (0.05 + 0.2 * (1 - tri)) * (0.75 + 0.25 * Math.sin(th * 3.7));
-      p.setY(i, y - jag * (y < 0.45 ? 1 : 0.3));
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const th = Math.atan2(x, z), k = foldK(th, y);
+    x *= k; z *= k;
+    if (y < 0.56) {
+      const s9 = (((th / (Math.PI * 2)) * 9) % 1 + 1) % 1, tri = Math.abs(s9 - 0.5) * 2;
+      const jag = (0.05 + 0.26 * (1 - tri)) * (0.75 + 0.25 * Math.sin(th * 4));
+      y -= jag * (y < 0.45 ? 1 : 0.3);
     }
+    p.setXYZ(i, x, y, z);
   }
-  cloakGeo.computeVertexNormals();
+  cloakGeo = smooth(cloakGeo);
 }
 const cloak = M(cloakGeo, mats.cloak, { o: 0.04 });
 bodyG.add(cloak);
 bodyG.add(new THREE.Mesh(cloakGeo, mats.cloakIn));
 
 /* inner shirt collar + neck */
-bodyG.add(M(new THREE.CylinderGeometry(0.22, 0.26, 0.3, 14), mats.skin, { p: [0, 1.58, 0], o: 0.03 }));
-bodyG.add(M(new THREE.TorusGeometry(0.4, 0.075, 8, 36), mats.shirt, { p: [0, 1.58, 0], r: [Math.PI / 2, 0, 0], o: 0.03 }));
+bodyG.add(M(new THREE.CylinderGeometry(0.22, 0.26, 0.3, 14), mats.skin, { p: [0, 1.95, 0], o: 0.03 }));
+bodyG.add(M(new THREE.TorusGeometry(0.4, 0.075, 8, 36), mats.shirt, { p: [0, 1.95, 0], r: [Math.PI / 2, 0, 0], o: 0.03 }));
 
 /* belt */
 {
-  const y = 0.9;
-  bodyG.add(M(new THREE.TorusGeometry(cloakR(y) + 0.015, 0.075, 10, 56), mats.belt, { p: [0, y, 0], r: [Math.PI / 2, 0, 0], o: 0.03 }));
+  const y = 1.1;
+  bodyG.add(M(new THREE.TorusGeometry(cloakR(y) + 0.04, 0.075, 10, 56), mats.belt, { p: [0, y, 0], r: [Math.PI / 2, 0, 0], o: 0.03 }));
   const kp = polar(-0.62, y, 0.07);
   const knot = M(new THREE.SphereGeometry(0.11, 12, 10), mats.belt, { p: [kp.x, kp.y, kp.z], o: 0.025 }); bodyG.add(knot);
   for (const [sgn, len] of [[-1, 0.34], [1, 0.26]]) {
@@ -247,19 +279,22 @@ bodyG.add(M(new THREE.TorusGeometry(0.4, 0.075, 8, 36), mats.shirt, { p: [0, 1.5
   }
 }
 
+function stitch(g, w, h, d, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.stitch); m.position.set(x, y, z); g.add(m);
+}
 /* orange front patch with stitches */
 {
-  const a = -0.2, y = 0.62, p = polar(a, y, 0.03);
+  const a = -0.2, y = 0.8, p = polar(a, y, 0.04);
   const g = new THREE.Group(); g.position.copy(p); g.rotation.y = a; g.rotation.x = 0.1;
   g.add(M(new THREE.BoxGeometry(0.42, 0.52, 0.05), mats.patch, { o: 0.025 }));
   const sw = 0.42, sh = 0.52;
   for (let i = -4; i <= 4; i++) {
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 0.01), mats.stitch)).position.set(i * 0.045, sh / 2 - 0.035, 0.028);
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 0.01), mats.stitch)).position.set(i * 0.045, -sh / 2 + 0.035, 0.028);
+    stitch(g, 0.035, 0.012, 0.01, i * 0.045, sh / 2 - 0.035, 0.028);
+    stitch(g, 0.035, 0.012, 0.01, i * 0.045, -sh / 2 + 0.035, 0.028);
   }
   for (let i = -5; i <= 5; i++) {
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.035, 0.01), mats.stitch)).position.set(sw / 2 - 0.035, i * 0.045, 0.028);
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.035, 0.01), mats.stitch)).position.set(-sw / 2 + 0.035, i * 0.045, 0.028);
+    stitch(g, 0.012, 0.035, 0.01, sw / 2 - 0.035, i * 0.045, 0.028);
+    stitch(g, 0.012, 0.035, 0.01, -sw / 2 + 0.035, i * 0.045, 0.028);
   }
   bodyG.add(g);
 }
@@ -273,10 +308,10 @@ for (let i = 0; i < 5; i++) {
 
 /* crossbody strap + satchel */
 {
-  const a0 = -0.95, y0 = 1.42, a1 = 0.9, y1 = 0.86, pts = [];
-  for (let i = 0; i <= 9; i++) { const t = i / 9; pts.push(polar(a0 + (a1 - a0) * t, y0 + (y1 - y0) * t, 0.04).toArray()); }
+  const a0 = -0.95, y0 = 1.8, a1 = 0.9, y1 = 1.14, pts = [];
+  for (let i = 0; i <= 9; i++) { const t = i / 9; pts.push(polar(a0 + (a1 - a0) * t, y0 + (y1 - y0) * t, 0.05).toArray()); }
   bodyG.add(M(taperGeo(pts, 0.05, 0.05, 40), mats.strap, { o: 0.02 }));
-  const bp = polar(a1 + 0.08, 0.66, 0.02);
+  const bp = polar(a1 + 0.08, 0.84, 0.05);
   const bag = new THREE.Group(); bag.position.copy(bp); bag.rotation.y = a1;
   bag.add(M(new THREE.SphereGeometry(1, 24, 18), mats.bag, { p: [0, 0, 0.13], s: [0.27, 0.24, 0.17], o: 0.03 }));
   bag.add(M(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.bagFlap, { p: [0, 0.05, 0.14], s: [0.29, 0.2, 0.19], o: 0.03 }));
@@ -285,26 +320,26 @@ for (let i = 0; i < 5; i++) {
 }
 
 /* ---------- ARMS (flared sleeves + black round hands) ---------- */
-const handL = new THREE.Vector3(-1.58, 0.98, 0.5);
+const handL = new THREE.Vector3(-1.58, 1.32, 0.5);
 function sleeve(from, to, handPos) {
   bodyG.add(M(taperGeo([from, [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + 0.05, (from[2] + to[2]) / 2 + 0.03], to], 0.3, 0.34, 18, 14), mats.cloak, { o: 0.035 }));
   bodyG.add(M(new THREE.SphereGeometry(0.2, 18, 14), mats.hand, { p: handPos, o: 0.02 }));
 }
-sleeve([-0.72, 1.3, 0.0], [-1.34, 1.0, 0.46], handL.toArray());
-sleeve([0.72, 1.3, 0.0], [1.14, 0.98, 0.1], [1.26, 0.88, 0.1]);
+sleeve([-0.74, 1.68, 0.0], [-1.34, 1.37, 0.46], handL.toArray());
+sleeve([0.74, 1.68, 0.0], [1.16, 1.34, 0.1], [1.28, 1.24, 0.1]);
 { // little patch on the right sleeve
-  const g = new THREE.Group(); g.position.set(0.98, 1.12, 0.3); g.rotation.set(0.35, 0.9, -0.5);
+  const g = new THREE.Group(); g.position.set(1.0, 1.48, 0.3); g.rotation.set(0.35, 0.9, -0.5);
   g.add(M(new THREE.BoxGeometry(0.2, 0.2, 0.04), mats.patchB, { o: 0.02 }));
   bodyG.add(g);
 }
 { // leafy sprig on the left shoulder
-  const g = new THREE.Group(); g.position.set(-0.5, 1.5, 0.42); bodyG.add(g);
+  const g = new THREE.Group(); g.position.set(-0.5, 1.88, 0.45); bodyG.add(g);
   addLeaf(g, new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.8, 0.5, 0.4), 0.3, 0.3);
   addLeaf(g, new THREE.Vector3(0.05, -0.04, 0.02), new THREE.Vector3(-0.3, 0.9, 0.5), 0.24, 1.2);
 }
 
 /* ---------- HEAD ---------- */
-const head = new THREE.Group(); head.position.set(0, 2.3, 0); bodyG.add(head);
+const head = new THREE.Group(); head.position.set(0, 2.68, 0); bodyG.add(head);
 const FA = 0.93, FB = 0.85, FC = 0.83;
 const faceZ = (x, y) => FC * Math.sqrt(Math.max(0, 1 - (x / FA) ** 2 - (y / FB) ** 2));
 function onFace(o, x, y, off = 0.01) {
@@ -337,35 +372,36 @@ eyesOpen.visible = false;
   const sm = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.023, 8, 18, Math.PI), mats.eye); sm.rotation.z = Math.PI; pv.add(sm); head.add(pv);
 }
 
-/* hair: back mass, bangs, side locks, little tufts that poke out of the hood */
+/* hair: back mass + layered, swept blades that overlap like leaves */
 const hairG = new THREE.Group(); head.add(hairG);
 hairG.add(M(new THREE.SphereGeometry(1.02, 28, 20), mats.hair, { p: [0, 0.1, -0.42], o: 0 }));
 const bangs = [];
 {
-  const N = 9;
-  for (let i = 0; i < N; i++) {
-    const a = (i / (N - 1) - 0.5) * 2.3, e = 0.72;
-    const len = (0.58 - Math.abs(a) * 0.12) * (i % 2 ? 1 : 0.88);
-    const g = new THREE.ConeGeometry(0.19, len, 7); g.translate(0, len / 2, 0);
-    const base = new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(0.97);
-    const tipDir = new THREE.Vector3(Math.sin(a) * 0.4, -1, 0.5).normalize();
-    const pv = new THREE.Group(); pv.position.copy(base); head.add(pv);
-    const m = M(g, i % 3 === 1 ? mats.hairLight : mats.hair, { s: [1, 1, 0.55], o: 0.022 });
-    m.quaternion.setFromUnitVectors(UP, tipDir); pv.add(m);
-    bangs.push({ pv, ph: i * 0.7 });
-  }
-  for (const sx of [-1, 1]) {
-    const g = new THREE.ConeGeometry(0.14, 0.75, 6); g.translate(0, 0.375, 0);
-    const pv = new THREE.Group(); pv.position.set(sx * 0.86, 0.2, 0.35); head.add(pv);
-    const m = M(g, mats.hair, { s: [1, 1, 0.55], o: 0.022 }); m.quaternion.setFromUnitVectors(UP, new THREE.Vector3(sx * 0.1, -1, 0.35).normalize()); pv.add(m);
-    bangs.push({ pv, ph: sx * 2 });
-    // tufts that stick out of the hood
-    for (let k = 0; k < 2; k++) {
-      const tg = new THREE.ConeGeometry(0.1, 0.5 - k * 0.12, 5); tg.translate(0, 0.25, 0);
-      const t = M(tg, k ? mats.hairLight : mats.hair, { p: [sx * 1.12, 0.36 - k * 0.2, 0.2], o: 0.02 });
-      t.quaternion.setFromUnitVectors(UP, new THREE.Vector3(sx * 1, 0.1 - k * 0.55, 0.45).normalize());
-      head.add(t);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  // fringe: three overlapping layers, each blade with a different length / curl
+  const layers = [
+    { n: 7, e: 1.0, L: 0.86, W: 0.52, rad: 0.99, mat: mats.hair },
+    { n: 6, e: 0.82, L: 0.72, W: 0.46, rad: 1.02, mat: mats.hairLight, off: 0.5 },
+    { n: 5, e: 0.66, L: 0.6, W: 0.4, rad: 1.05, mat: mats.hair, off: 0.25 },
+  ];
+  layers.forEach((ly, li) => {
+    for (let i = 0; i < ly.n; i++) {
+      const a = ((i + (ly.off || 0)) / (ly.n - 1) - 0.5) * 2.4;
+      const d = V(Math.sin(a) * Math.cos(ly.e), Math.sin(ly.e), Math.cos(a) * Math.cos(ly.e));
+      const wob = Math.sin(i * 12.9 + li * 4.1);
+      const curl = Math.sign(a || 1) * (0.18 + 0.12 * wob) * (li === 1 ? -1 : 1);
+      const L = ly.L * (0.9 + 0.2 * Math.sin(i * 5.3 + li));
+      addLock(head, bangs, d.clone().multiplyScalar(ly.rad), V(Math.sin(a) * 0.55, -1, 0.28), d, L, ly.W, curl,
+        (i + li) % 3 === 1 ? mats.hairLight : ly.mat, 0.02);
     }
+  });
+  for (const sx of [-1, 1]) {
+    // long side locks that curl around the cheeks
+    addLock(head, bangs, V(sx * 0.8, 0.3, 0.42), V(sx * 0.12, -1, 0.3), V(sx, 0.1, 0.5), 1.05, 0.42, -sx * 0.22, mats.hair);
+    addLock(head, bangs, V(sx * 0.7, 0.35, 0.55), V(sx * 0.05, -1, 0.3), V(sx * 0.7, 0.1, 0.7), 0.78, 0.34, sx * 0.2, mats.hairLight);
+    // swept tufts that flick out of the hood
+    addLock(head, bangs, V(sx * 1.1, 0.45, 0.2), V(sx * 1, 0.25, 0.4), V(0, 0.3, 1), 0.62, 0.3, -sx * 0.28, mats.hair);
+    addLock(head, bangs, V(sx * 1.1, 0.2, 0.25), V(sx * 1, -0.25, 0.45), V(0, 0.3, 1), 0.5, 0.26, sx * 0.3, mats.hair);
   }
 }
 
@@ -373,7 +409,22 @@ const bangs = [];
 const HOOD_R = 1.22, ELL = [0, -0.08, 0.84, 0.88];
 const hood = new THREE.Group(); hood.position.set(0, 0, -0.08); hood.scale.set(1, 1.06, 1); head.add(hood);
 {
-  const sg = new THREE.SphereGeometry(HOOD_R, 72, 48, 0, Math.PI * 2, 0, 2.3);
+  let sg = new THREE.SphereGeometry(HOOD_R, 96, 64, 0, Math.PI * 2, 0, 2.5);
+  { // soft cloth: ripples fade out near the face opening, cowl flares + waves at the bottom
+    const p = sg.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, y, z);
+      let th = Math.acos(Math.max(-1, Math.min(1, y / r)));
+      const ph = Math.atan2(z, x), w = 1 - 0.85 * sstep(0.3, 0.9, z / r);
+      const fold = 0.12 * (0.6 * Math.sin(ph * 5 + th * 2.2) + 0.3 * Math.sin(ph * 9 - th * 3) + 0.25 * Math.sin(ph * 3 + 1))
+        * w * Math.sin(Math.min(th, Math.PI / 2));
+      const flare = 0.1 * sstep(1.5, 2.5, th);
+      th += 0.1 * Math.sin(ph * 6) * sstep(1.9, 2.5, th) * w;
+      const rr = r * (1 + fold + flare);
+      p.setXYZ(i, rr * Math.sin(th) * Math.cos(ph), rr * Math.cos(th), rr * Math.sin(th) * Math.sin(ph));
+    }
+    sg = smooth(sg);
+  }
   cutEllipse(mats.hood, ELL); cutEllipse(mats.hoodIn, ELL);
   const outer = new THREE.Mesh(sg, mats.hood); outer.castShadow = true; addOutline(outer, 0.03, ELL);
   hood.add(outer, new THREE.Mesh(sg, mats.hoodIn));
@@ -404,17 +455,17 @@ const hood = new THREE.Group(); hood.position.set(0, 0, -0.08); hood.scale.set(1
 
 /* ---------- STAFF + LANTERNS ---------- */
 const staffG = new THREE.Group(); root.add(staffG);
-const hookTip = [-1.15, 3.78, 0.5];
+const hookTip = [-1.15, 4.18, 0.5];
 {
-  const pts = [[-1.7, 0, 0.5], [-1.7, 1.6, 0.5], [-1.78, 2.9, 0.5], [-1.7, 3.55, 0.5], [-1.45, 3.92, 0.5], hookTip];
+  const pts = [[-1.7, 0, 0.5], [-1.7, 1.9, 0.5], [-1.78, 3.3, 0.5], [-1.7, 3.95, 0.5], [-1.45, 4.32, 0.5], hookTip];
   staffG.add(M(taperGeo(pts, 0.085, 0.055, 60, 10), mats.wood, { o: 0.03 }));
   // rope wraps
-  for (const y of [1.46, 1.54, 1.62]) staffG.add(M(new THREE.TorusGeometry(0.095, 0.03, 8, 18), mats.rope, { p: [-1.7, y, 0.5], r: [Math.PI / 2 + 0.2, 0, 0], o: 0.015 }));
+  for (const y of [1.78, 1.86, 1.94]) staffG.add(M(new THREE.TorusGeometry(0.095, 0.03, 8, 18), mats.rope, { p: [-1.7, y, 0.5], r: [Math.PI / 2 + 0.2, 0, 0], o: 0.015 }));
   // sprouts on the staff
   const sp = new THREE.Group(); staffG.add(sp);
-  addLeaf(sp, new THREE.Vector3(-1.76, 2.9, 0.5), new THREE.Vector3(-0.9, 0.6, 0.2), 0.34, 0.5);
-  addLeaf(sp, new THREE.Vector3(-1.75, 2.55, 0.5), new THREE.Vector3(0.7, 0.8, 0.3), 0.28, 1.1);
-  addLeaf(sp, new THREE.Vector3(-1.72, 3.3, 0.5), new THREE.Vector3(-0.8, 0.9, -0.2), 0.3, 2);
+  addLeaf(sp, new THREE.Vector3(-1.76, 3.3, 0.5), new THREE.Vector3(-0.9, 0.6, 0.2), 0.34, 0.5);
+  addLeaf(sp, new THREE.Vector3(-1.75, 2.9, 0.5), new THREE.Vector3(0.7, 0.8, 0.3), 0.28, 1.1);
+  addLeaf(sp, new THREE.Vector3(-1.72, 3.75, 0.5), new THREE.Vector3(-0.8, 0.9, -0.2), 0.3, 2);
   // little peg for the small lantern
   staffG.add(M(taperGeo([[-1.7, 0.9, 0.5], [-1.8, 0.92, 0.52], [-1.92, 0.86, 0.52]], 0.04, 0.025, 10, 6), mats.wood, { o: 0.02 }));
 }
@@ -544,7 +595,7 @@ function tick() {
   bodyG.position.y = Math.sin(t * 2.2) * 0.018;
   cloak.scale.set(1 + Math.sin(t * 2.2) * 0.006, 1 - Math.sin(t * 2.2) * 0.004, 1 + Math.sin(t * 2.2) * 0.006);
   head.rotation.z = Math.sin(t * 1.3) * 0.03;
-  head.position.y = 2.3 + Math.sin(t * 2.2 + 0.6) * 0.02;
+  head.position.y = 2.68 + Math.sin(t * 2.2 + 0.6) * 0.02;
 
   // head turn
   state.lookNow += (state.look - state.lookNow) * Math.min(1, dt * 6);
