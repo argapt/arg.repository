@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chibi "Penjelajah Hutan Lentera" — three.js</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1b120d; overflow: hidden; font-family: system-ui, sans-serif; }
+    #app { position: fixed; inset: 0; }
+    #hint { position: fixed; left: 12px; bottom: 10px; color: #e8d6b8; opacity: .7; font-size: 12px; pointer-events: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="hint">Drag: putar · Scroll: zoom · Klik kanan: geser</div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
