@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chibi Hand-Painted — Pengelana Hutan (Three.js)</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #1a120d; overflow: hidden; font-family: system-ui, sans-serif; }
+    #app { position: fixed; inset: 0; }
+    #panel {
+      position: fixed; left: 14px; top: 14px; padding: 12px 14px; border-radius: 10px;
+      background: rgba(30, 20, 14, 0.72); color: #f3e3c4; font-size: 13px; line-height: 1.7;
+      border: 1px solid rgba(214, 168, 86, 0.35); backdrop-filter: blur(4px); max-width: 240px;
+    }
+    #panel h1 { font-size: 14px; margin: 0 0 6px; color: #ffd27a; font-weight: 600; }
+    #panel select { width: 100%; margin-bottom: 6px; background: #2c1e15; color: #f3e3c4; border: 1px solid #6a4526; border-radius: 6px; padding: 4px; }
+    #panel label { display: block; cursor: pointer; }
+    #panel small { color: #b99c78; display: block; margin-top: 6px; }
+    body.capture #panel { display: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="panel">
+    <h1>Chibi Hand-Painted</h1>
+    <select id="preset"></select>
+    <label><input type="checkbox" id="outline" checked /> Garis tepi</label>
+    <label><input type="checkbox" id="dof" checked /> Latar buram (DoF)</label>
+    <label><input type="checkbox" id="bloom" checked /> Glow lentera</label>
+    <label><input type="checkbox" id="anim" checked /> Animasi idle</label>
+    <label><input type="checkbox" id="rotate" /> Putar karakter</label>
+    <small>Seret untuk memutar kamera · scroll untuk zoom</small>
+  </div>
+  <script>if (new URLSearchParams(location.search).has('capture')) document.body.classList.add('capture');</script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
