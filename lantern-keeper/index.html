@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjaga Lentera Ranting — Karakter 3D</title>
+<meta name="claude:search" content="Viewer 3D interaktif berisi karakter chibi bergaya toon dengan tudung bertanduk ranting berdaun, jubah tambalan, tas selempang, dan tongkat berlentera yang menyala. Putar, zoom, ganti pose, ekspresi, warna, dan suasana siang atau malam. Dibuat dengan Three.js; mirip desain karakter game cozy fantasy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#f5ecdc; --mut:#b9ad98; --card:rgba(24,20,30,.72); --line:rgba(255,236,200,.14); --acc:#f0b653; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:'Nunito',system-ui,sans-serif;color:var(--ink)}
+  body{background:radial-gradient(ellipse at 50% 38%,#33426f 0%,#181e3a 58%,#0a0d1c 100%);transition:background .6s}
+  body.day{background:radial-gradient(ellipse at 50% 38%,#fff0c8 0%,#f6c88e 55%,#d9966a 100%)}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #c:active{cursor:grabbing}
+  .card{position:fixed;background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
+  .title{left:16px;top:16px;padding:12px 16px;max-width:300px}
+  .title h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.2px}
+  .title p{margin:4px 0 0;font-size:12.5px;color:var(--mut);line-height:1.4}
+  .panel{right:16px;top:16px;width:272px;max-height:calc(100% - 32px);overflow:auto;padding:14px 16px}
+  .panel h2{margin:14px 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);font-weight:800}
+  .panel h2:first-child{margin-top:0}
+  .row{display:flex;flex-wrap:wrap;gap:6px}
+  button.b{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+  button.b:hover{background:rgba(255,255,255,.14)}
+  button.b.on{background:var(--acc);color:#2a1b10;border-color:var(--acc)}
+  label.t{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;font-weight:700;padding:5px 0;cursor:pointer}
+  label.t input{appearance:none;width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.18);position:relative;cursor:pointer;transition:.2s;margin:0}
+  label.t input::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+  label.t input:checked{background:var(--acc)}
+  label.t input:checked::after{left:19px}
+  .sw{display:flex;align-items:center;gap:8px;margin:5px 0}
+  .sw span.n{width:58px;font-size:12.5px;color:var(--mut);font-weight:700}
+  .sw button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+  .sw button.on{border-color:#fff}
+  .sheet{font-size:12.5px;line-height:1.5;color:var(--mut)}
+  .sheet b{color:var(--ink)}
+  .sheet ul{margin:6px 0 0;padding-left:18px}
+  .hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;pointer-events:none;white-space:nowrap}
+  body.day .hint{color:#5a4026}
+  #err{position:fixed;inset:auto 16px 56px 16px;background:#5a1f1f;padding:10px 14px;border-radius:10px;display:none;font-size:13px}
+  @media(max-width:760px){
+    .title{max-width:none;right:16px;padding:9px 13px}.title p{display:none}
+    .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40%;border-radius:18px 18px 0 0}
+    .hint{display:none}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="card title">
+  <h1>Penjaga Lentera Ranting</h1>
+  <p>Desain karakter 3D chibi (Three.js). Seret untuk memutar, scroll / cubit untuk zoom.</p>
+</div>
+
+<aside class="card panel">
+  <h2>Tampilan</h2>
+  <label class="t">Putar otomatis <input type="checkbox" id="tAuto"></label>
+  <label class="t">Garis tepi (outline) <input type="checkbox" id="tOutline" checked></label>
+  <label class="t">Lentera menyala <input type="checkbox" id="tLamp" checked></label>
+  <label class="t">Suasana malam <input type="checkbox" id="tNight" checked></label>
+
+  <h2>Pose &amp; ekspresi</h2>
+  <div class="row" id="look">
+    <button class="b" data-look="-1">◀ Kiri</button>
+    <button class="b on" data-look="0">Depan</button>
+    <button class="b" data-look="1">Kanan ▶</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button class="b on" id="eClosed">Mata tertutup</button>
+    <button class="b" id="eOpen">Mata terbuka</button>
+    <button class="b" id="jump">Lompat kecil!</button>
+  </div>
+
+  <h2>Warna</h2>
+  <div class="sw" data-k="cloak"><span class="n">Jubah</span></div>
+  <div class="sw" data-k="hair"><span class="n">Rambut</span></div>
+  <div class="sw" data-k="glow"><span class="n">Cahaya</span></div>
+  <div class="sw" data-k="bag"><span class="n">Tas</span></div>
+
+  <h2>Lembar desain</h2>
+  <div class="sheet">
+    <b>Siluet:</b> kepala besar (±1/2 tinggi), badan lonceng, tangan bulat hitam tanpa jari.
+    <ul>
+      <li>Tudung mustard + tanduk ranting berdaun</li>
+      <li>Rambut biru malam, poni runcing, mata tertutup tersenyum</li>
+      <li>Jubah compang-camping dengan tambalan oranye</li>
+      <li>Tas selempang bulat, sabuk kulit</li>
+      <li>Tongkat melengkung + 2 lentera bersilang</li>
+    </ul>
+  </div>
+</aside>
+
+<div class="hint">Seret: putar · Scroll: zoom</div>
+<div id="err"></div>
+<script type="module" src="character.js"></script>
+</body>
+</html>
