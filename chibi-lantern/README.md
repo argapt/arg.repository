@@ -41,7 +41,8 @@ src/
                    hierarki joint ("rig") dan socket untuk menempel part
     Face.js        gaya mata/mulut (closed, open, sleepy / smile, open, flat, cat), blush, hidung
   parts/           kostum & properti, masing-masing dengan objek *_DEFAULTS
-    hair.js        cap rambut + poni (clump) + helai samping, gradasi navy -> perak
+    hair.js        cap rambut + helai berbentuk daun (ukuran, titik terlebar, kegemukan acak) berlapis:
+                   poni, helai samping, helai puncak; kilau perak di "tulang daun" tiap helai
     hood.js        tudung + capelet berombak + tepi tergulung + ranting tanduk
     branch.js      generator ranting (8 sisi, taper 0.2), daun instanced, kuncup
     robe.js        jubah lonceng + lipatan + hem robek + lengan lebar, tambalan, simpul dada
