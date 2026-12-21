@@ -12,6 +12,7 @@ import { createBelt, createStrap, createBag } from '../parts/accessories.js';
 import { createStaff } from '../parts/staff.js';
 import { createLantern, lanternAnimator } from '../parts/lantern.js';
 import { createToonMaterial } from '../core/toon.js';
+import { createTop, createBottom } from '../parts/clothes.js';
 
 function hangLantern(socket, opts, cordLength = 0.22) {
   const cordMat = createToonMaterial({ name: 'cord', color: '#3B2618', shadow: '#1A1016' });
@@ -168,8 +169,98 @@ export function buildSnowWanderer() {
   return base;
 }
 
+// ---------------------------------------------------------------------------
+// Everyday outfits without a hood (same base, different parts)
+// ---------------------------------------------------------------------------
+function addFillKey(base, color = '#FFC98A', intensity = 9) {
+  // no lantern in hand: a warm key light from the front-left (like a lamp off screen)
+  const key = new THREE.PointLight(color, intensity, 0, 0.9);
+  key.name = 'keyLight';
+  key.position.set(-3.8, 8.5, 4.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.002;
+  key.shadow.normalBias = 0.04;
+  base.attach('root', key);
+  base.userData.keyLight = key;
+}
+
+// 4. Pria kasual: short spiky hair, jacket over a tee, long pants, sneakers
+export function buildCasualMan() {
+  const base = new ChibiBase({
+    skin: '#F1D9C0',
+    face: { expression: 'netral', browWidth: 0.05, eyeColor: '#4A3A30' },
+    hands: { color: '#F1D9C0', thumb: true },
+    body: { width: 1.06, shirtColor: '#EDE6D6', pantsColor: '#3E5A86', shoeColor: '#EDE9E0' },
+    pose: { handL: [1.8, 3.55, 0.45], handR: [-1.8, 3.55, 0.45], handRotL: [0, -0.2, -0.3], handRotR: [0, 0.2, 0.3], headTilt: [0.02, 0.08, -0.03] },
+  });
+  base.name = 'PriaKasual';
+  createHair(base, {
+    color: '#33261F',
+    highlight: '#A07E64',
+    shadow: '#1A0F12',
+    bangs: 5,
+    layers: 2,
+    bangLength: 0.62,
+    sideLocks: 2,
+    sideLockLength: 0.45,
+    wisps: 0,
+    cheekSpikes: 0,
+    crownStrands: 28,
+    crownLift: 1,
+    hairlineBack: -0.3,
+    sweepDir: -1,
+    seed: 21,
+  });
+  createBottom(base, { style: 'pants', color: '#3E5A86', shadow: '#1E2440', accent: '#4A3020', cuffs: true });
+  createTop(base, { style: 'jacket', color: '#6E8F5E', shadow: '#2A3A34', accent: '#E8DCC4', innerColor: '#EDE6D6', pocket: true });
+  addOutlines(base);
+  addFillKey(base);
+  base.userData.focus = new THREE.Vector3(0, 5.2, 0);
+  return base;
+}
+
+// 5. Wanita kasual: long hair with a flower clip, blouse with a bow, pleated skirt
+export function buildCasualWoman() {
+  const base = new ChibiBase({
+    skin: '#F6E2D3',
+    face: { expression: 'berbinar', lashes: true, eyeColor: '#8A4E3A', blushColor: '#F48C96' },
+    hands: { color: '#F6E2D3', thumb: true },
+    arms: { color: '#F6E2D3' }, // bare arms under the short puff sleeves
+    body: { width: 0.96, shirtColor: '#F4EEE2', pantsColor: '#F3DCCB', shoeColor: '#7A3A2A' },
+    legs: { radius: 0.38, spread: 0.5 },
+    pose: { handL: [1.7, 3.6, 0.5], handR: [-1.7, 3.6, 0.5], handRotL: [0, -0.2, -0.3], handRotR: [0, 0.2, 0.3], headTilt: [0.04, -0.1, 0.08] },
+  });
+  base.name = 'WanitaKasual';
+  createHair(base, {
+    color: '#5A3A2E',
+    highlight: '#D8AA84',
+    shadow: '#2A1620',
+    bangs: 5,
+    layers: 2,
+    bangLength: 0.85,
+    sideLocks: 2,
+    sideLockLength: 0.9,
+    wisps: 1,
+    cheekSpikes: 0,
+    crownStrands: 14,
+    longStrands: 16,
+    frontLocks: true,
+    clip: '#E86A7A',
+    seed: 33,
+  });
+  createBottom(base, { style: 'skirt', color: '#3E4A7A', shadow: '#1E1C3A', accent: '#F4EEE2', stripe: true, hemY: 1.35 });
+  createTop(base, { style: 'blouse', color: '#F4EEE2', shadow: '#8A6A78', accent: '#C8434F' });
+  addOutlines(base);
+  addFillKey(base, '#FFD1A0', 9);
+  base.userData.focus = new THREE.Vector3(0, 5.2, 0);
+  return base;
+}
+
 export const PRESETS = {
   'Penjelajah Hutan Lentera': buildLanternWanderer,
   'Base polos (template)': buildBaseTemplate,
   'Contoh variasi: Pengembara Salju': buildSnowWanderer,
+  'Pria kasual (atasan + celana)': buildCasualMan,
+  'Wanita kasual (blus + rok)': buildCasualWoman,
 };

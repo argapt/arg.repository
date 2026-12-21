@@ -18,7 +18,12 @@ export const HAIR_DEFAULTS = {
   layers: 2, // jumlah lapisan poni yang ditumpuk (belakang panjang -> depan pendek)
   crownStrands: 16,
   wisps: 3, // helai panjang tipis yang mencuat ke samping
-  cheekSpikes: 2, // duri rambut kecil di sisi pipi // helai pendek di puncak/belakang kepala
+  cheekSpikes: 2, // duri rambut kecil di sisi pipi
+  crownLift: 0, // 0 = helai puncak rebah, 1 = mencuat (rambut jabrik)
+  longStrands: 0, // helai panjang di punggung (rambut panjang)
+  longLength: 3.6, // seberapa jauh di bawah pusat kepala helai panjang berakhir
+  frontLocks: false, // helai panjang di depan bahu
+  clip: null, // warna jepit rambut bunga, mis. '#E86A7A'
   sweepDir: 1, // 1 = toward character's left (screen right), -1 = other way
   bangLength: 1.0,
   sideLocks: 3,
@@ -76,7 +81,9 @@ export function createHair(base, opts = {}) {
   // darker at the root, a silver sheen along the "midrib" of the outer face
   // and a lighter tip (like the reference painting).
   const leafStrand = (pts, { width, thick = 0.09, peak = 0.45, full = 0.9, baseCol = navy, sheen = 0.9 }) => {
-    const points = pts.map(([az, el, off]) => base.headPoint(az, el, off));
+    // entries are [az, el, offset] on the head, or free THREE.Vector3 (head space)
+    const points = pts.map((q) => (q.isVector3 ? q : base.headPoint(q[0], q[1], q[2])));
+    const ups = pts.map((q) => (q.isVector3 ? new THREE.Vector3(q.x, 0.2, q.z).normalize() : base.headNormal(q[0], q[1])));
     const warp = (t) => (t < peak ? (0.5 * t) / peak : 0.5 + (0.5 * (t - peak)) / (1 - peak));
     const bulge = (t) => Math.pow(Math.max(0, Math.sin(Math.PI * warp(t))), full);
     const dark = baseCol.clone().multiplyScalar(0.7);
@@ -86,8 +93,7 @@ export function createHair(base, opts = {}) {
       width: (t) => width * (0.22 * (1 - t) + 0.78 * bulge(t)) + 0.003,
       thickness: (t) => thick * (0.3 * (1 - t) + 0.7 * bulge(t)) + 0.003,
       up: (t) => {
-        const k = Math.min(pts.length - 1, Math.round(t * (pts.length - 1)));
-        return base.headNormal(pts[k][0], pts[k][1]);
+        return ups[Math.min(pts.length - 1, Math.round(t * (pts.length - 1)))];
       },
       color: (t, a) => {
         const c = dark.clone().lerp(baseCol, smoothstep(0, 0.35, t));
@@ -182,8 +188,62 @@ export function createHair(base, opts = {}) {
   for (let i = 0; i < o.crownStrands; i++) {
     const az0 = Math.PI + rng.range(-2.1, 2.1);
     const el0 = rng.range(0.4, 1.2);
-    const pts = path(az0, el0, rng.range(-0.25, 0.25), -rng.range(0.45, 0.8), o.offset, rng.range(0.1, 0.25));
+    const fall = lerp(rng.range(0.45, 0.8), rng.range(0.15, 0.35), o.crownLift);
+    const curl = lerp(rng.range(0.1, 0.25), rng.range(0.35, 0.6), o.crownLift);
+    const pts = path(az0, el0, rng.range(-0.25, 0.25), -fall, o.offset, curl);
     group.add(leafStrand(pts, { ...leafShape(0.95), thick: 0.08 }));
+  }
+
+  // long hair: curtain of long leaf strands down the back
+  const R = base.headRadii;
+  for (let i = 0; i < o.longStrands; i++) {
+    const k = o.longStrands === 1 ? 0.5 : i / (o.longStrands - 1);
+    const az = Math.PI + lerp(-1.45, 1.45, k) + rng.range(-0.05, 0.05);
+    const dir = new THREE.Vector3(Math.sin(az), 0, Math.cos(az));
+    const rr = Math.hypot(dir.x * R.x, dir.z * R.z);
+    const len = o.longLength * rng.range(0.85, 1.05) * (1 - Math.abs(k - 0.5) * 0.25);
+    const pts = [
+      [az, 0.55, o.offset + 0.02],
+      [az, -0.15, o.offset + 0.12],
+      dir.clone().multiplyScalar(rr + 0.28).setY(-1.4),
+      dir.clone().multiplyScalar(rr + 0.12).setY(-1.4 - (len - 1.4) * 0.55),
+      dir.clone().multiplyScalar(rr + 0.18 + rng.range(0, 0.15)).setY(-len),
+    ];
+    pts[3].z = Math.min(pts[3].z, -1.0);
+    pts[4].z = Math.min(pts[4].z, -0.95);
+    group.add(leafStrand(pts, { width: rng.range(0.32, 0.5), peak: rng.range(0.3, 0.5), full: rng.range(0.5, 0.8), thick: 0.1, sheen: 0.6 }));
+  }
+  if (o.frontLocks) {
+    for (const s of [1, -1]) {
+      for (let i = 0; i < 2; i++) {
+        const pts = [
+          [s * (1.2 + i * 0.12), 0.55, o.offset + 0.03],
+          [s * (1.3 + i * 0.1), -0.45, o.offset + 0.12],
+          new THREE.Vector3(s * (1.6 + i * 0.12), -1.85, 0.75 - i * 0.2),
+          new THREE.Vector3(s * (1.45 + i * 0.15), -2.75 + i * 0.25, 1.0 - i * 0.25),
+        ];
+        group.add(leafStrand(pts, { width: rng.range(0.24, 0.32), peak: 0.35, full: 0.7, thick: 0.08, sheen: 0.55 }));
+      }
+    }
+  }
+  // flower hair clip
+  if (o.clip) {
+    const clip = new THREE.Group();
+    clip.name = 'hairClip';
+    const petal = createToonMaterial({ name: 'clipPetal', color: o.clip, shadow: '#7A2E4A', bands: 2, rim: 1.2 });
+    const centre = createToonMaterial({ name: 'clipCentre', color: '#FFE08A', shadow: '#9A6A30', bands: 2 });
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const pm = mesh(new THREE.SphereGeometry(0.12, 12, 8).scale(1, 0.6, 0.35), petal, 'petal');
+      pm.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0);
+      pm.rotation.z = a;
+      clip.add(pm);
+    }
+    clip.add(mesh(new THREE.SphereGeometry(0.07, 10, 8), centre, 'clipCentre'));
+    const az = -o.sweepDir * 0.95;
+    clip.position.copy(base.headPoint(az, 0.75, o.offset + 0.2));
+    clip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), base.headNormal(az, 0.75));
+    group.add(clip);
   }
 
   base.attach('head', group);

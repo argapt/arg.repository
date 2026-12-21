@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { createToonMaterial } from '../core/toon.js';
 import { latheSurface, profileCurve, finalize, sweep, mesh } from '../core/geometry.js';
 import { smoothstep } from '../core/rng.js';
-import { buildFace } from './Face.js';
+import { buildFace, EXPRESSIONS } from './Face.js';
 
 export const BASE_DEFAULTS = {
   head: {
@@ -32,11 +32,19 @@ export const BASE_DEFAULTS = {
   skin: '#F3E3CF',
   skinShadow: '#C98F86',
   face: {
-    eyes: 'closed', // 'closed' | 'open' | 'sleepy' | 'none'
-    mouth: 'smile', // 'smile' | 'open' | 'flat' | 'cat' | 'none'
-    blush: true,
+    // see Face.js: EYES, BROWS, MOUTHS, EXPRESSIONS
+    expression: null, // preset name (e.g. 'senang'); null = use eyes/brows/mouth below
+    eyes: 'closed',
+    brows: 'none',
+    mouth: 'smile',
+    blush: 0.55, // 0..1 (true/false also accepted)
+    tears: false,
     nose: false,
+    lashes: false,
     lineColor: '#3B2621',
+    eyeColor: '#6B4A6E',
+    mouthColor: '#7A2F35',
+    browWidth: 0.035,
     blushColor: '#F29B95',
     eyeSpacing: 0.36, // azimuth (rad) of each eye from the centre line
     eyeHeight: -0.06, // elevation (rad) of the eyes
@@ -107,6 +115,37 @@ export class ChibiBase extends THREE.Group {
   attach(socketName, object) {
     this.socket(socketName).add(object);
     return object;
+  }
+
+  /**
+   * Change the face at runtime.
+   *   setFace({ expression: 'marah' })                       -> preset
+   *   setFace({ eyes: 'sparkle', brows: 'raised', mouth: 'o' }) -> individual parts
+   */
+  setFace(patch = {}) {
+    const f = this.params.face;
+    if (patch.expression) {
+      Object.assign(f, { blush: 0, tears: false }, EXPRESSIONS[patch.expression] ?? {}, { expression: null }, patch, { expression: null });
+    } else Object.assign(f, patch, { expression: null });
+    const old = this.faceGroup;
+    if (old) {
+      this.head.remove(old);
+      old.traverse((o) => o.geometry?.dispose());
+    }
+    const face = buildFace(this);
+    const skin = this.materials.skin;
+    skin.map?.dispose();
+    skin.map = face.texture;
+    skin.needsUpdate = true;
+    this.head.add(face.group);
+    this.faceGroup = face.group;
+    this.sockets.face = face.group;
+    return face.resolved;
+  }
+
+  /** Current face settings (eyes, brows, mouth, blush...). */
+  get face() {
+    return { ...this.params.face };
   }
 
   /** Register an idle animation callback: fn(time, dt). */
@@ -244,7 +283,10 @@ export class ChibiBase extends THREE.Group {
     this.headMesh.receiveShadow = false; // keep the face clean (no hard cast shadows)
     this.head.add(this.headMesh);
     this.head.add(face.group);
+    this.faceGroup = face.group;
     this.sockets.face = face.group;
+    // expand a preset into concrete parts so later partial changes start from it
+    if (this.params.face.expression) Object.assign(this.params.face, face.resolved, { expression: null });
   }
 
   _buildBody() {
@@ -255,7 +297,8 @@ export class ChibiBase extends THREE.Group {
     const shoe = this._mat('shoe', { color: b.shoeColor, shadow: '#1d1420', bands: 2 });
 
     // Torso: simple lathe from neck to hips (diameter ~2).
-    const top = profileCurve([
+    // Control points are kept on the instance so clothes can follow the body.
+    const top = profileCurve(this.torsoPoints = [
       [0.42 * W, b.neckY + 0.15],
       [0.55 * W, b.neckY - 0.2],
       [1.05 * W, b.shoulderY],
@@ -285,7 +328,7 @@ export class ChibiBase extends THREE.Group {
     neck.userData.outline = false;
 
     // Pants / lower body: hips -> top of legs.
-    const lower = profileCurve([
+    const lower = profileCurve(this.lowerPoints = [
       // straight line from the hips down to the legs (no bulge)
       [1.08 * W, b.hipY + 0.3],
       [1.07 * W, b.hipY],
@@ -335,6 +378,7 @@ export class ChibiBase extends THREE.Group {
       const dir = handPos.clone().sub(shoulder);
       const wrist = shoulder.clone().addScaledVector(dir, 1 - 0.35 / dir.length());
       const mid = shoulder.clone().lerp(wrist, 0.5).add(new THREE.Vector3(s * 0.25, -0.1, -0.05));
+      this['armPath' + side] = [shoulder, mid, wrist];
       const armGeo = sweep([shoulder, mid, wrist], {
         radius: (t) => p.arms.radius * (1.15 - 0.3 * t),
         segments: 12,

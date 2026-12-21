@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import GUI from 'three/addons/libs/lil-gui.module.min.js';
 import { PRESETS } from './characters/presets.js';
+import { EYES, BROWS, MOUTHS, EXPRESSIONS } from './base/Face.js';
 import { createRoom } from './scene/room.js';
 import { paintGlobals, outlineSettings, setOutlinesVisible } from './core/toon.js';
 
@@ -84,6 +85,18 @@ function loadCharacter(name) {
   character = PRESETS[name]();
   scene.add(character);
   setOutlinesVisible(character, settings.outline);
+  if (params.get('expr')) character.setFace({ expression: params.get('expr') });
+  syncFace();
+}
+
+// face controls (filled once the GUI exists)
+const faceState = { ekspresi: '(kustom)', mata: 'closed', alis: 'none', mulut: 'smile', blush: 0.55, airMata: false, bulumata: false };
+let faceCtrls = [];
+function syncFace() {
+  if (!character?.face) return;
+  const f = character.face;
+  Object.assign(faceState, { mata: f.eyes, alis: f.brows, mulut: f.mouth, blush: Number(f.blush === true ? 0.55 : f.blush || 0), airMata: !!f.tears, bulumata: !!f.lashes });
+  faceCtrls.forEach((c) => c.updateDisplay());
 }
 
 // post processing --------------------------------------------------------------
@@ -142,6 +155,24 @@ const settings = {
 
 const gui = new GUI({ title: 'Chibi Lentera' });
 gui.add(settings, 'karakter', Object.keys(PRESETS)).name('Karakter').onChange((v) => loadCharacter(v));
+const faceF = gui.addFolder('Ekspresi wajah');
+faceCtrls = [
+  faceF.add(faceState, 'ekspresi', ['(kustom)', ...Object.keys(EXPRESSIONS)]).name('Preset ekspresi').onChange((v) => {
+    if (v !== '(kustom)') character.setFace({ expression: v });
+    syncFace();
+  }),
+  faceF.add(faceState, 'mata', Object.keys(EYES)).name('Mata').onChange((v) => setPart({ eyes: v })),
+  faceF.add(faceState, 'alis', Object.keys(BROWS)).name('Alis').onChange((v) => setPart({ brows: v })),
+  faceF.add(faceState, 'mulut', Object.keys(MOUTHS)).name('Mulut').onChange((v) => setPart({ mouth: v })),
+  faceF.add(faceState, 'blush', 0, 1, 0.05).name('Blush').onFinishChange((v) => setPart({ blush: v })),
+  faceF.add(faceState, 'airMata').name('Air mata').onChange((v) => setPart({ tears: v })),
+  faceF.add(faceState, 'bulumata').name('Bulu mata').onChange((v) => setPart({ lashes: v })),
+];
+function setPart(patch) {
+  character.setFace(patch);
+  faceState.ekspresi = '(kustom)';
+  syncFace();
+}
 const look = gui.addFolder('Gaya lukisan');
 look.add(settings, 'outline').name('Outline').onChange((v) => setOutlinesVisible(character, v));
 look.add(settings, 'outlineWidth', 0, 0.08, 0.001).name('Tebal outline').onChange((v) => (outlineSettings.width.value = v));
@@ -244,4 +275,4 @@ window.addEventListener('resize', () => {
   renderer.setSize(w, h);
   composer.setSize(w, h);
 });
-window.__viewer = { scene, camera, character: () => character, setView, settings, exportGLB };
+window.__viewer = { scene, camera, controls, character: () => character, setView, settings, exportGLB };

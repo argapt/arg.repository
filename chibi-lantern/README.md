@@ -39,7 +39,7 @@ src/
   base/
     ChibiBase.js   BASE YANG BISA DIPAKAI ULANG: kepala, wajah, badan, kaki, lengan, tangan mitten,
                    hierarki joint ("rig") dan socket untuk menempel part
-    Face.js        gaya mata/mulut (closed, open, sleepy / smile, open, flat, cat), blush, hidung
+    Face.js        wajah modular: EYES, BROWS, MOUTHS (pustaka terpisah) + EXPRESSIONS (preset)
   parts/           kostum & properti, masing-masing dengan objek *_DEFAULTS
     hair.js        cap rambut + helai berbentuk daun (ukuran, titik terlebar, kegemukan acak) berlapis:
                    poni, helai samping, helai puncak; kilau perak di "tulang daun" tiap helai
@@ -47,10 +47,13 @@ src/
     branch.js      generator ranting (8 sisi, taper 0.2), daun instanced, kuncup
     robe.js        jubah lonceng + lipatan + hem robek + lengan lebar, tambalan, simpul dada
     accessories.js sabuk + gesper, tali selempang, tas selempang dengan tutup
+    clothes.js     pakaian sehari-hari mengikuti badan base: atasan (tshirt, shirt, blouse,
+                   sweater, jacket) dan bawahan (pants, shorts, skirt)
     staff.js       tongkat kayu melengkung + kulit kayu + ikatan tali + ranting
     lantern.js     lentera (kisi X, kaca emissive, point light) + animasi ayun & kedip
   characters/
-    presets.js     Penjelajah Hutan Lentera, Base polos (template), Pengembara Salju (contoh variasi)
+    presets.js     Penjelajah Hutan Lentera, Base polos (template), Pengembara Salju,
+                   Pria kasual (jaket + celana), Wanita kasual (blus + rok)
   scene/room.js    lantai & dinding papan, jendela malam + bintang, rak buram
   main.js          renderer, kamera 35 mm, lampu, post-processing, GUI, ekspor
 ```
@@ -62,6 +65,46 @@ src/
 - Pivot di tengah telapak kaki (y = 0), sumbu Y ke atas, karakter menghadap +Z.
 - Kiri karakter = +X (kanan layar bila dilihat dari depan).
 - Lebar bahu jubah 4,2, hem 5,5, tongkat 9 unit, lentera 0,6 x 0,8 x 0,6.
+
+## Ekspresi wajah
+
+![ekspresi](assets/expressions.png)
+
+Mata, alis, dan mulut adalah pustaka terpisah di `src/base/Face.js`, bisa
+dicampur bebas atau dipanggil lewat preset ekspresi:
+
+| Bagian | Varian |
+|---|---|
+| Mata (`EYES`) | none, closed, happy, tight, open, sparkle, surprised, sleepy, angry, sad, wink, line, dot, dizzy |
+| Alis (`BROWS`) | none, neutral, raised, angry, sad, worried, surprised, skeptical, flat |
+| Mulut (`MOUTHS`) | none, smile, grinLine, flat, frown, cat, smirk, wavy, pout, o, surprised, open, laugh, grin, shout, tongue |
+| Preset (`EXPRESSIONS`) | tenang, netral, senang, tertawa, berbinar, nyengir, mengedip, sedih, menangis, marah, kesal, terkejut, takut, khawatir, malu, mengantuk, bingung, curiga, pusing |
+
+Opsi lain: `blush` (0..1), `tears`, `lashes` (bulu mata), `eyeColor`,
+`mouthColor`, `browWidth`, `lineColor`.
+
+```js
+base.setFace({ expression: 'marah' });                         // preset
+base.setFace({ eyes: 'sparkle', brows: 'raised', mouth: 'o' }); // per bagian
+```
+
+Di panel GUI: folder **Ekspresi wajah** (preset + dropdown mata/alis/mulut,
+blush, air mata, bulu mata). Parameter URL: `?expr=senang`.
+
+## Pakaian & gaya rambut
+
+```js
+createTop(base, { style: 'jacket', color: '#6E8F5E', accent: '#E8DCC4', pocket: true });
+createBottom(base, { style: 'skirt', color: '#3E4A7A', stripe: true, hemY: 1.35 });
+createHair(base, { longStrands: 16, frontLocks: true, clip: '#E86A7A' }); // rambut panjang
+createHair(base, { bangLength: 0.62, crownStrands: 28, crownLift: 1 });   // pendek jabrik
+```
+
+Atasan: `tshirt`, `shirt`, `blouse`, `sweater`, `jacket` (opsi: `sleeves`
+short/three/long/none, `collar` crew/shirt/bow/none, `buttons`, `open`,
+`pocket`, `cuffs`). Bawahan: `pants`, `shorts`, `skirt` (opsi: `pleats`,
+`hemY`, `stripe`, `cuffs`, `flare`). Semua mengikuti profil badan base, jadi
+tetap pas bila proporsi base diubah.
 
 ## Membuat karakter baru dari base
 
