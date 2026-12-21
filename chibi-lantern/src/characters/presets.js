@@ -53,7 +53,7 @@ export function buildLanternWanderer() {
   });
   base.name = 'PenjelajahHutanLentera';
 
-  createHair(base, { bangs: 6, layers: 3, sweepDir: 1, sideLocks: 3 });
+  createHair(base, { bangs: 5, layers: 2, sweepDir: 1, sideLocks: 3, wisps: 3 });
   const hood = createHood(base, { color: '#C9A24A', shadow: '#7A5A2B', capeLength: 0.62 });
   const robe = createRobe(base, { color: '#C9A24A', shadow: '#7A5A2B' });
   createBelt(base, { color: '#5A3A22' });

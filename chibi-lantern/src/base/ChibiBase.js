@@ -53,7 +53,7 @@ export const BASE_DEFAULTS = {
     pantsColor: '#4A4038',
     shoeColor: '#2B211C',
   },
-  legs: { length: 2.0, radius: 0.36, spread: 0.55 },
+  legs: { length: 2.0, radius: 0.44, spread: 0.54 }, // outer edge ~ hip width: straight silhouette
   arms: { radius: 0.24, color: null /* default: shirt */ },
   hands: { size: [1.0, 0.9, 0.8], color: '#1A1A1A', thumb: true },
   pose: {
@@ -261,7 +261,7 @@ export class ChibiBase extends THREE.Group {
       [1.05 * W, b.shoulderY],
       [1.1 * W, b.waistY + 0.6],
       [1.12 * W, b.waistY],
-      [1.25 * W, b.hipY + 0.25],
+      [1.08 * W, b.hipY + 0.25],
     ]);
     const torsoGeo = finalize(
       latheSurface({
@@ -286,10 +286,12 @@ export class ChibiBase extends THREE.Group {
 
     // Pants / lower body: hips -> top of legs.
     const lower = profileCurve([
-      [1.27 * W, b.hipY + 0.3],
-      [1.3 * W, b.hipY],
-      [1.15 * W, this.params.legs.length + 0.2],
-      [0.6 * W, this.params.legs.length - 0.05],
+      // straight line from the hips down to the legs (no bulge)
+      [1.08 * W, b.hipY + 0.3],
+      [1.07 * W, b.hipY],
+      [1.04 * W, this.params.legs.length + 0.25],
+      [0.98 * W, this.params.legs.length + 0.02],
+      [0.3 * W, this.params.legs.length - 0.08],
     ]);
     const pantsGeo = finalize(
       latheSurface({ rows: 14, cols: 40, profile: lower, shape: (az, s, p) => p.set(p.x, p.y, p.z * b.depth) })

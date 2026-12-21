@@ -14,9 +14,11 @@ export const HAIR_DEFAULTS = {
   offset: 0.06,
   hairlineFront: 0.5, // elevation of the hairline at the forehead
   hairlineBack: -0.55, // elevation of the hairline at the nape
-  bangs: 6, // helai poni per lapisan
-  layers: 3, // jumlah lapisan poni yang ditumpuk (belakang panjang -> depan pendek)
-  crownStrands: 16, // helai pendek di puncak/belakang kepala
+  bangs: 5, // helai poni per lapisan
+  layers: 2, // jumlah lapisan poni yang ditumpuk (belakang panjang -> depan pendek)
+  crownStrands: 16,
+  wisps: 3, // helai panjang tipis yang mencuat ke samping
+  cheekSpikes: 2, // duri rambut kecil di sisi pipi // helai pendek di puncak/belakang kepala
   sweepDir: 1, // 1 = toward character's left (screen right), -1 = other way
   bangLength: 1.0,
   sideLocks: 3,
@@ -111,37 +113,69 @@ export function createHair(base, opts = {}) {
     [az0 + dAz * 1.02, el0 + dEl * 1.02, off + 0.08 + curl],
   ];
 
-  // bangs: stacked layers of leaf strands sweeping to one side. Back layers are
-  // longer and flatter, front layers shorter, lifted and wider.
+  // bangs (as in the reference close-up): a few big leaf-shaped locks hanging
+  // almost straight down from the crown over the forehead, overlapping in two
+  // layers; the centre lock is the longest (reaches between the eyes). Each
+  // lock runs from dark navy at the root to a grey-blue lower half.
   const d = o.sweepDir;
   const n = o.bangs;
+  const lower = navy.clone().lerp(silver, 0.55);
   for (let L = 0; L < o.layers; L++) {
     const depth = o.layers === 1 ? 0 : L / (o.layers - 1); // 0 back .. 1 front
-    const lift = 0.03 + depth * 0.1;
-    const shift = (L % 2 ? 0.5 : 0) / Math.max(1, n - 1);
-    const shade = navy.clone().lerp(silver, depth * 0.1);
+    const shift = L % 2 ? 0.5 / Math.max(1, n - 1) : 0;
     for (let i = 0; i < n; i++) {
       const k = Math.min(1, (n === 1 ? 0.5 : i / (n - 1)) + shift);
-      const az0 = lerp(-0.9, 0.75, k) + rng.range(-0.07, 0.07);
-      const len = o.bangLength * rng.range(0.7, 1.15) * (1.08 - depth * 0.25) * (1 - Math.abs(k - 0.4) * 0.3);
-      const el0 = rng.range(1.15, 1.35);
-      const dEl = -(el0 - (0.15 + (1 - len) * 0.55));
-      const dAz = d * rng.range(0.2, 0.5) * len;
-      const shape = leafShape(1 + depth * 0.15);
-      group.add(leafStrand(path(az0, el0, dAz, dEl, o.offset + lift, rng.range(0.04, 0.16)), { ...shape, thick: 0.08, baseCol: shade }));
+      const az0 = lerp(-0.85, 0.85, k) + rng.range(-0.05, 0.05);
+      const centre = 1 - Math.min(1, Math.abs(az0 + 0.1) / 0.9); // 1 in the middle
+      const len = o.bangLength * rng.range(0.8, 1.05) * (0.7 + 0.45 * centre) * (1 - depth * 0.12);
+      const el0 = rng.range(1.25, 1.45);
+      const elTip = 0.62 - 0.55 * len; // centre lock ends near the eyes
+      const dAz = (d * 0.12 + az0 * 0.12) * rng.range(0.5, 1.3); // mostly straight down, slight fan
+      const shape = { width: rng.range(0.32, 0.5) * (0.85 + 0.3 * centre), peak: rng.range(0.35, 0.55), full: rng.range(0.6, 1.0) };
+      group.add(
+        leafStrand(path(az0, el0, dAz, elTip - el0, o.offset + 0.03 + depth * 0.09, rng.range(0.02, 0.07)), {
+          ...shape,
+          thick: 0.09,
+          baseCol: navy.clone().lerp(lower, 0.25 + depth * 0.15),
+          sheen: 0.75,
+        })
+      );
     }
   }
-  // side locks framing the face: bigger leaves, the outer ones flick outward
+  // long thin wisps from the temple, sweeping out and down in front of the
+  // hood rim (mencuat keluar)
+  for (let i = 0; i < o.wisps; i++) {
+    const az0 = d * (0.55 + i * 0.1);
+    const el0 = 0.85 - i * 0.12;
+    const reach = rng.range(0.95, 1.2) * (1 - i * 0.1);
+    const pts = [
+      [az0, el0, o.offset + 0.12],
+      [az0 + d * 0.3 * reach, el0 - 0.12 * reach, o.offset + 0.22],
+      [az0 + d * 0.6 * reach, el0 - 0.32 * reach, o.offset + 0.38 * reach],
+      [az0 + d * 0.82 * reach, el0 - 0.58 * reach, o.offset + 0.6 * reach],
+      [az0 + d * 0.95 * reach, el0 - 0.8 * reach + rng.range(-0.05, 0.08), o.offset + 0.85 * reach],
+    ];
+    group.add(leafStrand(pts, { width: rng.range(0.11, 0.17), peak: 0.3, full: 0.6, thick: 0.05, baseCol: navy.clone().lerp(silver, 0.45), sheen: 0.6 }));
+  }
+  // side hair: dark masses down the cheeks + small spikes poking outward
   for (const s of [1, -1]) {
     for (let i = 0; i < o.sideLocks; i++) {
-      const az0 = s * (0.95 + i * 0.2 + rng.range(-0.04, 0.04));
-      const L = o.sideLockLength * (1 - i * 0.15) * rng.range(0.85, 1.15);
-      const flick = i === o.sideLocks - 1 ? 0.25 : 0.06;
-      const pts = path(az0, 0.65, -s * rng.range(0.08, 0.22), -1.35 * L, o.offset + 0.03, flick);
-      group.add(leafStrand(pts, { ...leafShape(1.1), thick: 0.085 }));
-      // thinner leaf layered on top, offset a little
-      const top = path(az0 - s * 0.07, 0.6, -s * rng.range(0.1, 0.25), -1.0 * L, o.offset + 0.1, 0.08);
-      group.add(leafStrand(top, { ...leafShape(0.75), thick: 0.06, baseCol: navy.clone().lerp(silver, 0.1) }));
+      const az0 = s * (0.95 + i * 0.22 + rng.range(-0.04, 0.04));
+      const L = o.sideLockLength * (1 - i * 0.12) * rng.range(0.9, 1.1);
+      const pts = path(az0, 0.7, -s * rng.range(0.05, 0.15), -1.45 * L, o.offset + 0.03, 0.06);
+      group.add(leafStrand(pts, { ...leafShape(1.2), thick: 0.09, sheen: 0.35 }));
+    }
+    for (let i = 0; i < o.cheekSpikes; i++) {
+      const az0 = s * (0.9 + i * 0.12);
+      const el0 = -0.25 - i * 0.22;
+      // short spike from the side mass pointing onto the cheek
+      const pts = [
+        [az0 + s * 0.12, el0 + 0.12, o.offset + 0.1],
+        [az0 + s * 0.02, el0 + 0.02, o.offset + 0.1],
+        [az0 - s * 0.08, el0 - 0.06, o.offset + 0.08],
+        [az0 - s * 0.16, el0 - 0.1, o.offset + 0.06],
+      ];
+      group.add(leafStrand(pts, { width: rng.range(0.1, 0.15), peak: 0.25, full: 0.7, thick: 0.06, sheen: 0.2 }));
     }
   }
   // crown / back: shorter leaves fanning out from the top of the head
