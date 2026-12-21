@@ -45,15 +45,15 @@ export const BASE_DEFAULTS = {
   body: {
     neckY: 5.95,
     shoulderY: 5.35,
-    waistY: 3.25,
-    hipY: 2.1,
+    waistY: 3.95, // pinggang tinggi -> badan pendek, kaki panjang
+    hipY: 2.95,
     width: 1.0, // multiplier for torso radius
     depth: 0.82, // z scale of the torso
     shirtColor: '#E8DCC4',
     pantsColor: '#4A4038',
     shoeColor: '#2B211C',
   },
-  legs: { length: 1.2, radius: 0.36, spread: 0.55 },
+  legs: { length: 2.0, radius: 0.36, spread: 0.55 },
   arms: { radius: 0.24, color: null /* default: shirt */ },
   hands: { size: [1.0, 0.9, 0.8], color: '#1A1A1A', thumb: true },
   pose: {

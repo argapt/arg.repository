@@ -15,7 +15,7 @@ export const ROBE_DEFAULTS = {
   hemWidth: 5.5,
   topY: 5.95,
   shoulderY: 5.3,
-  hemY: 1.0,
+  hemY: 1.55, // dinaikkan agar kaki yang lebih panjang terlihat
   depth: 0.76, // front-back squash
   folds: 5,
   foldDepth: 0.13,

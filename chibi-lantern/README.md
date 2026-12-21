@@ -57,9 +57,10 @@ src/
 ## Skala & orientasi
 
 - Tinggi total (lantai -> ujung tudung) = 10 unit, kepala 3,5 unit (rasio ~1:3).
+- Pinggang tinggi (y 3,95), pinggul y 2,95, kaki 2,0 unit; hem jubah dinaikkan ke y ~1,55 supaya kaki terlihat.
 - Pivot di tengah telapak kaki (y = 0), sumbu Y ke atas, karakter menghadap +Z.
 - Kiri karakter = +X (kanan layar bila dilihat dari depan).
-- Lebar bahu jubah 4,2, hem 5,5 (menyentuh y ~ 1), tongkat 9 unit, lentera 0,6 x 0,8 x 0,6.
+- Lebar bahu jubah 4,2, hem 5,5, tongkat 9 unit, lentera 0,6 x 0,8 x 0,6.
 
 ## Membuat karakter baru dari base
 

@@ -40,7 +40,7 @@ function hangLantern(socket, opts, cordLength = 0.22) {
 // ---------------------------------------------------------------------------
 export function buildLanternWanderer() {
   const handR = [-2.3, 4.55, 1.05]; // holds the staff (screen left)
-  const handL = [1.78, 3.62, 1.5]; // rests on the bag strap (screen right)
+  const handL = [1.78, 3.85, 1.5]; // rests on the bag strap (screen right)
   const base = new ChibiBase({
     pose: {
       handR,
@@ -53,13 +53,13 @@ export function buildLanternWanderer() {
   });
   base.name = 'PenjelajahHutanLentera';
 
-  createHair(base, { bangs: 5, sweepDir: 1, sideLocks: 2 });
+  createHair(base, { bangs: 6, layers: 3, sweepDir: 1, sideLocks: 3 });
   const hood = createHood(base, { color: '#C9A24A', shadow: '#7A5A2B', capeLength: 0.62 });
   const robe = createRobe(base, { color: '#C9A24A', shadow: '#7A5A2B' });
   createBelt(base, { color: '#5A3A22' });
   base.updateMatrixWorld(true);
   createKnot(base, robe.body, { y: 5.42 });
-  createPatch(base, robe.body, { from: [-1.6, 2.2, 6], at: [-1.6, 2.2, 0], size: 1.0, rotation: 0.1, color: '#D8733C', seed: 3 });
+  createPatch(base, robe.body, { from: [-1.6, 2.65, 6], at: [-1.6, 2.65, 0], size: 1.0, rotation: 0.1, color: '#D8733C', seed: 3 });
   createPatch(base, robe.group, { from: [2.6, 5.35, 3], at: [1.7, 5.0, 0.2], size: 0.5, rotation: -0.3, color: '#D06A36', seed: 9 });
   createStrap(base, [hood.shell, robe.group, base.torso], {
     points: [
@@ -67,14 +67,14 @@ export function buildLanternWanderer() {
       [-0.85, 5.3],
       [-0.05, 4.55],
       [0.75, 3.8],
-      [1.35, 3.2],
-      [1.72, 2.85],
+      [1.35, 3.45],
+      [1.72, 3.15],
     ],
     width: 0.15,
     thickness: 0.025,
     color: '#7B4B2A',
   });
-  createBag(base, robe.body, { at: [1.85, 2.25], color: '#C98B5E' });
+  createBag(base, robe.body, { at: [1.85, 2.6], color: '#C98B5E' });
 
   // staff + lanterns
   const staff = createStaff({ length: 9 });
@@ -152,7 +152,7 @@ export function buildSnowWanderer() {
   base.updateMatrixWorld(true);
   createKnot(base, robe.body, { y: 5.42, color: '#E9E2D8' });
   createBelt(base, { color: '#E9E2D8', buckleColor: '#C9B27A' });
-  createBag(base, robe.body, { at: [1.75, 2.4], color: '#D9C9A6', flapColor: '#B8A27A', yaw: 0.2 });
+  createBag(base, robe.body, { at: [1.75, 2.75], color: '#D9C9A6', flapColor: '#B8A27A', yaw: 0.2 });
   const staff = createStaff({ length: 7.5, crook: false, colorBottom: '#5A6A7A', colorTop: '#C8D2DC', bindings: 2, bindingColor: '#B8433F', leafColor: '#BFE3E8' });
   staff.position.set(handR[0], 0, handR[2]);
   base.attach('body', staff);
