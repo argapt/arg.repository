@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="id">
+<!-- Sulap Motion · explainer Chalkboard Style · MIT. Pemutar, MODUL SUARA, dan FOOTAGE sama dengan starter lain (berasal dari Bang Motion oleh Bang Tutorial, MIT). -->
+<head>
+<meta charset="utf-8">
+<title>Sulap Motion — Chalkboard Style · es mengapung</title>
+<!--
+  Contoh gaya "Chalkboard Style" (references/gaya/chalkboard-style.md): papan tulis hijau tua berbingkai kayu dan rak kapur;
+  tulisan dan diagram kapur yang tergambar sedikit demi sedikit oleh tangan kartun berlengan biru, lalu bisa hidup
+  (es batu mengapung); penghapus yang menyapu
+  dan meninggalkan bekas. 16:9, dan 9:16 lewat ?r=916.
+  Satu kanvas 2D penuh. Setiap frame = fungsi murni dari t (hash(), tanpa Math.random/Date.now). Jam = timeline GSAP tl.
+  Langsung main + berulang TANPA player; ?debug=1 = panel scrub; ?clean=1 = ditahan untuk ekspor.
+-->
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0b0d0c;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000}   /* lebar & tinggi dari W/H di fit() */
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="layar"></canvas>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const TEGAK=q.get('r')==='916';                              // proyek tegak: tulis const TEGAK=true
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080;
+/* =====================================================================================================
+   MESIN CHALKBOARD STYLE — satu kanvas 2D penuh (W×H). Isi adegan ditulis di siapkan(): daftar unsur kapur (E),
+   sapuan penghapus (HAPUS), lalu tangan menelusuri semuanya otomatis (TUGAS).
+   Lapis per frame: papan (dipanggang sekali) → bekas hapus → lapis kapur (unsur sampai progresnya, lalu
+   dilubangi tekstur butir GR) → kapur & penghapus di rak → tangan kartun.
+   ===================================================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const PI=Math.PI,TAU=PI*2;
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+let SIAP=false;
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.width=W+'px';$('#stage').style.height=H+'px';
+  $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+const kanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const LAYAR=$('#layar');LAYAR.width=W;LAYAR.height=H;const g=LAYAR.getContext('2d');
+const KC=kanvas(W,H),K=KC.getContext('2d');        // lapis kapur
+const TC=kanvas(W,H),T2=TC.getContext('2d');       // lapis sementara: unsur yang sedang dihapus
+
+/* ================= PALET (diukur dari acuan; warna kapur = pigmen penuh, tampak lebih redup karena butir) ================= */
+const KAPUR={putih:'#E6EDE7',kuning:'#EAD98F',merah:'#E07C84',oranye:'#ECA25F',hijau:'#9FCF90',biru:'#8CC3DA',ungu:'#B49BE0'};
+const KAYU={sisi:'#845A32',sisiDalam:'#3E2F1E',atas0:'#956D3E',atas1:'#734D28',rakAtas:'#9A7558',rak0:'#96673E',rak1:'#634120',rakDepan:'#664423'};
+const TANGAN={kulit:'#E7B38D',kulitGelap:'#D49A74',garisKulit:'#8B5935',lengan:'#2F455E',lenganTerang:'#3A5472',lipat:'#243850',manset:'#3A5676',
+  kayuHapus:'#93653B',kayuHapusTerang:'#A97B4E',kayuHapusGelap:'#6E4724',flanel:'#8D8F88',flanelGelap:'#6C6E68'};
+
+/* ================= UKURAN BINGKAI (sama untuk 9:16 dan 16:9; diukur dari acuan 1080 lebar) ================= */
+const M=Math.min(W,H),BK={sisi:Math.round(M*.0185),atas:Math.round(M*.024),rak:H-Math.round(M*.142)};
+/* letak kapur di rak (x mulai, panjang, warna) dan penghapus di rak */
+const RAK_KAPUR=[[169,125,'#F6F8F5'],[325,73,'#F7E7A2'],[437,98,'#A9D5EE'],[572,59,'#F0B784']];
+const RAK_HAPUS={x:W>H?Math.round(W*.6):W-249,y:BK.rak-2,w:204,h:72};   /* 16:9: di tengah-kanan supaya tidak menumpuk tokoh di pojok */
+
+/* ================= PAPAN: dipanggang sekali ke BASE ================= */
+const BASE=kanvas(W,H),BINGKAI=kanvas(W,H);   /* BINGKAI (9:16 saja): kayu + rak tanpa bidang papan, tidak ikut dorongan kamera */
+function panggangPapan(){const b=BASE.getContext('2d'),x0=BK.sisi,x1=W-BK.sisi,y0=BK.atas,y1=BK.rak;
+  /* dasar: hijau tua, paling terang sedikit di atas tengah, makin gelap ke bawah dan ke tepi */
+  const lg=b.createLinearGradient(0,y0,0,y1);lg.addColorStop(0,'#26342E');lg.addColorStop(.12,'#2C3D36');lg.addColorStop(.45,'#2D3E37');
+  lg.addColorStop(.75,'#2A3A34');lg.addColorStop(.93,'#232F2A');lg.addColorStop(1,'#18221E');b.fillStyle=lg;b.fillRect(0,0,W,H);
+  /* awan bekas hapus: bercak terang memanjang mendatar */
+  for(let i=0;i<22;i++){const x=x0+hash(i*3.1)*(x1-x0),y=y0+hash(i*5.7+1)*(y1-y0)*.92,r=M*(.12+hash(i*7.3)*.28),a=.025+hash(i*9.1)*.04;
+    b.save();b.translate(x,y);b.scale(1.9+hash(i*2.2),.5+hash(i*4.4)*.3);const rg=b.createRadialGradient(0,0,0,0,0,r);
+    rg.addColorStop(0,`rgba(140,170,155,${a})`);rg.addColorStop(1,'rgba(140,170,155,0)');b.fillStyle=rg;b.fillRect(-r,-r,2*r,2*r);b.restore();}
+  /* gores hapus tipis mendatar */
+  b.lineCap='round';for(let i=0;i<34;i++){const y=y0+hash(i*11.3)*(y1-y0),x=x0+hash(i*13.7)*(x1-x0),l=M*(.15+hash(i*17.1)*.4);
+    b.strokeStyle=`rgba(150,180,165,${.01+hash(i*19.3)*.02})`;b.lineWidth=20+hash(i*23.9)*60;b.beginPath();b.moveTo(x-l/2,y);
+    b.quadraticCurveTo(x,y+(hash(i*29.3)-.5)*40,x+l/2,y+(hash(i*31.1)-.5)*30);b.stroke();}
+  /* vinyet */
+  const vg=b.createRadialGradient(W/2,H*.42,M*.25,W/2,H*.45,Math.hypot(W,H)*.62);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');
+  b.fillStyle=vg;b.fillRect(0,0,W,H);
+  /* derau halus per piksel (±5) */
+  const im=b.getImageData(0,0,W,H),d=im.data;for(let i=0,n=W*H;i<n;i++){const v=(hash(i*.618+.5)-.5)*10;d[i*4]+=v;d[i*4+1]+=v;d[i*4+2]+=v;}
+  b.putImageData(im,0,0);
+  /* debu kapur: titik putih kecil tersebar */
+  for(let i=0;i<40;i++){const x=x0+hash(i*41.3)*(x1-x0),y=y0+hash(i*43.9)*(y1-y0)*.95,r=.8+hash(i*47.1)*1.6;
+    b.fillStyle=`rgba(225,235,228,${.22+hash(i*53.3)*.4})`;b.beginPath();b.arc(x,y,r,0,TAU);b.fill();}
+  /* bayang tipis di tepi dalam bingkai */
+  b.fillStyle='rgba(0,0,0,.35)';b.fillRect(x0,y0,x1-x0,4);b.fillRect(x0,y0,4,y1-y0);b.fillRect(x1-4,y0,4,y1-y0);b.fillRect(x0,y1-6,x1-x0,6);
+  /* bingkai kayu sisi */
+  for(const [xa,xb,dalam] of [[0,x0,x0-3],[x1,W,x1]]){const sg=b.createLinearGradient(xa,0,xb,0);
+    sg.addColorStop(0,xa===0?'#8A5D34':'#7A532E');sg.addColorStop(1,xa===0?'#7A532E':'#8A5D34');b.fillStyle=sg;b.fillRect(xa,0,xb-xa,H);
+    b.fillStyle=KAYU.sisiDalam;b.fillRect(dalam,y0,3,y1-y0);}
+  /* bingkai atas */
+  const ag=b.createLinearGradient(0,0,0,y0);ag.addColorStop(0,KAYU.atas0);ag.addColorStop(1,KAYU.atas1);b.fillStyle=ag;b.fillRect(0,0,W,y0);
+  b.fillStyle='#4D3826';b.fillRect(x0,y0-3,x1-x0,3);
+  /* rak kapur: muka atas terang lalu muka depan */
+  const rh=H-y1,ra=Math.round(rh*.17);
+  b.fillStyle='rgba(0,0,0,.45)';b.fillRect(0,y1-3,W,3);
+  b.fillStyle=KAYU.rakAtas;b.fillRect(0,y1,W,3);
+  const rg=b.createLinearGradient(0,y1+3,0,y1+ra);rg.addColorStop(0,KAYU.rak0);rg.addColorStop(1,'#7E542E');b.fillStyle=rg;b.fillRect(0,y1+3,W,ra-3);
+  const dg=b.createLinearGradient(0,y1+ra,0,H);dg.addColorStop(0,'#6E4A28');dg.addColorStop(.35,KAYU.rakDepan);dg.addColorStop(1,'#5B3A1C');b.fillStyle=dg;b.fillRect(0,y1+ra,W,H-y1-ra);
+  b.fillStyle='rgba(30,15,5,.35)';b.fillRect(0,y1+ra,W,2);
+  /* serat kayu */
+  b.lineWidth=1.4;for(let i=0;i<46;i++){const y=y1+ra+4+hash(i*61.7)*(H-y1-ra-8),x=hash(i*67.3)*W,l=60+hash(i*71.9)*260;
+    b.strokeStyle=`rgba(${hash(i)<.5?'40,22,8':'150,110,70'},${.12+hash(i*73.1)*.15})`;b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(x+l/2,y+(hash(i*79.3)-.5)*6,x+l,y+(hash(i*83.9)-.5)*4);b.stroke();}
+  for(let i=0;i<40;i++){const x=hash(i*91.3)*(x0),y=hash(i*97.1)*H;b.strokeStyle='rgba(50,28,10,.18)';b.beginPath();b.moveTo(x,y);b.lineTo(x+(hash(i*3.3)-.5)*3,y+80+hash(i*5.5)*200);b.stroke();
+    const x2=x1+hash(i*101.3)*(W-x1);b.beginPath();b.moveTo(x2,y);b.lineTo(x2+(hash(i*7.7)-.5)*3,y+80+hash(i*9.9)*200);b.stroke();}
+  /* batang kapur di rak */
+  for(const [x,l,c] of RAK_KAPUR)batangKapur(b,x,y1-4,l,c);
+  if(TEGAK){const k=BINGKAI.getContext('2d');k.drawImage(BASE,0,0);k.clearRect(x0+4,y0+4,x1-x0-8,y1-y0-12);}
+}
+function batangKapur(b,x,y,l,c){const h=17;b.save();b.fillStyle='rgba(0,0,0,.35)';rr(b,x+2,y+3,l,h,h/2);b.fill();
+  b.fillStyle=c;rr(b,x,y-h/2+6,l,h,h/2);b.fill();b.fillStyle='rgba(255,255,255,.45)';rr(b,x+4,y-h/2+7,l-8,4,2);b.fill();
+  b.fillStyle='rgba(0,0,0,.12)';rr(b,x+3,y+h/2+1,l-6,4,2);b.fill();b.restore();}
+function rr(b,x,y,w,h,r){b.beginPath();b.moveTo(x+r,y);b.arcTo(x+w,y,x+w,y+h,r);b.arcTo(x+w,y+h,x,y+h,r);b.arcTo(x,y+h,x,y,r);b.arcTo(x,y,x+w,y,r);b.closePath();}
+function penghapusRak(b){const {x,y,w,h}=RAK_HAPUS;b.fillStyle='rgba(0,0,0,.4)';rr(b,x+3,y-h+12,w,h,7);b.fill();
+  const kg=b.createLinearGradient(0,y-h+6,0,y-18);kg.addColorStop(0,TANGAN.kayuHapusTerang);kg.addColorStop(1,TANGAN.kayuHapusGelap);
+  b.fillStyle=kg;rr(b,x,y-h+6,w,h-20,8);b.fill();b.fillStyle='rgba(255,230,190,.25)';rr(b,x+6,y-h+9,w-12,5,3);b.fill();
+  b.fillStyle=TANGAN.flanel;b.fillRect(x+3,y-16,w-6,11);b.fillStyle=TANGAN.flanelGelap;b.fillRect(x+3,y-7,w-6,4);}
+
+/* ================= TEKSTUR BUTIR KAPUR: topeng lubang (alfa) yang dipotong dari lapis kapur ================= */
+const GR=kanvas(W,H);   /* GR = topeng butir: alfa tinggi = lubang di kapur */
+function panggangButir(){const c=GR.getContext('2d');
+  const sw=Math.ceil(W/4),sh=Math.ceil(H/4),m=kanvas(sw,sh),mc=m.getContext('2d'),mi=mc.createImageData(sw,sh);
+  for(let i=0;i<sw*sh;i++)mi.data[i*4+3]=Math.max(0,hash(i*1.37+5)*1.7-1.05)*255;          // bercak sedang yang jarang
+  mc.putImageData(mi,0,0);c.imageSmoothingEnabled=true;c.drawImage(m,0,0,W,H);
+  const f=c.getImageData(0,0,W,H),d=f.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,n=hash(i*.731+.3),s=hash(Math.floor(x/3)*7.31+y*.913);   // butir halus + gores mendatar pendek
+    let a=n>.58?(n-.58)/.42*235:0;if(s>.86)a+=70;d[i*4+3]=Math.min(255,d[i*4+3]+a);}
+  c.putImageData(f,0,0);}
+
+/* ================= JALUR GORESAN: titik [x,y,angkat] → panjang kumulatif =================
+   angkat=1 berarti kapur diangkat lalu pindah (tidak menggambar). Jarak angkat dihitung 35 % supaya tangan tetap bergerak. */
+function jalur(pts){const cum=[0];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(cum[i-1]+(b[2]?d*.35:d));}
+  return {pts,cum,L:cum[cum.length-1]};}
+function gores(ctx,P,upto){if(upto<=0)return;const p=P.pts,c=P.cum;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);
+  for(let i=1;i<p.length;i++){if(c[i]<=upto){p[i][2]?ctx.moveTo(p[i][0],p[i][1]):ctx.lineTo(p[i][0],p[i][1]);continue;}
+    if(!p[i][2]){const f=(upto-c[i-1])/(c[i]-c[i-1]);ctx.lineTo(lerp(p[i-1][0],p[i][0],f),lerp(p[i-1][1],p[i][1],f));}break;}
+  ctx.stroke();}
+function titik(P,upto){const p=P.pts,c=P.cum;if(upto<=0)return [p[0][0],p[0][1]];
+  for(let i=1;i<p.length;i++)if(c[i]>=upto){const f=(upto-c[i-1])/Math.max(1e-6,c[i]-c[i-1]);return [lerp(p[i-1][0],p[i][0],f),lerp(p[i-1][1],p[i][1],f)];}
+  const z=p[p.length-1];return [z[0],z[1]];}
+/* pembuat jalur. gy = goyah tangan (px), s = benih */
+function garisP(x0,y0,x1,y1,gy=1.6,s=1){const l=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.ceil(l/18)),nx=-(y1-y0)/l,ny=(x1-x0)/l,o=[];
+  for(let i=0;i<=n;i++){const u=i/n,w=gy*(Math.sin(u*PI*1.7+s*3.1)*.7+(hash(s*13+i)-.5)*.6)*Math.sin(u*PI);o.push([lerp(x0,x1,u)+nx*w,lerp(y0,y1,u)+ny*w,0]);}return o;}
+function lingkaranP(cx,cy,r,{a0=-PI*.62,putar=1.06,gy=2.2,s=1,ry=null}={}){const n=Math.max(16,Math.ceil(r*TAU*putar/14)),o=[];ry=ry||r;
+  for(let i=0;i<=n;i++){const u=i/n,a=a0+u*TAU*putar,w=1+gy/r*(Math.sin(u*TAU*2+s)*.6+(hash(s*7+i)-.5)*.5);o.push([cx+Math.cos(a)*r*w,cy+Math.sin(a)*ry*w,0]);}return o;}
+function gelombangP(x0,x1,y,amp,per,s=1){const o=[];for(let x=x0;x<=x1;x+=4)o.push([x,y+Math.sin((x-x0)/per*TAU+s*.3)*amp*(1+(hash(s+x)-.5)*.08),0]);return o;}
+function panahP(x0,y0,x1,y1,k=20,s=1){const a=Math.atan2(y1-y0,x1-x0),o=garisP(x0,y0,x1,y1,1.2,s);
+  o.push([x1+Math.cos(a+2.6)*k,y1+Math.sin(a+2.6)*k,1],[x1,y1,0],[x1+Math.cos(a-2.6)*k,y1+Math.sin(a-2.6)*k,0]);return o;}
+function poliP(titik2,gy=1.5,s=1){let o=[];for(let i=1;i<titik2.length;i++){const a=titik2[i-1],b=titik2[i],seg=garisP(a[0],a[1],b[0],b[1],gy,s+i);o=o.concat(i>1?seg.slice(1):seg);}return o;}
+function sambung(...ps){let o=[];for(const p of ps){if(!p.length)continue;if(o.length)o.push([p[0][0],p[0][1],1]);o=o.concat(p.slice(o.length?1:0));}return o;}
+/* arsir: garis sejajar bergelombang di dalam bentuk (dalam(x,y) → true), zigzag bolak-balik seperti tangan */
+function arsirP(dalam,[bx0,by0,bx1,by1],sudut=-.6,jarak=14,gel=2.5,s=1){const dx=Math.cos(sudut),dy=Math.sin(sudut),nx=-dy,ny=dx,cx=(bx0+bx1)/2,cy=(by0+by1)/2,R=Math.hypot(bx1-bx0,by1-by0)/2,o=[];let k=0;
+  for(let off=-R;off<=R;off+=jarak,k++){let run=[];const seg=[];for(let a=-R;a<=R;a+=5){const w=Math.sin(a*.045+k*1.3+s)*gel,x=cx+dx*a+nx*(off+w),y=cy+dy*a+ny*(off+w);
+      if(dalam(x,y))run.push([x,y,0]);else if(run.length){seg.push(run);run=[];}}if(run.length)seg.push(run);
+    for(const r of seg){if(r.length<2)continue;const rr2=k%2?r.reverse():r;if(o.length)rr2[0][2]=1;o.push(...rr2);}}
+  if(o.length)o[0][2]=0;return o;}
+
+/* ================= TEKS KAPUR: dipanggang sekali (span berwarna), ditulis kiri→kanan =================
+   span = [teks, warna, huruf?]. Angka di dalam teks Kalam otomatis ditulis ANGKA (Andika), karena "1" Kalam terbaca "l";
+   huruf ketiga mengganti keluarga huruf seluruh span itu. */
+const ANGKA='Andika';
+function teksKapur(spans,x,base,{font,rata=.5,garis=1.4}){const c=kanvas(8,8),b=c.getContext('2d'),huruf=k=>font.replace(/"[^"]+"/,`"${k}"`);
+  const size=parseFloat(font.match(/(\d+(\.\d+)?)px/)[1]),pot=[];   /* potongan [teks, warna, font]: deret angka (1.970, 07:30) → ANGKA */
+  for(const [s,col,k] of spans){if(k){pot.push([s,col,huruf(k)]);continue;}
+    for(const m of s.match(/\d+(?:[.,:]\d+)*|\D+/g)||[])pot.push([m,col,/^\d/.test(m)?huruf(ANGKA):font]);}
+  let w=0;const ws=pot.map(([s,,f])=>{b.font=f;const m=b.measureText(s).width;w+=m;return m;});
+  const pad=Math.ceil(size*.3),h=Math.ceil(size*1.5);c.width=Math.ceil(w)+pad*2;c.height=h+pad;b.textBaseline='alphabetic';b.lineJoin='round';
+  let cx=pad;const by=Math.round(size*1.05)+pad*.5;pot.forEach(([s,col,f],i)=>{b.font=f;b.fillStyle=col;b.strokeStyle=col;b.lineWidth=garis;b.fillText(s,cx,by);if(garis)b.strokeText(s,cx,by);cx+=ws[i];});
+  const x0=x-rata*w;return {cv:c,w,size,pad,by,x0:x0-pad,y0:base-by,base,n:pot.reduce((a,[s])=>a+s.length,0),
+    warnaPada:u=>{let acc=0;for(let i=0;i<pot.length;i++){acc+=ws[i];if(u*w<=acc)return pot[i][1];}return pot[pot.length-1][1];}};}
+
+/* ================= DAFTAR UNSUR, PENGHAPUS, DAN TUGAS TANGAN ================= */
+let E=[],HAPUS=[],TUGAS=[];
+/* kapur(jalurTitik, warna, t0, dur, {lebar, hidup}) — goresan; tulis(spans, x, base, t0, {font, cps, rata}) — teks.
+   dur=null → kecepatan acuan: goresan ±2200 px/dtk, tulisan ±1500 px lebar teks per dtk (±30–40 huruf/dtk untuk huruf 60 px).
+   hidup(t) → jalurTitik baru: sesudah selesai ditulis, gambar kapur ikut bergerak (fungsi murni t; sama dengan titik asal
+   saat mulai bergerak, supaya tidak meloncat). ubahP() menggeser, memutar, dan menskala titik. LAJU.tangan: lihat posTangan(). */
+const LAJU={gores:2200,tulis:1500,tangan:3400};
+function kapur(pts,warna,t0,dur=null,{lebar=7,hapus=null,hidup=null}={}){const P=jalur(pts);if(dur==null)dur=Math.max(.12,P.L/LAJU.gores);
+  const e={k:'g',P,warna,t0,dur,lebar,hapus,hidup};E.push(e);return e;}
+/* ubahP(titik, {x, y, r, s, ox, oy}): putar r rad dan skala s di sekitar (ox, oy), lalu geser (x, y) */
+function ubahP(pts,{x=0,y=0,r=0,s=1,ox=0,oy=0}={}){const c=Math.cos(r)*s,sn=Math.sin(r)*s;
+  return pts.map(([px,py,a])=>[ox+(px-ox)*c-(py-oy)*sn+x,oy+(px-ox)*sn+(py-oy)*c+y,a]);}
+function tulis(spans,x,base,t0,{font,cps=null,rata=.5,hapus=null}={}){if(typeof spans==='string')spans=[[spans,KAPUR.putih]];
+  const T=teksKapur(spans,x,base,{font,rata});const dur=cps?T.n/cps:Math.max(.2,T.w/LAJU.tulis);const e={k:'t',T,t0,dur,hapus,warna:spans[0][1]};E.push(e);return e;}
+/* hapus(t0, dur, jalurTitik): penghapus tegak (lebar × tinggi) disapukan menyusuri jalur; unsur ber-hapus=h ikut terhapus.
+   sapu = tinggi jejak ÷ tinggi penghapus (>1 = sekali sapu membersihkan pita lebih lebar). hantu = bekas samar unsur itu sudah ada
+   sejak t=0 (seolah sisa pelajaran sebelumnya) sehingga video berulang tanpa loncatan. Tiap sapuan membersihkan sisa sapuan
+   sebelumnya: hantu dan bekas penghapus lama memudar selama penghapus berikutnya menyapu (utuh()), jadi tidak menumpuk. */
+function hapus(t0,dur,pts,{w=80,h=200,sapu=1,hantu=false}={}){const e={t0,dur,P:jalur(pts),w,h,ts:sapu,hantu};HAPUS.push(e);return e;}
+const disapu=(n,t)=>n?1-cl((t-n.t0)/n.dur):1;   /* 1 sebelum penghapus n menyapu, 0 sesudahnya */
+/* utuh(h,t) 0..1: sisa hantu + bekas penghapus h. Hantu awal (sisa sebelum t=0) disapu penghapus pertama. */
+function utuh(h,t){return t<h.t0?(h.hantu?(h.pertama===h?1:disapu(h.pertama,t)):0):disapu(h.lanjut,t);}
+function bentukTugas(){TUGAS=[];const urut=[...HAPUS].sort((a,b)=>a.t0-b.t0);urut.forEach((h,i)=>{h.lanjut=urut[i+1]||null;h.pertama=urut[0];});
+  for(const e of E){if(e.k==='g')TUGAS.push({t0:e.t0,t1:e.t0+e.dur,j:'kapur',warna:e.warna,pos:t=>titik(e.P,cl((t-e.t0)/e.dur)*e.P.L)});
+    else{const T=e.T;TUGAS.push({t0:e.t0,t1:e.t0+e.dur,j:'kapur',warna:e.warna,warnaPada:u=>T.warnaPada(u),
+      pos:t=>{const u=cl((t-e.t0)/e.dur);return [T.x0+T.pad+u*T.w,T.base-T.size*.3+Math.sin(u*T.n*PI)*T.size*.16-Math.abs(Math.sin(u*T.n*PI*.5))*T.size*.08];}});}}
+  for(const h of HAPUS)TUGAS.push({t0:h.t0,t1:h.t0+h.dur,j:'hapus',pos:t=>titik(h.P,cl((t-h.t0)/h.dur)*h.P.L)});
+  TUGAS.sort((a,b)=>a.t0-b.t0);}
+
+/* ================= MENGGAMBAR UNSUR ================= */
+function gambar(ctx,e,u,t){if(e.k==='g'){const P=e.hidup&&t>=e.t0+e.dur?jalur(e.hidup(t)):e.P;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=e.warna;
+    ctx.globalAlpha*=.38;ctx.lineWidth=e.lebar+4;gores(ctx,P,u*P.L);ctx.globalAlpha/=.38;ctx.lineWidth=e.lebar;gores(ctx,P,u*P.L);}
+  else{const T=e.T,sw=T.pad+u*T.w;if(sw>0)ctx.drawImage(T.cv,0,0,Math.min(T.cv.width,sw),T.cv.height,T.x0,T.y0,Math.min(T.cv.width,sw),T.cv.height);}}
+function sapu(ctx,h,upto){const step=7,hh=h.h*h.ts;ctx.fillStyle='#000';for(let s=0;s<=upto;s+=step){const [x,y]=titik(h.P,s);ctx.fillRect(x-h.w/2,y-hh/2,h.w,hh);}}
+function lapisKapur(t){K.clearRect(0,0,W,H);
+  for(const e of E){const h=e.hapus;if(h&&h.hantu&&t<h.t0+h.dur){K.globalAlpha=HANTU*utuh(h,t);gambar(K,e,1,t);}}K.globalAlpha=1;
+  for(const e of E){if(t<e.t0)continue;const u=cl((t-e.t0)/e.dur),h=e.hapus;
+    if(h&&t>=h.t0){if(t>=h.t0+h.dur){K.globalAlpha=HANTU*utuh(h,t);gambar(K,e,u,t);K.globalAlpha=1;}continue;}
+    gambar(K,e,u,t);}
+  for(const h of HAPUS){if(t<h.t0||t>=h.t0+h.dur)continue;T2.clearRect(0,0,W,H);
+    for(const e of E)if(e.hapus===h&&t>=e.t0)gambar(T2,e,cl((t-e.t0)/e.dur),t);
+    if(!h.hantu){K.globalAlpha=HANTU;K.drawImage(TC,0,0);K.globalAlpha=1;}
+    T2.globalCompositeOperation='destination-out';sapu(T2,h,cl((t-h.t0)/h.dur)*h.P.L);T2.globalCompositeOperation='source-over';K.drawImage(TC,0,0);}
+  K.globalCompositeOperation='destination-out';K.drawImage(GR,0,0);K.globalCompositeOperation='source-over';}
+function bekasHapus(t){for(const h of HAPUS){const a=utuh(h,t);if(a<=0)continue;const up=h.hantu&&(t<h.t0||h.pertama===h)?h.P.L:cl((t-h.t0)/h.dur)*h.P.L;
+  g.save();g.lineCap='round';g.lineJoin='round';
+  g.strokeStyle=`rgba(170,200,185,${.022*a})`;g.lineWidth=h.h*h.ts*.92;gores(g,h.P,up);g.strokeStyle=`rgba(170,200,185,${.016*a})`;g.lineWidth=h.h*h.ts*.5;gores(g,h.P,up);g.restore();}}
+
+/* ================= TANGAN: posisi dari TUGAS, masuk/keluar dari kanan bawah =================
+   Di antara dua tugas: jenis sama dan jeda ≤ 1,15 dtk → pindah dengan lengkung kecil. Selain itu tangan keluar lalu masuk;
+   lama keluar/masuk = jarak ke LUAR ÷ LAJU.tangan (0,25–0,5 dtk), dan keluar terakhir selesai sebelum DUR (video berulang).
+   Jeda yang lebih pendek dari keluar + masuk (mis. kapur → penghapus) → pindah langsung, alat berganti di tengah jalan. */
+const LUAR=()=>[W+300,H*.9];
+function posTangan(t){let prev=null,next=null;
+  for(const k of TUGAS){if(t>=k.t0&&t<=k.t1)return {p:k.pos(t),j:k.j,warna:k.warnaPada?k.warnaPada(cl((t-k.t0)/(k.t1-k.t0))):k.warna};
+    if(k.t1<t){if(!prev||k.t1>prev.t1)prev=k;}else if(k.t0>t&&(!next||k.t0<next.t0))next=k;}
+  const o=LUAR(),ta=prev?prev.t1:-9,tb=next?next.t0:DUR+9,pa=prev?prev.pos(prev.t1):o,pb=next?next.pos(next.t0):o,gap=tb-ta;
+  const lama=p=>cl(Math.hypot(o[0]-p[0],o[1]-p[1])/LAJU.tangan,.25,.5),ka=prev?(next?lama(pa):Math.min(lama(pa),Math.max(.12,DUR-ta))):0,kb=next?lama(pb):0;
+  if(prev&&next&&(prev.j===next.j?gap<=1.15:gap<ka+kb)){const u=ease(cl((t-ta)/gap)),lift=Math.sin(u*PI)*Math.min(60,Math.hypot(pb[0]-pa[0],pb[1]-pa[1])*.15);
+    return {p:[lerp(pa[0],pb[0],u)+lift*.4,lerp(pa[1],pb[1],u)+lift],j:u<.5?prev.j:next.j,warna:next.warna};}
+  if(prev&&t<ta+ka){const u=ease((t-ta)/ka);return {p:[lerp(pa[0],o[0],u),lerp(pa[1],o[1],u)],j:prev.j,warna:prev.warna};}
+  if(next&&t>tb-kb){const u=ease((t-tb+kb)/kb);return {p:[lerp(o[0],pb[0],u),lerp(o[1],pb[1],u)],j:next.j,warna:next.warna};}
+  return null;}
+/* tangan kartun datar: telapak lonjong, dua jari di atas kapur, ibu jari, manset bergaris + kancing, lengan baju biru tanpa garis tepi.
+   Koordinat lokal: ujung kapur di (0,0), sumbu +x menuju siku (kanan bawah layar). */
+function bayangLengan(ctx){ctx.save();ctx.translate(-14,30);ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(150,8,72,56,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.moveTo(205,-66);ctx.lineTo(1900,-150);ctx.lineTo(1900,170);ctx.lineTo(205,70);ctx.closePath();ctx.fill();ctx.restore();}
+function lengan(ctx){const k=TANGAN;
+  ctx.fillStyle=k.lengan;ctx.beginPath();ctx.moveTo(222,-64);ctx.lineTo(1900,-150);ctx.lineTo(1900,170);ctx.lineTo(222,68);ctx.closePath();ctx.fill();
+  ctx.fillStyle=k.lenganTerang;ctx.beginPath();ctx.moveTo(222,-64);ctx.lineTo(1900,-150);ctx.lineTo(1900,-118);ctx.lineTo(224,-44);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=k.lipat;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(300,14);ctx.quadraticCurveTo(620,30,980,30);ctx.moveTo(520,52);ctx.quadraticCurveTo(800,70,1200,96);ctx.stroke();
+  ctx.fillStyle=k.manset;ctx.beginPath();ctx.moveTo(200,-62);ctx.lineTo(236,-66);ctx.lineTo(238,70);ctx.lineTo(202,66);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=k.lipat;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(234,-64);ctx.lineTo(236,68);ctx.stroke();
+  ctx.fillStyle='#8FA6C2';ctx.beginPath();ctx.arc(219,34,6,0,TAU);ctx.fill();}
+/* jari(ctx,x0,x1,y,r,warna): satu jari = kapsul dari x0 ke x1 di garis y, jari-jari r. telapak(ctx): ibu jari di balik
+   telapak, telapak lonjong 76×50 di (152,8), dua garis lipat. */
+function jari(ctx,x0,x1,y,r,warna){const k=TANGAN;ctx.fillStyle=warna;ctx.strokeStyle=k.garisKulit;ctx.lineWidth=3;ctx.beginPath();
+  ctx.moveTo(x0+r,y-r);ctx.lineTo(x1,y-r);ctx.arc(x1,y,r,-PI/2,PI/2);ctx.lineTo(x0+r,y+r);ctx.arc(x0+r,y,r,PI/2,PI*1.5);ctx.closePath();ctx.fill();ctx.stroke();}
+function telapak(ctx){const k=TANGAN;
+  jari(ctx,96,150,-44,13,k.kulitGelap);                                                   /* ibu jari, di balik telapak */
+  ctx.fillStyle=k.kulit;ctx.strokeStyle=k.garisKulit;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(152,8,76,50,-.05,0,TAU);ctx.fill();ctx.stroke();
+  ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(150,26);ctx.quadraticCurveTo(172,22,186,6);ctx.moveTo(162,44);ctx.quadraticCurveTo(178,40,190,30);ctx.stroke();}
+function genggamKapur(ctx,warna){/* kapur di bawah jari, telapak, lalu dua jari di atas kapur */
+  ctx.fillStyle=warna||KAPUR.putih;ctx.strokeStyle='rgba(70,70,64,.5)';ctx.lineWidth=2;rr(ctx,-4,-11,78,22,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.13)';ctx.fillRect(6,3,60,6);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(6,-7,50,4);
+  telapak(ctx);jari(ctx,46,150,20,14,'#DDA37E');jari(ctx,34,142,-4,14,TANGAN.kulit);
+  ctx.strokeStyle=TANGAN.garisKulit;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(84,-4);ctx.lineTo(96,-4);ctx.moveTo(96,20);ctx.lineTo(108,20);ctx.stroke();}
+function tangan(t){const s=posTangan(t);if(!s)return;const [x,y]=s.p,a=.6+.12*(x/W-.5);
+  g.save();g.translate(x,y);
+  if(s.j==='kapur'){g.rotate(a);bayangLengan(g);lengan(g);genggamKapur(g,s.warna);}
+  else{const k=TANGAN;
+    g.save();g.rotate(a);g.translate(58,0);bayangLengan(g);lengan(g);g.restore();
+    /* penghapus tegak di layar (sisi flanel menghadap papan di kiri), digenggam di tengah */
+    g.fillStyle='rgba(0,0,0,.26)';rr(g,-30,-82,86,196,12);g.fill();
+    const kg=g.createLinearGradient(-26,0,40,0);kg.addColorStop(0,k.kayuHapusGelap);kg.addColorStop(.35,k.kayuHapusTerang);kg.addColorStop(1,k.kayuHapus);
+    g.fillStyle=kg;rr(g,-24,-98,64,196,11);g.fill();g.strokeStyle='#4A2E14';g.lineWidth=2.5;g.stroke();
+    g.fillStyle=k.flanel;rr(g,-40,-94,20,188,5);g.fill();g.stroke();g.fillStyle=k.flanelGelap;g.fillRect(-36,-90,5,180);
+    g.rotate(a);g.translate(-30,-4);telapak(g);jari(g,30,128,22,14,'#DDA37E');jari(g,22,122,-4,14,k.kulit);}
+  g.restore();}
+/* penghapus di rak hilang selama dipegang tangan yang tampak di layar */
+function rakDinamis(t){const s=posTangan(t);if(!(s&&s.j==='hapus'&&s.p[0]<W-60))penghapusRak(g);}
+
+/* ================= SATU FRAME = FUNGSI MURNI DARI t ================= */
+/* KAMERA: dorong pelan ±3 % per adegan, pusat di (W/2, 0,38H); kunci {t,z}. 16:9: seluruh papan + bingkai ikut membesar.
+   9:16: bingkai, rak, dan penghapus rak tetap (BINGKAI digambar tanpa transformasi), supaya sisi kayu 20 px tidak terpotong. */
+let KAMERA=[{t:0,z:1}];
+function zoom(t){let i=0;while(i<KAMERA.length-2&&t>=KAMERA[i+1].t)i++;const a=KAMERA[i],b=KAMERA[i+1]||a;return lerp(a.z,b.z,ease(cl((t-a.t)/Math.max(1e-3,b.t-a.t))));}
+const ALFA_KAPUR=.72;   /* kapur menempel tipis: pigmen penuh × .72 di atas hijau papan */
+const HANTU=.022;       /* sisa samar kapur yang sudah dihapus */
+function render(t){const z=zoom(t),cx=W/2,cy=H*.38;g.setTransform(z,0,0,z,cx*(1-z),cy*(1-z));g.globalAlpha=1;
+  g.drawImage(BASE,0,0);bekasHapus(t);if(window.LATAR)LATAR(t);lapisKapur(t);g.globalAlpha=ALFA_KAPUR;g.drawImage(KC,0,0);g.globalAlpha=1;
+  if(window.CAHAYA)CAHAYA(t);
+  if(TEGAK){g.setTransform(1,0,0,1,0,0);g.drawImage(BINGKAI,0,0);rakDinamis(t);g.setTransform(z,0,0,z,cx*(1-z),cy*(1-z));}else rakDinamis(t);
+  tangan(t);g.setTransform(1,0,0,1,0,0);}
+
+/* ================= ADEGAN KATALOG — "Kenapa es mengapung?" (gelas berisi es, lalu susunan molekul air vs es) =================
+   9:16: judul dua baris 104 px (y 225–440), dua kotak berdampingan (y 480–770, label 52 px di y 840), gelas di kiri bawah
+   (y 910–1460), tokoh lidi di kanannya (x 670–928); semua di zona aman x 70–930, y 150–1500. */
+const DUR=8;
+const FONTS=['700 80px "Andika"','700 60px "Kalam"'];
+function siapkan(){panggangPapan();panggangButir();E=[];HAPUS=[];const C=KAPUR;
+  const fJ=TEGAK?'700 104px "Andika"':'700 92px "Andika"',fL=TEGAK?'700 56px "Kalam"':'700 50px "Kalam"',fK=TEGAK?'700 52px "Kalam"':'700 46px "Kalam"';
+  /* penghapus menyapu seluruh papan di akhir (baris zigzag), tokoh lidi dibiarkan */
+  const HP=hapus(7.12,.6,TEGAK?[[W-110,300,0],[90,310,0],[110,560,0],[W-120,570,0],[W-130,800,0],[90,810,0],[100,1060,0],[640,1070,0],[630,1300,0],[90,1310,0],[100,1440,0],[620,1440,0]]
+    :[[1840,175,0],[90,185,0],[110,430,0],[1560,440,0],[1540,690,0],[90,700,0]],{sapu:1.3,hantu:true});
+  /* tokoh lidi di kanan bawah, sudah ada sejak awal (tidak ikut dihapus) */
+  const hx=TEGAK?800:1752,hy=TEGAK?1110:612;
+  kapur(lingkaranP(hx,hy,41,{s:3}),C.putih,-9,.5);
+  kapur(sambung(lingkaranP(hx,hy-24,40,{a0:PI*1.05,putar:.46,gy:1,s:4}),garisP(hx-36,hy-34,hx-78,hy-26,1,5)),C.biru,-8.5,.4);
+  kapur(arsirP((x,y)=>Math.hypot(x-hx,y-hy+24)<37&&y<hy-30,[hx-40,hy-66,hx+40,hy-28],-.5,11,1.5,6),C.biru,-8,.4,{lebar:5});
+  kapur(sambung(lingkaranP(hx-15,hy-4,5,{gy:.5,s:7}),lingkaranP(hx+14,hy-4,5,{gy:.5,s:8})),C.putih,-7.6,.2,{lebar:5});
+  kapur(sambung(lingkaranP(hx-15,hy-3,1.5,{gy:0}),lingkaranP(hx+14,hy-3,1.5,{gy:0})),C.putih,-7.4,.1,{lebar:5});
+  kapur(lingkaranP(hx,hy+17,9,{gy:.5,s:9}),C.putih,-7.3,.15,{lebar:5});                                                      // mulut "o" heran
+  const badan=[[hx-22,hy+48],[hx+20,hy+48],[hx+48,hy+162],[hx-40,hy+162]];
+  kapur(poliP([...badan,badan[0]],1.6,10),C.kuning,-7,.5);
+  kapur(arsirP((x,y)=>{const v=(y-badan[0][1])/(badan[2][1]-badan[0][1]);return v>0&&v<1&&x>lerp(badan[0][0],badan[3][0],v)+4&&x<lerp(badan[1][0],badan[2][0],v)-4;},[hx-42,hy+48,hx+50,hy+162],-.7,14,2,11),C.kuning,-6.5,.6,{lebar:5});
+  kapur(sambung(garisP(hx-28,hy+70,hx-124,hy+46,1.5,12),lingkaranP(hx-130,hy+45,8,{gy:.5,s:13})),C.putih,-5.9,.3);
+  kapur(garisP(hx+26,hy+70,hx+58,hy+138,1.5,14),C.putih,-5.6,.2);
+  kapur(sambung(garisP(hx-18,hy+162,hx-24,hy+262,1.5,15),garisP(hx-24,hy+262,hx-44,hy+264,1,16),garisP(hx+24,hy+162,hx+28,hy+262,1.5,17),garisP(hx+28,hy+262,hx+48,hy+262,1,18)),C.putih,-5.3,.4);
+  kapur(garisP(hx-122,hy+264,hx+128,hy+261,2,19),C.putih,-4.9,.3);
+  /* judul: satu kata kunci berwarna (9:16: dua baris, baris kedua menyambung tulisan pertama) */
+  if(TEGAK){const j=tulis([['Kenapa es',C.putih]],W/2,300,.4,{font:fJ,cps:19,hapus:HP});tulis([['MENGAPUNG?',C.biru]],W/2,420,j.t0+j.dur+.03,{font:fJ,cps:19,hapus:HP});}
+  else tulis([['Kenapa es ',C.putih],['MENGAPUNG?',C.biru]],960,150,.4,{font:fJ,cps:19,hapus:HP});
+  /* gelas, permukaan air bergelombang, es batu, arsir air, panah gaya apung */
+  const gx0=TEGAK?150:230,gy0=TEGAK?910:300,gx1=gx0+360,gy1=gy0+550,air=gy0+148,ex0=gx0+120,ey0=gy0+102,es=128;
+  kapur(poliP([[gx0,gy0],[gx0+34,gy1],[gx1-34,gy1],[gx1,gy0]],1.8,30),C.putih,4.36,.46,{hapus:HP});
+  kapur(sambung(gelombangP(gx0+12,ex0-8,air,7,62,31),gelombangP(ex0+es+14,gx1-12,air,7,62,131)),C.biru,4.86,.28,{hapus:HP});
+  /* es batu hidup sesudah tergambar: naik-turun ±5 px mulai 6,2 dtk (offset 0 di awal, jadi tidak meloncat) */
+  const apung=t=>{const a=t-6.2;return {y:a>0?-5*Math.sin(a*TAU*.7)*cl(a/.4):0};};
+  const esT=poliP([[ex0,ey0],[ex0+es,ey0-6],[ex0+es+6,ey0+es],[ex0+4,ey0+es+4],[ex0,ey0]],1.4,32);
+  kapur(esT,C.putih,5.18,.32,{hapus:HP,hidup:t=>ubahP(esT,apung(t))});
+  const esA=arsirP((x,y)=>x>ex0+12&&x<ex0+es-8&&y>ey0+10&&y<ey0+es-8,[ex0,ey0,ex0+es,ey0+es],-.8,18,1.5,33);
+  kapur(esA,C.biru,5.92,.24,{lebar:5,hapus:HP,hidup:t=>ubahP(esA,apung(t))});
+  const kiri=y=>lerp(gx0,gx0+34,(y-gy0)/(gy1-gy0))+14,kanan=y=>lerp(gx1,gx1-34,(y-gy0)/(gy1-gy0))-14;
+  kapur(arsirP((x,y)=>y>air+18&&y<gy1-14&&x>kiri(y)&&x<kanan(y)&&!(x>ex0-10&&x<ex0+es+16&&y<ey0+es+16),[gx0,air,gx1,gy1],-.55,24,2.5,34),C.biru,6.2,.44,{lebar:5,hapus:HP});
+  kapur(sambung(panahP(ex0+34,ey0+330,ex0+34,ey0+170,22,35),panahP(ex0+96,ey0+330,ex0+96,ey0+170,22,36)),C.kuning,6.68,.3,{hapus:HP});
+  kapur(garisP(gx0+396,gy0+118,ex0+es+14,ey0+36,1,37),C.putih,5.54,.12,{lebar:5,hapus:HP});
+  tulis([['es',C.putih]],gx0+410,gy0+132,5.68,{font:fL,rata:0,cps:10,hapus:HP});
+  /* dua kotak: molekul air rapat vs es berongga segi enam */
+  const bx=TEGAK?[[180,480],[600,480]]:[[920,300],[1320,300]],bw=300,bh=290;
+  kapur(poliP([[bx[0][0],bx[0][1]],[bx[0][0]+bw,bx[0][1]],[bx[0][0]+bw,bx[0][1]+bh],[bx[0][0],bx[0][1]+bh],[bx[0][0],bx[0][1]]],1.4,40),C.putih,1.5,.28,{hapus:HP});
+  let dots=[];for(let j=0;j<7;j++)for(let i=0;i<7;i++){const x=bx[0][0]+30+i*40+(hash(i*7+j)-.5)*12+(j%2)*10,y=bx[0][1]+30+j*38+(hash(i+j*9)-.5)*10;
+    if(x<bx[0][0]+bw-20)dots=sambung(dots,lingkaranP(x,y,12,{gy:.6,s:i+j*7,putar:1.02}));}
+  kapur(dots,C.biru,1.8,.44,{lebar:5,hapus:HP});
+  tulis([['air',C.biru],[': rapat',C.putih]],bx[0][0]+bw/2,bx[0][1]+bh+70,2.28,{font:fK,cps:20,hapus:HP});
+  kapur(poliP([[bx[1][0],bx[1][1]],[bx[1][0]+bw,bx[1][1]],[bx[1][0]+bw,bx[1][1]+bh],[bx[1][0],bx[1][1]+bh],[bx[1][0],bx[1][1]]],1.4,41),C.putih,2.84,.28,{hapus:HP});
+  const hexs=[];let kisi=[];const r6=56,cxs=[bx[1][0]+96,bx[1][0]+204],cys=[bx[1][1]+92,bx[1][1]+198];
+  for(const [cx,cy] of [[cxs[0],cys[0]],[cxs[1],cys[0]+20],[cxs[0]+30,cys[1]+20]]){const v=[];for(let k=0;k<=6;k++){const a=k*PI/3+PI/6;v.push([cx+Math.cos(a)*r6,cy+Math.sin(a)*r6]);}
+    kisi=sambung(kisi,poliP(v,1,cx));hexs.push(...v.slice(0,6));}
+  kapur(kisi,C.putih,3.14,.28,{lebar:4,hapus:HP});
+  let mol=[];hexs.forEach(([x,y],i)=>{if(i%2===0)mol=sambung(mol,lingkaranP(x,y,12,{gy:.5,s:50+i}));});
+  kapur(mol,C.biru,3.44,.22,{lebar:5,hapus:HP});
+  tulis([['es',C.biru],[': renggang',C.putih]],bx[1][0]+bw/2,bx[1][1]+bh+70,3.7,{font:fK,cps:20,hapus:HP});
+  /* kamera: dorong pelan selama menulis, mundur lagi saat menghapus */
+  KAMERA=[{t:0,z:1},{t:.3,z:1},{t:7.05,z:1.03},{t:7.85,z:1}];
+  bentukTugas();}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+let _tAkhir=-1;   /* gambar ulang hanya bila jam berubah (kanvas penuh mahal) */
+gsap.ticker.add(()=>{if(!SIAP)return;const t=tl.time();if(t!==_tAkhir){_tAkhir=t;render(t);}});
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);if(SIAP){_tAkhir=t;render(t);}},play:start};
+/* ================= FOOTAGE — klip video sebagai layer yang patuh pada timeline (mirip footage di After Effects) =================
+   Markup : <video id="v1" src="assets/klip.mp4" muted playsinline preload="auto" style="display:none"></video> (di dalam #stage)
+   Pakai  : const k = clip($('#v1'), {at:4, in:1.5, out:6, rate:1, hold:false});  lalu di render(): g.drawImage(k.el, x,y,w,h)
+            (misalnya ditempel ke papan sebagai foto berbingkai kapur). Jam video tetap dari clip(). */
+var CLIPS = CLIPS || [];
+function clip(el, o){ o = o || {}; el.muted = true; el.playsInline = true; el.preload = 'auto'; el.loop = false;
+  try { el.pause(); } catch(e) {}
+  var c = { el: el, at: o.at || 0, inT: o.in || 0, out: (o.out == null ? null : o.out), rate: o.rate || 1, hold: !!o.hold };
+  (CLIPS = CLIPS || []).push(c); return c; }
+function clipTime(c, t){ var end = c.out != null ? c.out : (isFinite(c.el.duration) ? c.el.duration : 1e9);
+  var lt = (t - c.at) * c.rate; if (lt < 0) return null; var vt = c.inT + lt;
+  if (vt > end - 1/120) { if (!c.hold) return null; vt = end - 1/60; } return vt; }
+function syncClips(t, playing){ for (var i = 0; i < CLIPS.length; i++){ var c = CLIPS[i], v = c.el, vt = clipTime(c, t);
+  if (vt === null) { if (!v.paused) v.pause(); continue; }
+  if (playing) { if (v.playbackRate !== c.rate) v.playbackRate = c.rate; if (v.paused) v.play().catch(function(){});
+    if (Math.abs(v.currentTime - vt) > .2) v.currentTime = vt; }
+  else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - vt) > 1/90) v.currentTime = vt; } } }
+function seekClips(t){ return Promise.all(CLIPS.map(function(c){ return new Promise(function(res){
+  var v = c.el, vt = clipTime(c, t); try { v.pause(); } catch(e) {}
+  if (vt === null) return res();
+  var fin = function(){ requestAnimationFrame(function(){ requestAnimationFrame(res); }); };
+  if (Math.abs(v.currentTime - vt) < 1/240 && v.readyState >= 2) return fin();
+  var to = setTimeout(res, 4000);
+  v.addEventListener('seeked', function h(){ v.removeEventListener('seeked', h); clearTimeout(to); fin(); });
+  v.currentTime = vt; }); })); }
+gsap.ticker.add(function(){ if (CLIPS.length) syncClips(window.OPENER.tl.time(), !window.OPENER.tl.paused()); });
+window.OPENER.clipsReady = function(){ return CLIPS.every(function(c){ return c.el.readyState >= 2; }); };
+window.OPENER.seekFrame = function(t){ window.OPENER.seek(t); return seekClips(t).then(function(){ if(SIAP)render(t); }); };
+
+/* ---------- kontrol: langsung main + berulang tanpa player; ?debug=1 = panel; ?clean=1 = ekspor ---------- */
+function start(){tl.play(0);}
+tl.eventCallback('onComplete',()=>start());
+addEventListener('keydown',e=>{if(/^[rR]$/.test(e.key))start();if(e.code==='Space'){e.preventDefault();tl.paused()?tl.play():tl.pause();}});
+if(q.has('debug')){const dbg=$('#dbg');dbg.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');let drag=false;
+  gsap.ticker.add(()=>{if(!drag)sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';$('#dPlay').textContent=tl.paused()?'Play':'Pause';});
+  sc.addEventListener('pointerdown',()=>{drag=true;tl.pause();});addEventListener('pointerup',()=>drag=false);
+  sc.addEventListener('input',()=>{tl.pause();tl.time(sc.value/1000*DUR);});$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();}
+
+/* ================= MODUL SUARA Sulap Motion — voiceover per adegan + efek suara (ElevenLabs), patuh pada timeline =================
+   Cukup lengkapi AUDIO_PLAN; sisanya berjalan sendiri: mengikuti scrub ?debug=1, jeda, loop, dan dibaca scripts/render_mp4.py saat mixing MP4.
+   vo   : satu klip tiap adegan  {at: detik mulai bicara, src:'assets/audio/vo1.mp3', vol:1}
+   sfx  : efek suara singkat     {at: detik berbunyi,     src:'assets/audio/sfx-pop.mp3', vol:.5[, dari, panjang, pudar]}
+          (vol > 1 dipakai di MP4; pratinjau berhenti di 1. dari/panjang memotong berkas, pudar = pudar akhir di MP4)  (gores kapur, ketukan penghapus)
+   music: null, kecuali user meminta atau resep gaya memakainya → {src:'assets/audio/music.mp3', vol:.15}
+          (diputar sekali dari detik 0; loop:true untuk mengulang, pudar:<dtk> untuk pudar akhir, bawaan 1.8)
+   loops: suara suasana yang diulang di satu rentang [{src, from, to, vol}] (pudar masuk .5, keluar .7 dtk)
+   Panduan lengkap: references/suara-elevenlabs.md */
+window.AUDIO_PLAN = window.AUDIO_PLAN || { vo: [], sfx: [], music: null };
+var SM = (function(){
+  var P = window.AUDIO_PLAN, T = window.OPENER.tl, on = false, last = 0, noop = function(){};
+  function mk(s, music){ var a = new Audio(s.src); a.preload = 'auto'; a.volume = Math.min(1, s.vol == null ? (music ? .15 : 1) : s.vol);
+    return { at: s.at || 0, el: a, v: a.volume, ulang: !!s.loop, ke: s.ke, dari: +s.dari || 0, panjang: +s.panjang || 0 }; }
+  var LONG = (P.vo || []).map(function(s){ return mk(s); }).concat(P.music ? [mk(P.music, true)] : [],
+    (P.loops || []).map(function(s){ return mk({ src: s.src, vol: s.vol == null ? .4 : s.vol, at: s.from, ke: s.to, loop: true }); }));
+  var SFX = (P.sfx || []).map(function(s){ return mk(s); });
+  var ALL = LONG.concat(SFX);
+  function unlock(){ on = true; }
+  addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
+  gsap.ticker.add(function(){
+    var t = T.time(), playing = !T.paused();
+    if (!on) { last = t; return; }
+    for (var i = 0; i < LONG.length; i++){ var c = LONG[i], d = c.el.duration, rel = t - c.at;
+      var ujung = c.ke != null ? c.ke - c.at : (c.ulang ? Infinity : d);  // loops: from..to, pudar masuk .5 / keluar .7 dtk
+      var inside = rel >= 0 && (!d || !isFinite(d) || rel < ujung);
+      if (playing && inside){ var want = c.ulang && d && isFinite(d) ? rel % d : rel;
+        if (c.ke != null) c.el.volume = c.v * Math.max(0, Math.min(1, rel / .5, (ujung - rel) / .7));
+        if (Math.abs(c.el.currentTime - want) > .25) c.el.currentTime = want;
+        if (c.el.paused) c.el.play().catch(noop); }
+      else if (!c.el.paused) c.el.pause(); }
+    if (playing){ if (t < last) last = -.001;
+      if (t - last < .5) for (var j = 0; j < SFX.length; j++){ var s = SFX[j];
+        if (s.at > last && s.at <= t){ s.el.currentTime = s.dari; s.el.play().catch(noop); }
+        if (s.panjang && !s.el.paused && s.el.currentTime > s.dari + s.panjang) s.el.pause(); } }
+    last = t;
+  });
+  return {
+    has: ALL.length > 0,
+    probe: function(){ var a = ALL[0].el, v = a.volume; a.volume = 0;
+      return a.play().then(function(){ a.pause(); a.currentTime = 0; a.volume = v; on = true; }, function(e){ a.volume = v; throw e; }); }
+  };
+})();
+/* font kanvas baru diunduh saat diminta: muat dulu secara eksplisit, baru siapkan teks (ukuran teks diukur sesudah font siap) */
+Promise.all(FONTS.map(f=>document.fonts.load(f))).catch(()=>{}).then(()=>document.fonts.ready).then(()=>{
+  siapkan();SIAP=true;render(0);window.OPENER.ready=true;if(q.has('clean'))return;if(!SM.has){start();return;}
+  SM.probe().then(()=>tl.play(0)).catch(()=>{const go=()=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);start();};addEventListener('pointerdown',go);addEventListener('keydown',go);});});
+
+</script>
+</body>
+</html>

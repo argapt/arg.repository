@@ -1,0 +1,121 @@
+{
+ "sekolah": {
+  "x": -72,
+  "z": -62,
+  "ket": "sekolah umum (sisi utara jalan z=-48)",
+  "pintu": [
+   -72,
+   -53
+  ]
+ },
+ "bank": {
+  "x": 60,
+  "z": -14,
+  "ket": "bank",
+  "pintu": [
+   60,
+   -6
+  ]
+ },
+ "toserba": {
+  "x": 60,
+  "z": 14.4,
+  "ket": "department store",
+  "pintu": [
+   60,
+   6
+  ]
+ },
+ "stasiun": {
+  "x": 120,
+  "z": 16,
+  "ket": "stasiun kereta Beaux-Arts",
+  "pintu": [
+   120,
+   6
+  ]
+ },
+ "menara": {
+  "x": 108,
+  "z": -16,
+  "ket": "menara art deco 60 m"
+ },
+ "apartemen": {
+  "x": 20,
+  "z": -62,
+  "ket": "apartemen 50 m"
+ },
+ "kantor2": {
+  "x": 36,
+  "z": 62,
+  "ket": "kantor segitiga"
+ },
+ "gereja": {
+  "x": -14,
+  "z": -20,
+  "ket": "gereja bata (pusat kota)"
+ },
+ "pemadam": {
+  "x": -12,
+  "z": 20,
+  "ket": "pos pemadam"
+ },
+ "bioskop": {
+  "x": -22,
+  "z": 12,
+  "ket": "bioskop"
+ },
+ "kantor": {
+  "x": 12,
+  "z": 12,
+  "ket": "menara kantor kaca"
+ },
+ "subway": {
+  "x": -2,
+  "z": 26,
+  "ket": "pintu subway + alun-alun kecil"
+ },
+ "diner": {
+  "x": 2,
+  "z": 34,
+  "ket": "diner"
+ },
+ "parkir": {
+  "x": 22,
+  "z": -14,
+  "ket": "gedung parkir"
+ },
+ "alunAlun": {
+  "x": 168,
+  "z": -24,
+  "ket": "teras air mancur (taman kota)"
+ },
+ "tamanBermain": {
+  "x": -120,
+  "z": -24,
+  "ket": "taman bermain: paviliun piknik, ayunan, perosotan"
+ },
+ "rumahRowan": {
+  "x": -131.0,
+  "z": 15.0,
+  "pintu": [
+   -131.0,
+   9.5
+  ],
+  "ket": "rumah dua lantai, menghadap utara ke jalan z=0"
+ },
+ "rumahSakit": {
+  "x": -24,
+  "z": 79,
+  "ket": "rumah sakit; taman depan (rumput, bedeng bunga, pagar azalea) di z 57..72",
+  "pintu": [
+   -24,
+   73
+  ]
+ },
+ "tamanRS": {
+  "x": -24,
+  "z": 64,
+  "ket": "taman depan rumah sakit: bedeng sayur/bunga, bangku, pohon"
+ }
+}

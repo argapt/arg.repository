@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="id">
+<!-- Sulap Motion v1.3.4 · starter explainer piksel · MIT. Pemutar, MODUL SUARA, dan FOOTAGE sama dengan starter lain (berasal dari Bang Motion oleh Bang Tutorial, MIT). -->
+<head>
+<meta charset="utf-8">
+<title>Sulap Motion — 8-Bit Pixel Art · kota malam</title>
+<!--
+  Contoh gaya "8-Bit Pixel Art" (references/gaya-dunia.md), dibangun dari assets/starter-explainer-piksel.html.
+  Kanvas 160×90 (16:9) atau 90×160 (9:16, ?r=916), satu piksel = 12 px layar,
+  pita langit datar tanpa dither, bulan piksel, dua lapis gedung bergulir (36 & 15 piksel/dtk), jalan hitam, rumput hijau,
+  dinding bata bergulir 60 piksel/dtk, pelari bertopi merah, koin 4×6, "+1", HUD gelap skor + nyawa + koin, huruf bitmap 3×5.
+  Tanpa VO, seperti menonton orang bermain gim: fakta dibawa kotak dialog (diketik, ▼ berkedip) dan banner LEVEL, dan tiap
+  aksi di tabel AKSI (lompat, koin, tabrak, nyawa hilang, power-up, naik level) punya momen efek suara (SUARA GIM).
+  Tanpa bloom, tanpa garis scan, tanpa vinyet. 16 dtk.
+-->
+<!-- UBAH: font piksel. Yang terbukti tajam di grid: Silkscreen 8/16 (kapital), Press Start 2P 8/16 (tebal, ada huruf kecil),
+     Jersey 10 20 (ramping, ada huruf kecil, enak untuk kalimat; lebih besar = teks(...,{skala:2})). Pixelify Sans dan ukuran lain tampak koyak. -->
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Press+Start+2P&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0d0f14;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:#000}   /* lebar & tinggi dari W/H di fit() */
+#stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#cahaya{filter:blur(22px);mix-blend-mode:screen;opacity:0}       /* bloom: kanvas ¼ resolusi dunia, diburamkan CSS */
+#scan{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.55) 0 1px,transparent 1px 5px)}   /* 5 px = satu piksel dunia di 1080 */
+#vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%)}
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:rgba(14,16,22,.9);color:#cfd5e3;font:13px system-ui;z-index:50}
+#dbg input{width:420px}#dbg span{font-variant-numeric:tabular-nums;min-width:7ch}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="dunia"></canvas><canvas id="cahaya"></canvas><canvas id="hud"></canvas><div id="scan"></div><div id="vig"></div>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const q=new URLSearchParams(location.search);
+const TEGAK=q.get('r')==='916';                              // proyek tegak: tulis const TEGAK=true
+const W=TEGAK?1080:1920,H=TEGAK?1920:1080,DUR=16;
+const LW=W/12,LH=H/12;                                       // resolusi internal: satu piksel = 12 px layar → 160×90 / 90×160
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,R=Math.round,FL=Math.floor;
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;          // in-out kubik: diam → gerak → diam
+const f12=(t,fps=12)=>FL(t*fps);                             // nomor frame sprite: gerak tokoh terkuantisasi 12 fps (khas gim)
+const tri=u=>{u-=FL(u);return 1-Math.abs(2*u-1);};
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H);$('#stage').style.width=W+'px';$('#stage').style.height=H+'px';
+  $('#stage').style.transform=`translate(-50%,-50%) scale(${s})`;}addEventListener('resize',fit);fit();
+
+/* ================= PALET BERINDEKS (palet wajib resep: warna datar, tanpa gradasi) ================= */
+const PAL=['#0C061D','#180E3D','#28155E','#481E77','#78288A','#B63E89','#EC706A','#F8B160',   // HUD, 4 pita langit, merah muda, koral, jingga
+  '#3A1F61','#1E1337','#FED153','#000000','#3ECD59','#974720','#A8502A','#B6582F','#9E461E',   // gedung belakang/depan, jendela, jalan, rumput, nat, 3 bata
+  '#FFFFFF','#7C6CAF','#FBE8A6','#FCD248','#FDF4AC','#EB4332','#F1CA99','#2D69FD','#1C1418'];  // bintang, bulan, koin, tokoh
+const [HUD_BG,LANGIT1,LANGIT2,LANGIT3,LANGIT4,MERAH,KORAL,JINGGA,GEDUNG2,GEDUNG1,JENDELA,HITAM,RUMPUT,NAT,BATA1,BATA2,BATA3,
+  PUTIH,BINTANG2,BULAN,EMAS,EMAS_SOROT,TOPI,KULIT,BAJU,CELANA]=PAL.map((_,i)=>i),KOSONG=255;
+const P32=new Uint32Array(256);
+function setPal(pal){pal.forEach((h,i)=>{const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);P32[i]=(255<<24|b<<16|g<<8|r)>>>0;});P32[KOSONG]=0;}
+setPal(PAL);
+
+/* ================= LAPIS KANVAS: DUNIA (ikut zoom) + HUD (tetap 384×216) ================= */
+function Lapis(sel){const c=$(sel),g=c.getContext('2d');const L={c,g,w:0,h:0,B:null,img:null,O:null,
+  ukur(w,h){if(w===L.w&&h===L.h)return;L.w=c.width=w;L.h=c.height=h;L.img=g.createImageData(w,h);L.O=new Uint32Array(L.img.data.buffer);L.B=new Uint8Array(w*h);},
+  kirim(){const B=L.B,O=L.O;for(let i=0,n=B.length;i<n;i++)O[i]=P32[B[i]];g.putImageData(L.img,0,0);}};return L;}
+const DUNIA=Lapis('#dunia'),HUD=Lapis('#hud');DUNIA.ukur(LW,LH);HUD.ukur(LW,LH);
+let T=DUNIA;const pakai=L=>{T=L;};                           // semua perkakas gambar menulis ke lapis aktif T
+
+/* ================= PERKAKAS GAMBAR (koordinat layar lapis aktif, satuan = piksel internal) ================= */
+function px(x,y,c){x=FL(x);y=FL(y);if(x>=0&&y>=0&&x<T.w&&y<T.h)T.B[y*T.w+x]=c;}
+/* dither Bayer 4×4. Polanya DIJANGKARKAN ke dunia (DA = geser lapis) supaya tidak "berenang" saat kamera menggeser */
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],DA={x:0,y:0};
+const bay=(x,y)=>(BAY[((y+DA.y)&3)*4+((x+DA.x)&3)]+.5)/16;
+function jangkar(ox,oy){DA.x=ox;DA.y=oy;}
+function pxd(x,y,c,a){x=FL(x);y=FL(y);if(bay(x,y)<a)px(x,y,c);}                    // a = kepadatan 0..1
+function rect(x,y,w,h,c){x=R(x);y=R(y);for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c);}
+function line(x0,y0,x1,y1,c){x0=R(x0);y0=R(y0);x1=R(x1);y1=R(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;
+  for(;;){px(x0,y0,c);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx;}if(e2<=dx){e+=dx;y0+=sy;}}}
+function disc(cx,cy,r,c,tepi=-1){cx=R(cx);cy=R(cy);const n=Math.ceil(r+1.5);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const d=Math.hypot(i,j);
+  if(d<=r)px(cx+i,cy+j,c);else if(tepi>=0&&d<=r+1.05)px(cx+i,cy+j,tepi);}}
+/* sprite dari string: satu string = satu baris, satu huruf = satu piksel, '.' = transparan, peta = {huruf: indeks}.
+   balik = cermin kiri-kanan (tokoh menghadap kiri). Ganti warna (kedip, bayangan) cukup dengan peta lain. */
+function spr(rows,x,y,peta,balik=false){x=R(x);y=R(y);const w=rows[0].length;for(let j=0;j<rows.length;j++){const r=rows[j];
+  for(let i=0;i<w;i++){const ch=r[balik?w-1-i:i];if(ch!=='.'&&peta[ch]!==undefined)px(x+i,y+j,peta[ch]);}}}
+
+/* ================= TEKS PIKSEL: font Google diketuk ke grid (bukan huruf HTML yang melayang di atas piksel) =================
+   Huruf digambar sekali 4× lebih besar, lalu diambil titik tengah tiap blok 4×4 → satu piksel internal per piksel desain font.
+   (Menggambar langsung di ukuran kecil lalu memakai ambang alfa membuat huruf koyak.) Hasilnya disalin sebagai indeks palet.
+   rata: 0 kiri · .5 tengah · 1 kanan. bayang = indeks palet bayangan 1 px (−1 = tanpa). Hasil di-cache per kalimat.
+   Huruf BESAR: pakai ukuran tajam lalu skala:2/3 (piksel font digandakan utuh); font 40 px langsung sering cacat. */
+const FONT_PIKSEL='"Silkscreen"';                            // UBAH bersama <link> di atas
+const _tc=document.createElement('canvas'),_tg=_tc.getContext('2d',{willReadFrequently:true}),TXT=new Map();
+function topeng(str,size,font){const k=size+'|'+font+'|'+str;let m=TXT.get(k);if(m)return m;const S=4;
+  _tg.font=`${size*S}px ${font}`;const w=Math.ceil(_tg.measureText(str).width/S)+4,h=Math.ceil(size*1.6)+4;
+  _tc.width=w*S;_tc.height=h*S;_tg.font=`${size*S}px ${font}`;_tg.textBaseline='alphabetic';_tg.fillStyle='#fff';_tg.fillText(str,2*S,(Math.ceil(size*1.15)+2)*S);
+  const d=_tg.getImageData(0,0,w*S,h*S).data,M=new Uint8Array(w*h);let x0=w,x1=-1,y0=h,y1=-1;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[((j*S+2)*w*S+i*S+2)*4+3]>110){M[j*w+i]=1;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
+  m={w,h,M,x0,x1,y0,y1,lebar:x1-x0+1,tinggi:y1-y0+1};TXT.set(k,m);return m;}
+function teks(str,x,y,c,{size=8,font=FONT_PIKSEL,bayang=-1,rata=0,skala=1}={}){const m=topeng(str,size,font),k=skala;if(m.x1<0)return 0;
+  const ox=R(x-rata*m.lebar*k),oy=R(y);                            // y = tepi atas huruf
+  for(const [dx,dy,col] of bayang>=0?[[k,k,bayang],[0,0,c]]:[[0,0,c]])
+    for(let j=m.y0;j<=m.y1;j++)for(let i=m.x0;i<=m.x1;i++)if(m.M[j*m.w+i])rect(ox+(i-m.x0)*k+dx,oy+(j-m.y0)*k+dy,k,k,col);
+  return m.lebar*k;}
+const potong=(str,t,t0,cps=18)=>str.slice(0,cl(FL((t-t0)*cps),0,str.length));   // efek ketik khas gim (huruf demi huruf)
+/* huruf bitmap 5 baris buatan sendiri, untuk kanvas sangat kecil (mis. 160×90 / 90×160, satu piksel = 12 px layar) tempat font
+   Google tidak lagi terbaca: skor, nyawa, "+1", kotak dialog, banner. Lebar glif = jumlah bit ÷ 5: umumnya 3, M dan W 5, N 4
+   (versi 3 kolomnya terbaca H dan n); S bersudut terpotong supaya beda dari 5. Jarak antarglif 1; '×' = x kecil.
+   Tambah glif = bit baris demi baris (15 bit = lebar 3, 25 bit = lebar 5). */
+const F35={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111',
+  '6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111','×':'000101010101000','+':'000010111010000','-':'000000111000000',
+  '.':'000000000000010',':':'000010000010000','!':'010010010000010','?':'111001011000010',' ':'000000000000000',
+  ',':'000000000010100','/':'001001010100100','%':'101001010100101','&':'010101010101011','±':'010111010000111',
+  A:'111101111101101',B:'110101110101110',C:'111100100100111',D:'110101101101110',E:'111100111100111',F:'111100111100100',G:'111100101101111',
+  H:'101101111101101',I:'111010010010111',J:'001001001101111',K:'101101110101101',L:'100100100100111',M:'1000111011101011000110001',
+  N:'10011101101110011001',O:'111101101101111',P:'111101111100100',Q:'111101101111001',R:'111101110101101',S:'011100111001110',T:'111010010010010',
+  U:'101101101101111',V:'101101101101010',W:'1000110001101011010101010',X:'101101010101101',Y:'101101111010010',Z:'111001010100111'};
+const lebar35=(str,k=1)=>{let w=-1;for(const ch of String(str).toUpperCase())w+=(F35[ch]||F35[' ']).length/5+1;return Math.max(0,w)*k;};
+/* bayang = indeks palet bayangan, selalu 1 piksel ke kanan-bawah (juga di skala 2–3); semua bayangan digambar dulu, lalu huruf */
+function teks35(str,x,y,c,{bayang=-1,rata=0,skala=1}={}){const k=skala,s=String(str).toUpperCase(),lebar=lebar35(s,k),x0=R(x-rata*lebar),y0=R(y);
+  for(const [d,col] of bayang>=0?[[1,bayang],[0,c]]:[[0,c]]){let cx=x0;
+    for(const ch of s){const g=F35[ch]||F35[' '],w=g.length/5;for(let b=0;b<g.length;b++)if(g[b]==='1')rect(cx+(b%w)*k+d,y0+FL(b/w)*k+d,k,k,col);cx+=(w+1)*k;}}
+  return lebar;}
+
+/* ================= KAMERA: kunci SHOTS → titik tengah (piksel dunia) + zoom ================= */
+/* Kunci berurutan menurut t; dua kunci sama = kamera diam; x/y boleh fungsi t (kamera mengikuti tokoh).
+   z = 1 wide (384×216 piksel terlihat), z = 2 close-up (192×108 piksel terlihat, tiap piksel jadi 10 px layar).
+   Zoom diinterpolasi logaritmik agar terasa rata; posisi dibulatkan ke piksel dunia → grid tidak pernah bergeser setengah. */
+const SHOTS=[{t:0,x:LW/2,y:LH/2,z:1},{t:DUR,x:LW/2,y:LH/2,z:1}];   // kamera diam: yang bergerak dunianya
+const CAM={x:0,y:0,z:1},GOYANG={kuat:0};                     // GOYANG.kuat 0..1 untuk benturan (getar 1–2 piksel)
+const nilai=(v,t)=>typeof v==='function'?v(t):v;
+function kamera(t){let i=0;while(i<SHOTS.length-2&&t>=SHOTS[i+1].t)i++;
+  const a=SHOTS[i],b=SHOTS[i+1]||a,u=ease(cl((t-a.t)/Math.max(1e-3,b.t-a.t)));
+  CAM.x=lerp(nilai(a.x,t),nilai(b.x,t),u);CAM.y=lerp(nilai(a.y,t),nilai(b.y,t),u);CAM.z=Math.exp(lerp(Math.log(a.z),Math.log(b.z),u));
+  const g=GOYANG.kuat*2;CAM.x+=R(g*Math.sin(t*97));CAM.y+=R(g*Math.cos(t*83));
+  const w=R(LW/CAM.z);DUNIA.ukur(w,R(w*LH/LW));}
+/* geser lapis paralaks: layar = dunia − oX(f). f = 1 tanah/tokoh, f < 1 makin jauh, f > 1 latar depan.
+   Paralaks dihitung dari posisi kamera rumah (LW/2, LH/2): di posisi itu semua lapis tepat seperti digambar. */
+const oX=(f=1)=>R(LW/2+(CAM.x-LW/2)*f)-(DUNIA.w>>1),oY=(f=1)=>R(LH/2+(CAM.y-LH/2)*f)-(DUNIA.h>>1);
+
+/* ================= POST: cahaya (bloom), garis scan, vinyet ================= */
+const POST={cahaya:0,scan:0,vig:0};                      // 0..1 masing-masing; scan cocok untuk nuansa layar tabung
+const GLOW=new Float32Array(256);
+const cC=$('#cahaya'),cG=cC.getContext('2d');let cImg=null,cAcc=null;
+function cahaya(){cC.style.opacity=POST.cahaya;$('#scan').style.opacity=POST.scan;$('#vig').style.opacity=POST.vig;if(!POST.cahaya)return;
+  const L=DUNIA,gw=Math.ceil(L.w/4),gh=Math.ceil(L.h/4);
+  if(cC.width!==gw||cC.height!==gh){cC.width=gw;cC.height=gh;cImg=cG.createImageData(gw,gh);cAcc=new Float32Array(gw*gh*3);}
+  cAcc.fill(0);const B=L.B;for(let y=0;y<L.h;y++){const gy=(y>>2)*gw;for(let x=0;x<L.w;x++){const c=B[y*L.w+x],k=GLOW[c];if(!k)continue;
+    const p=P32[c],q=(gy+(x>>2))*3;cAcc[q]+=(p&255)*k;cAcc[q+1]+=(p>>8&255)*k;cAcc[q+2]+=(p>>16&255)*k;}}
+  const d=cImg.data;for(let i=0,n=gw*gh;i<n;i++){d[i*4]=Math.min(255,cAcc[i*3]/16*1.6);d[i*4+1]=Math.min(255,cAcc[i*3+1]/16*1.6);d[i*4+2]=Math.min(255,cAcc[i*3+2]/16*1.6);d[i*4+3]=255;}
+  cG.putImageData(cImg,0,0);}
+
+/* ================= DUNIA: kota malam ungu, pelari di jalan berbata, koin, kotak dialog, HUD ================= */
+/* Tata letak dalam satuan piksel internal (1 piksel = 12 px layar di kedua rasio); ukuran semua benda sama di kedua rasio.
+   9:16: HUD 20 baris (teks di baris 13–17, di bawah kepala layar Shorts), langit lebih tinggi, bagian bawah (gedung, jalan,
+   bata) = susunan 16:9 digeser 30 baris, jadi kotak dialog 3 baris muat di bata sampai baris 124 (y 1500); tokoh, koin, dan
+   "+1" di baris 47–93, semua teks di kolom 6–76 (x 72–924).
+   kotak = kotak dialog: x,y,w,h (piksel), lebar baris dalam huruf 3 kolom (×4 piksel), baris per halaman. banner = baris atas teks LEVEL n (skala 2). */
+const L=TEGAK?{hud:20,hx:6,hy:13,pita:[20,24,36,48,62,68,77],jalan:90,rumput:94,bata:98,bulan:[62,42],tx:22,belakang:[59,66],depan:[67,77],kanan:77,
+               kotak:{x:6,y:98,w:71,h:27,huruf:16,baris:3},banner:22}
+             :{hud:9,hx:3,hy:2,pita:[9,11,18,25,32,38,47],jalan:60,rumput:64,bata:68,bulan:[121,19],tx:38,belakang:[29,36],depan:[37,47],kanan:150,
+               kotak:{x:20,y:69,w:119,h:20,huruf:28,baris:2},banner:14};
+const PITA=[LANGIT1,LANGIT2,LANGIT3,LANGIT4,MERAH,KORAL,JINGGA];
+const V_BATA=60,V_DEPAN=36,V_BLKG=15;                        // kecepatan gulir (piksel/dtk) pada laju 1: bata & koin, gedung depan, gedung belakang
+const LOMPAT=14,UDARA=.5;                                    // puncak lompatan 14 piksel, 0,5 dtk di udara (puncak 0,25 dtk sesudah lompat)
+const KETIK=30,BUKA=.12,TUTUP=.1,BANNER=1.2;                 // huruf/dtk saat mengetik; dtk: kotak membuka, menutup, banner
+
+/* ================= TABEL AKSI: satu sumber untuk gambar dan efek suara (lihat SUARA GIM) =================
+   t = detik. Jenis, gambarnya, dan bunyinya:
+   mulai, naik-level  banner `teks` 1,2 dtk                                                · sfx-pilih, sfx-naik-level
+   dialog   kotak dialog; hal = halaman, *kata* = kuning. Waktu halaman dihitung sendiri: diketik KETIK huruf/dtk, lalu teks
+            utuh tampil selama syarat baca (2,5 kata/dtk + 0,5 dtk per kalimat), ▼ berkedip, lalu halaman berikutnya
+            · sfx-pilih saat membuka dan tiap ganti halaman, sfx-ketik tiap 2 huruf yang muncul
+   lompat   pelari melompat                                                                · sfx-lompat
+   koin     koin tersentuh, di:'atas' = di puncak lompatan (lompat + 0,25), 'bawah' = di jalan; skor +50, "+1" · sfx-koin
+   tabrak   pelari menabrak kursi: dunia mundur 0,15 dtk, diam sampai lompat berikutnya, layar bergetar · sfx-tabrak
+   kalah    satu nyawa di HUD berkedip 0,5 dtk lalu kosong                                 · sfx-kalah
+   power-up sepatu diambil di puncak lompatan: tokoh berganti warna 0,8 dtk, laju dunia ×1,5, skor +1000 · sfx-power-up */
+const AKSI=[
+  {t:0,    jenis:'mulai', teks:'LEVEL 1'},
+  {t:.25,  jenis:'dialog', hal:['RATA-RATA ORANG INDONESIA *3.513* LANGKAH SEHARI.']},
+  {t:.35,  jenis:'lompat'}, {t:.60,  jenis:'koin', di:'atas'}, {t:1.10, jenis:'koin', di:'bawah'},
+  {t:1.35, jenis:'lompat'}, {t:1.60, jenis:'koin', di:'atas'}, {t:2.10, jenis:'koin', di:'bawah'},
+  {t:2.35, jenis:'lompat'}, {t:2.60, jenis:'koin', di:'atas'}, {t:3.10, jenis:'koin', di:'bawah'},
+  {t:3.35, jenis:'lompat'}, {t:3.60, jenis:'koin', di:'atas'}, {t:4.10, jenis:'koin', di:'bawah'},
+  {t:4.35, jenis:'lompat'}, {t:4.60, jenis:'koin', di:'atas'},
+  {t:5.00, jenis:'tabrak'}, {t:5.15, jenis:'kalah'},
+  {t:5.50, jenis:'lompat'},
+  {t:6.15, jenis:'lompat'}, {t:6.40, jenis:'power-up'},
+  {t:7.20, jenis:'naik-level', teks:'LEVEL 2'},
+  {t:7.40, jenis:'dialog', hal:['RATA-RATA DUNIA *4.961* LANGKAH.','JALAN 15 MENIT KIRA-KIRA *1.500* LANGKAH.']},
+  {t:7.70,  jenis:'lompat'}, {t:7.95,  jenis:'koin', di:'atas'}, {t:8.45,  jenis:'koin', di:'bawah'},
+  {t:8.70,  jenis:'lompat'}, {t:8.95,  jenis:'koin', di:'atas'},
+  {t:9.70,  jenis:'lompat'}, {t:9.95,  jenis:'koin', di:'atas'}, {t:10.45, jenis:'koin', di:'bawah'},
+  {t:10.70, jenis:'lompat'}, {t:10.95, jenis:'koin', di:'atas'},
+  {t:11.70, jenis:'lompat'}, {t:11.95, jenis:'koin', di:'atas'}, {t:12.45, jenis:'koin', di:'bawah'},
+  {t:12.70, jenis:'lompat'}, {t:12.95, jenis:'koin', di:'atas'},
+  {t:13.70, jenis:'lompat'}, {t:13.95, jenis:'koin', di:'atas'},
+  {t:14.70, jenis:'lompat'}, {t:14.95, jenis:'koin', di:'atas'}, {t:15.45, jenis:'koin', di:'bawah'},
+].sort((a,b)=>a.t-b.t);
+
+/* turunan tabel: halaman dialog, MOMEN (AKSI + ganti halaman + bunyi ketik; dipakai SUARA GIM), laju dunia S(t) */
+const baca=s=>s.split(' ').filter(Boolean).length/2.5+.5*Math.max(1,(s.match(/[.!?](?= |$)/g)||[]).length);
+function bungkus(s){const K=L.kotak,M=K.huruf*4,baris=[[]];let i=0,k=0,x=0;  // pecah per kata ke baris ≤ K.huruf×4 piksel (lebar glif diukur); tiap huruf {ch, c, x, i = urutan ketik, k = urutan huruf}
+  for(const w of s.split(' ')){const em=/^\*.+\*$/.test(w),kata=em?w.slice(1,-1):w;let b=baris[baris.length-1];
+    if(b.length&&x+4+lebar35(kata)+1>M){b=[];baris.push(b);i++;x=0;}   // spasi di ujung baris tetap dihitung: waktu ketik sama di 16:9 dan 9:16
+    else if(b.length){b.push({ch:' ',c:PUTIH,x,i:i++});x+=4;}
+    for(const ch of kata){b.push({ch,c:em?EMAS:PUTIH,x,i:i++,k:k++});x+=lebar35(ch)+1;}}
+  if(baris.length>K.baris||baris.some(b=>b.reduce((a,g)=>a+lebar35(g.ch)+1,0)>M))console.warn('kotak dialog penuh:',s);
+  return {baris,n:i};}
+const DIALOG=[],MOMEN=[];
+for(const a of AKSI){MOMEN.push(a);if(a.jenis!=='dialog')continue;let t=a.t+BUKA;
+  const hal=a.hal.map((s,k)=>{if(k)MOMEN.push({t,jenis:'lanjut'});const p={...bungkus(s),ketik:t};p.penuh=t+(p.n-1)/KETIK;
+    for(const b of p.baris)for(const g of b)if(g.k%2===0)MOMEN.push({t:t+g.i/KETIK,jenis:'ketik'});
+    t=p.penuh+baca(s);return p;});
+  DIALOG.push({buka:a.t,tutup:t,hal});}
+MOMEN.sort((a,b)=>a.t-b.t);
+DIALOG.forEach((d,i)=>{const b=DIALOG[i+1];if((b&&d.tutup+TUTUP>b.buka)||d.tutup+TUTUP>DUR)console.warn('dialog bertabrakan atau melewati DUR:',d);});
+const cari=j=>AKSI.filter(a=>a.jenis===j),PU=cari('power-up')[0],KOIN=cari('koin').map(a=>({tc:a.t,y:a.di==='atas'?L.jalan-9:L.jalan+3}));
+const LOMPATAN=cari('lompat').map(a=>a.t);
+const LAJU=[{t:0,v:1}];{let v=1;for(const a of AKSI){
+  if(a.jenis==='tabrak'){const lj=LOMPATAN.find(x=>x>a.t);LAJU.push({t:a.t,v:-1},{t:a.t+.15,v:0},{t:lj===undefined?DUR:lj,v});}
+  if(a.jenis==='power-up'){v*=1.5;LAJU.push({t:a.t,v});}}}
+LAJU.sort((a,b)=>a.t-b.t);
+const laju=t=>{let v=1;for(const a of LAJU)if(t>=a.t)v=a.v;return v;};
+const S=t=>{let s=0;for(let i=0;i<LAJU.length&&t>LAJU[i].t;i++)s+=LAJU[i].v*(Math.min(t,LAJU[i+1]?LAJU[i+1].t:t)-LAJU[i].t);return s;};   // jarak tempuh (dtk laju 1)
+const tinggi=t=>{for(const j of LOMPATAN){const u=(t-j)/UDARA;if(u>=0&&u<1)return R(LOMPAT*4*u*(1-u));}return 0;};
+const gulir=(t,v)=>FL(S(t)*v);                               // gulir dibulatkan ke piksel utuh (bata 2 piksel per frame 30 fps pada laju 1)
+
+function langit(){const P=L.pita;for(let y=0;y<T.h;y++){let c=HUD_BG;for(let i=0;i<P.length;i++)if(y>=P[i])c=PITA[i];T.B.fill(c,y*T.w,(y+1)*T.w);}
+  for(let i=0;i<18;i++){const x=FL(hash(i*3.7)*LW),y=L.pita[0]+FL(hash(i*7.1)*(L.pita[3]-L.pita[0]+6));px(x,y,hash(i*5.3)<.72?PUTIH:BINTANG2);}
+  const [bx,by]=L.bulan,LB=[8,8,12,12,16,16,16,16,16,16,16,16,12,12,8,8];LB.forEach((w,j)=>rect(bx-w/2,by-8+j,w,1,BULAN));}   // bulan berundak 2 piksel
+/* deretan gedung prosedural: lebar, celah, dan tinggi dari hash(nomor gedung); gulir = posisi dunia − t·v */
+function gedung(t,v,seed,lebar,celah,atas,isi,jendela){const o=gulir(t,v),dasar=L.rumput;
+  let n=0,x=-8;while(x-o<T.w+20&&n<400){const w=lebar[0]+FL(hash(n*2.3+seed)*(lebar[1]-lebar[0]+1)),gap=celah[0]+FL(hash(n*5.9+seed)*(celah[1]-celah[0]+1)),
+    top=atas[0]+FL(hash(n*7.7+seed)*(atas[1]-atas[0]+1)),sx=x-o;
+    if(sx+w>=0&&sx<T.w){rect(sx,top,w,dasar-top,isi);
+      if(jendela)for(let wy=top+3;wy<=dasar-3;wy+=5)for(let wx=2;wx+2<=w-1;wx+=4)if(hash(n*31.7+wx*3.1+wy*1.9+seed)>.42)rect(sx+wx,wy,2,2,JENDELA);}
+    x+=w+gap;n++;}}
+function jalan(){rect(0,L.jalan,T.w,L.rumput-L.jalan,HITAM);}
+/* rumput 4 baris, pita nat 2 baris, lalu bata 5 baris + nat 1 (bata 7+1 piksel, selang-seling setengah bata), gulir 60 piksel/dtk */
+function tanah(t){rect(0,L.rumput,T.w,4,RUMPUT);const o=gulir(t,V_BATA);
+  for(let y=L.bata;y<T.h;y++){const r=FL((y-L.bata+5)/6),my=y===L.bata||(y-L.bata-1)%6===0;for(let x=0;x<T.w;x++){const wx=x+o,kx=wx+(r%2?4:0);
+    T.B[y*T.w+x]=my||((kx%8)+8)%8===7?NAT:(r%3===0?BATA2:BATA1);}}}   // nada bata per baris: terang, sedang, sedang
+/* posisi layar benda dunia yang tersentuh pelari pada detik tc: x = xTokoh + (S(tc) − S(t))·60 */
+const xDunia=(tc,t)=>L.tx+R((S(tc)-S(t))*V_BATA);
+/* koin: 4×6, sorot satu kolom; tersentuh di puncak lompatan (melayang) atau di jalan */
+function koin(t){for(const c of KOIN){if(t>=c.tc)continue;const x=xDunia(c.tc,t)-2;if(x<-5||x>T.w)continue;
+  rect(x,c.y-5,4,6,EMAS);rect(x+1,c.y-4,1,4,EMAS_SOROT);}}
+/* kursi penghalang 7×8 (warna turunan bata + jingga), berdiri di jalan tepat di depan pelari saat tabrak */
+const KURSI=['.....KK','.....KK','.....KK','JJJJJJJ','KKKKKKK','K.....K','K.....K','K.....K'],KP={K:BATA2,J:JINGGA};
+function kursi(t){for(const a of cari('tabrak')){const x=xDunia(a.t,t)+4;if(x>-8&&x<T.w)spr(KURSI,x,L.jalan+3-7,KP);}}
+/* sepatu power-up 6×4, melayang setinggi koin atas, naik-turun 1 piksel, berkilau */
+const SEPATU=['.RR...','.RRRR.','RRRRRR','WWWWWW'],SP={R:TOPI,W:PUTIH};
+function sepatu(t){if(!PU||t>=PU.t)return;const x=xDunia(PU.t,t)-3,y=L.jalan-12-f12(t,4)%2;if(x<-6||x>T.w)return;
+  spr(SEPATU,x,y,SP);if(f12(t,6)%3===0)px(x+6,y-1,PUTIH);}
+/* pelari bertopi merah: 8×10, lari 2 frame (12 fps pada laju 1), kaki rapat saat di udara, diam, atau terpental.
+   Sesudah tabrak berkedip 0,85 dtk; sesudah power-up berganti warna 0,8 dtk lalu bersepatu merah (Q = baris telapak). */
+const TOKOH=['..RRRR..','.RRRRRR.','..SSSS..','..SKSK..','..SSSS..','.BBBBBB.','SBBBBBBS','.BBBBBB.'],
+      KAKI=[['..P..P..','.QQ..QQ.'],['...PP...','...QQ...']],TP={R:TOPI,S:KULIT,K:HITAM,B:BAJU,P:CELANA,Q:CELANA},
+      TP_SEPATU={...TP,Q:TOPI},TP_KELIP={...TP,R:EMAS,B:PUTIH,Q:TOPI};
+function tokoh(t){for(const a of cari('tabrak'))if(t>a.t+.15&&t<a.t+1&&f12(t)%2)return;
+  const h=tinggi(t),x=L.tx-4,y=L.jalan+4-10-h,pu=PU&&t>=PU.t,peta=pu?(t<PU.t+.8&&f12(t)%2?TP_KELIP:TP_SEPATU):TP;
+  spr(TOKOH,x,y,peta);spr(KAKI[h||laju(t)<=0?1:FL(S(t)*12)%2],x,y+8,peta);}
+/* efek sekejap: bintang benturan 3×3 (tabrak, 0,2 dtk) dan 8 percikan yang melebar dari pelari (power-up, 0,3 dtk) */
+function efek(t){for(const a of cari('tabrak')){const u=t-a.t;if(u>=0&&u<.2)spr(['1.1','.1.','1.1'],L.tx+3,L.jalan-6,{1:PUTIH});}
+  if(PU){const u=t-PU.t;if(u>=0&&u<.3){const r=3+R(u*24);for(let k=0;k<8;k++)px(L.tx+R(Math.cos(k*Math.PI/4)*r),L.jalan-15+R(Math.sin(k*Math.PI/4)*r),EMAS_SOROT);}}}
+/* "+1" kuning naik dari koin yang tersentuh */
+function plusSatu(t){for(const c of KOIN){const a=t-c.tc;if(a<0||a>.45)continue;teks35('+1',L.tx,c.y-16-R(a*40),EMAS,{rata:.5});}}
+/* goyang layar 1–2 piksel (GOYANG.kuat dari tabrak): geser isi lapis dunia, tepi diulang */
+function goyang(){const dx=R(CAM.x-LW/2),dy=R(CAM.y-LH/2);if(!dx&&!dy)return;const B=T.B,C=B.slice(),w=T.w,h=T.h;
+  for(let y=0;y<h;y++){const sy=cl(y+dy,0,h-1)*w;for(let x=0;x<w;x++)B[y*w+x]=C[sy+cl(x+dx,0,w-1)];}}
+
+/* banner LEVEL n: huruf 3×5 skala 2, kuning berbayang 1 piksel, masuk dari kanan 0,2 dtk, diam, keluar ke kiri 0,2 dtk */
+function banner(t){for(const a of AKSI){if(!a.teks||t<a.t||t>=a.t+BANNER)continue;const u=t-a.t,lebar=lebar35(a.teks,2),cx=R((LW-lebar)/2);
+  const x=u<.2?lerp(LW,cx,u/.2):u>BANNER-.2?lerp(cx,-lebar,(u-BANNER+.2)/.2):cx;teks35(a.teks,x,L.banner,EMAS,{bayang:HUD_BG,skala:2});}}
+/* kotak dialog ala RPG di atas bata: bingkai putih 1 piksel bersudut terpotong, isi gelap HUD, jarak bingkai–teks 3 piksel,
+   jarak baris 7, membuka/menutup dari tengah, teks diketik huruf demi huruf; halaman utuh → ▼ 3×2 berkedip 2× per dtk di
+   kanan bawah, rata kanan dengan teks, 1 piksel di atas bingkai */
+function kotak(x,y,w,h){rect(x,y,w,h,HUD_BG);rect(x,y,w,1,PUTIH);rect(x,y+h-1,w,1,PUTIH);rect(x,y,1,h,PUTIH);rect(x+w-1,y,1,h,PUTIH);
+  px(x,y,KOSONG);px(x+w-1,y,KOSONG);px(x,y+h-1,KOSONG);px(x+w-1,y+h-1,KOSONG);}
+function dialog(t){const K=L.kotak;for(const d of DIALOG){if(t<d.buka||t>=d.tutup+TUTUP)continue;
+  const u=t<d.buka+BUKA?(t-d.buka)/BUKA:t>=d.tutup?1-(t-d.tutup)/TUTUP:1,h=Math.max(3,R(K.h*u));
+  kotak(K.x,K.y+R((K.h-h)/2),K.w,h);if(u<1)continue;
+  let p=d.hal[0];for(const q of d.hal)if(t>=q.ketik)p=q;const n=FL((t-p.ketik)*KETIK)+1;   // huruf ke-i muncul di ketik + i/KETIK
+  p.baris.forEach((b,j)=>b.forEach(g=>{if(g.i<n)teks35(g.ch,K.x+4+g.x,K.y+4+j*7,g.c);}));
+  if(t>=p.penuh&&FL((t-p.penuh)*4)%2===0)spr(['111','.1.'],K.x+K.huruf*4,K.y+K.h-4,{1:PUTIH});}}
+/* HUD: bilah gelap, skor 6 digit, 3 nyawa di tengah, ikon koin + jumlah; lalu banner dan kotak dialog (tidak ikut goyang) */
+const HATI=['.1.1.','11111','11111','.111.','..1..'];
+function hud(t){pakai(HUD);HUD.B.fill(KOSONG);rect(0,0,LW,L.hud,HUD_BG);let n=0;for(const c of KOIN)if(t>=c.tc)n++;
+  teks35(String(n*50+(PU&&t>=PU.t?1000:0)).padStart(6,'0'),L.hx,L.hy,PUTIH);
+  let hilang=0,kedip=false;for(const a of cari('kalah'))if(t>=a.t){if(t<a.t+.5)kedip=true;else hilang++;}
+  for(let k=0;k<3;k++)spr(HATI,LW/2-9+k*7,L.hy,{1:k<3-hilang&&!(kedip&&k===2-hilang&&f12(t)%2)?TOPI:LANGIT2});
+  rect(L.kanan-16,L.hy,2,5,EMAS);teks35('×'+String(n).padStart(2,'0'),L.kanan-12+1,L.hy,PUTIH);
+  banner(t);dialog(t);pakai(DUNIA);}
+
+/* satu frame = fungsi murni dari t */
+function render(t){
+  const tb=cari('tabrak').find(a=>t>=a.t&&t<a.t+.3);GOYANG.kuat=tb?1-(t-tb.t)/.3:0;
+  kamera(t);pakai(DUNIA);
+  langit();gedung(t,V_BLKG,11,[9,13],[1,1],L.belakang,GEDUNG2,false);jalan();
+  gedung(t,V_DEPAN,47,[12,18],[2,6],L.depan,GEDUNG1,true);tanah(t);kursi(t);sepatu(t);koin(t);tokoh(t);efek(t);plusSatu(t);
+  goyang();DUNIA.kirim();cahaya();hud(t);HUD.kirim();
+}
+
+/* ================= jam = timeline GSAP ================= */
+const tl=gsap.timeline({paused:true});tl.to({},{duration:DUR},0);
+gsap.ticker.add(()=>render(tl.time()));
+window.OPENER={W,H,DURATION:DUR,tl,ready:false,MOMEN,seek(t){tl.pause(Math.min(t,tl.duration()-1e-4),false);render(t);},play:start};
+/* ================= FOOTAGE — klip video sebagai layer yang patuh pada timeline (mirip footage di After Effects) =================
+   Markup : <div class="clipbox"><video class="clip" src="assets/klip.mp4" muted playsinline preload="auto"></video></div> (di dalam #stage)
+   Pakai  : const k = clip($('#v1'), {at:4, in:1.5, out:6, rate:1, hold:false});
+   Klip di DALAM dunia piksel: gambar video ke kanvas kecil, lalu petakan tiap piksel ke indeks palet terdekat (tetap dari jam clip()). */
+var CLIPS = CLIPS || [];
+function clip(el, o){ o = o || {}; el.muted = true; el.playsInline = true; el.preload = 'auto'; el.loop = false;
+  try { el.pause(); } catch(e) {}
+  var c = { el: el, at: o.at || 0, inT: o.in || 0, out: (o.out == null ? null : o.out), rate: o.rate || 1, hold: !!o.hold };
+  (CLIPS = CLIPS || []).push(c); return c; }
+function clipTime(c, t){ var end = c.out != null ? c.out : (isFinite(c.el.duration) ? c.el.duration : 1e9);
+  var lt = (t - c.at) * c.rate; if (lt < 0) return null; var vt = c.inT + lt;
+  if (vt > end - 1/120) { if (!c.hold) return null; vt = end - 1/60; } return vt; }
+function syncClips(t, playing){ for (var i = 0; i < CLIPS.length; i++){ var c = CLIPS[i], v = c.el, vt = clipTime(c, t);
+  if (vt === null) { if (!v.paused) v.pause(); continue; }
+  if (playing) { if (v.playbackRate !== c.rate) v.playbackRate = c.rate; if (v.paused) v.play().catch(function(){});
+    if (Math.abs(v.currentTime - vt) > .2) v.currentTime = vt; }
+  else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - vt) > 1/90) v.currentTime = vt; } } }
+function seekClips(t){ return Promise.all(CLIPS.map(function(c){ return new Promise(function(res){
+  var v = c.el, vt = clipTime(c, t); try { v.pause(); } catch(e) {}
+  if (vt === null) return res();
+  var fin = function(){ requestAnimationFrame(function(){ requestAnimationFrame(res); }); };
+  if (Math.abs(v.currentTime - vt) < 1/240 && v.readyState >= 2) return fin();
+  var to = setTimeout(res, 4000);
+  v.addEventListener('seeked', function h(){ v.removeEventListener('seeked', h); clearTimeout(to); fin(); });
+  v.currentTime = vt; }); })); }
+gsap.ticker.add(function(){ if (CLIPS.length) syncClips(window.OPENER.tl.time(), !window.OPENER.tl.paused()); });
+window.OPENER.clipsReady = function(){ return CLIPS.every(function(c){ return c.el.readyState >= 2; }); };
+window.OPENER.seekFrame = function(t){ window.OPENER.seek(t); return seekClips(t).then(function(){ render(t); }); };
+
+/* ---------- kontrol: langsung main + berulang tanpa player; ?debug=1 = panel; ?clean=1 = ekspor ---------- */
+function start(){tl.play(0);}
+tl.eventCallback('onComplete',()=>start());
+addEventListener('keydown',e=>{if(/^[rR]$/.test(e.key))start();if(e.code==='Space'){e.preventDefault();tl.paused()?tl.play():tl.pause();}});
+if(q.has('debug')){const dbg=$('#dbg');dbg.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');let drag=false;
+  gsap.ticker.add(()=>{if(!drag)sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';$('#dPlay').textContent=tl.paused()?'Play':'Pause';});
+  sc.addEventListener('pointerdown',()=>{drag=true;tl.pause();});addEventListener('pointerup',()=>drag=false);
+  sc.addEventListener('input',()=>{tl.pause();tl.time(sc.value/1000*DUR);});$('#dPlay').onclick=()=>tl.paused()?tl.play():tl.pause();}
+
+/* ================= SUARA GIM (tanpa VO): AUDIO_PLAN dibangun dari MOMEN, jadi tiap bunyi jatuh tepat di aksinya =================
+   Berkas efek di assets/audio/, .wav atau .mp3: sfx-lompat · sfx-koin · sfx-tabrak · sfx-naik-level · sfx-power-up · sfx-kalah ·
+   sfx-pilih · sfx-ketik (satu blip). Tanpa ElevenLabs: python scripts/sfx_gim.py assets/audio (--mp3 bila ada ffmpeg).
+   Bunyi efek harus mulai di 0 dtk berkasnya (berkas ElevenLabs: cek dan potong dulu, suara-elevenlabs.md).
+   Ketik berbunyi tiap 2 huruf. Contoh ini 97 entri untuk 16 dtk.
+   Musik chiptune opsional: python scripts/musik_main.py assets/audio/music.mp3 --gaya gim --detik 16
+   Setelah berkasnya ada, aktifkan baris AUDIO_PLAN paling bawah (eks '.wav' bila berkasnya WAV; musik true bila music.mp3 ada). */
+const BUNYI={mulai:'pilih',dialog:'pilih',lanjut:'pilih',ketik:'ketik',lompat:'lompat',koin:'koin',tabrak:'tabrak',kalah:'kalah','power-up':'power-up','naik-level':'naik-level'};
+const VOL={pilih:.30,ketik:.25,lompat:.22,koin:.32,tabrak:.45,kalah:.40,'power-up':.50,'naik-level':.50};
+const rencanaSuara=(eks='.mp3',musik=false)=>({vo:[],
+  sfx:MOMEN.filter(m=>BUNYI[m.jenis]).map(m=>({at:+m.t.toFixed(2),src:'assets/audio/sfx-'+BUNYI[m.jenis]+eks,vol:VOL[BUNYI[m.jenis]]})),
+  music:musik?{src:'assets/audio/music.mp3',vol:.5}:null});
+// window.AUDIO_PLAN = rencanaSuara('.mp3', false);
+
+/* ================= MODUL SUARA Sulap Motion — voiceover per adegan + efek suara (ElevenLabs), patuh pada timeline =================
+   Cukup lengkapi AUDIO_PLAN; sisanya berjalan sendiri: mengikuti scrub ?debug=1, jeda, loop, dan dibaca scripts/render_mp4.py saat mixing MP4.
+   vo   : satu klip tiap adegan  {at: detik mulai bicara, src:'assets/audio/vo1.mp3', vol:1}; gaya gim tanpa VO: vo:[] (SUARA GIM)
+   sfx  : efek suara singkat     {at: detik berbunyi,     src:'assets/audio/sfx-pop.mp3', vol:.5[, dari, panjang, pudar]}
+          (vol > 1 dipakai di MP4; pratinjau berhenti di 1. dari/panjang memotong berkas, pudar = pudar akhir di MP4)
+   music: null, kecuali user meminta atau resep gaya memakainya → {src:'assets/audio/music.mp3', vol:.15}
+          (diputar sekali dari detik 0; loop:true untuk mengulang, pudar:<dtk> untuk pudar akhir, bawaan 1.8)
+   loops: suara suasana yang diulang di satu rentang [{src, from, to, vol}] (pudar masuk .5, keluar .7 dtk)
+   Panduan lengkap: references/suara-elevenlabs.md */
+window.AUDIO_PLAN = window.AUDIO_PLAN || { vo: [], sfx: [], music: null };
+var SM = (function(){
+  var P = window.AUDIO_PLAN, T = window.OPENER.tl, on = false, last = 0, noop = function(){};
+  function mk(s, music){ var a = new Audio(s.src); a.preload = 'auto'; a.volume = Math.min(1, s.vol == null ? (music ? .15 : 1) : s.vol);
+    return { at: s.at || 0, el: a, v: a.volume, ulang: !!s.loop, ke: s.ke, dari: +s.dari || 0, panjang: +s.panjang || 0 }; }
+  var LONG = (P.vo || []).map(function(s){ return mk(s); }).concat(P.music ? [mk(P.music, true)] : [],
+    (P.loops || []).map(function(s){ return mk({ src: s.src, vol: s.vol == null ? .4 : s.vol, at: s.from, ke: s.to, loop: true }); }));
+  var SFX = (P.sfx || []).map(function(s){ return mk(s); });
+  var ALL = LONG.concat(SFX);
+  function unlock(){ on = true; }
+  addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
+  gsap.ticker.add(function(){
+    var t = T.time(), playing = !T.paused();
+    if (!on) { last = t; return; }
+    for (var i = 0; i < LONG.length; i++){ var c = LONG[i], d = c.el.duration, rel = t - c.at;
+      var ujung = c.ke != null ? c.ke - c.at : (c.ulang ? Infinity : d);  // loops: from..to, pudar masuk .5 / keluar .7 dtk
+      var inside = rel >= 0 && (!d || !isFinite(d) || rel < ujung);
+      if (playing && inside){ var want = c.ulang && d && isFinite(d) ? rel % d : rel;
+        if (c.ke != null) c.el.volume = c.v * Math.max(0, Math.min(1, rel / .5, (ujung - rel) / .7));
+        if (Math.abs(c.el.currentTime - want) > .25) c.el.currentTime = want;
+        if (c.el.paused) c.el.play().catch(noop); }
+      else if (!c.el.paused) c.el.pause(); }
+    if (playing){ if (t < last) last = -.001;                       // loop: kembali ke titik awal
+      if (t - last < .5) for (var j = 0; j < SFX.length; j++){ var s = SFX[j];
+        if (s.at > last && s.at <= t){ s.el.currentTime = s.dari; s.el.play().catch(noop); }
+        if (s.panjang && !s.el.paused && s.el.currentTime > s.dari + s.panjang) s.el.pause(); } }
+    last = t;
+  });
+  return {
+    has: ALL.length > 0,
+    /* cek apakah autoplay bersuara diizinkan: resolve bila boleh, reject bila harus menunggu klik/tombol pertama */
+    probe: function(){ var a = ALL[0].el, v = a.volume; a.volume = 0;
+      return a.play().then(function(){ a.pause(); a.currentTime = 0; a.volume = v; on = true; }, function(e){ a.volume = v; throw e; }); }
+  };
+})();
+/* font kanvas baru diunduh saat diminta: muat dulu secara eksplisit, lalu kosongkan cache teks yang sempat memakai font cadangan.
+   Paling lama 3 dtk, supaya halaman tetap siap tanpa internet (contoh ini hanya memakai huruf 3×5) */
+Promise.race([Promise.all([document.fonts.load('8px "Silkscreen"'),document.fonts.load('8px "Press Start 2P"'),document.fonts.load('20px "Jersey 10"')])
+  .catch(()=>{}).then(()=>document.fonts.ready),new Promise(r=>setTimeout(r,3000))]).then(()=>{
+  TXT.clear();render(0);window.OPENER.ready=true;if(q.has('clean'))return;if(!SM.has){start();return;}
+  SM.probe().then(()=>tl.play(0)).catch(()=>{const go=()=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);start();};addEventListener('pointerdown',go);addEventListener('keydown',go);});});
+</script>
+</body>
+</html>
